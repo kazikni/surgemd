@@ -7,7 +7,11 @@ import { type Human } from "../human/human.ts";
 import { type Loot } from "../loot.ts"
 import { StaticBody } from "./static_body.ts";
 import { obstacle_behaviors, obstacle_events } from "./behaviors.ts";
+import { type Decal } from "../decal.ts";
 
+export function obstacle_rad(o:Obstacle){
+    return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
+}
 export class Obstacle extends StaticBody{
     override physical:{
         dirty:boolean
@@ -29,6 +33,8 @@ export class Obstacle extends StaticBody{
     loot:LootData[]
 
     interactable:boolean=false
+
+    decal?:Decal
 
     constructor(){
         super()
@@ -135,6 +141,10 @@ export class Obstacle extends StaticBody{
             this.health.value=this.def.health!
         }
 
+        /*for(const s of this.physical.){
+            s.base_hitbox=s.base_hitbox.transform(undefined,undefined,undefined,this.physical_data.side)
+        }*/
+
         this.reset_scale()
         this.load_loot()
     }
@@ -142,6 +152,15 @@ export class Obstacle extends StaticBody{
         this.position=position
         this.reset_scale()
         this.physical.dirty=true
+        if(this.def.decal){
+            this.scene.add_object(this.scene.make_object(object_instance_type.decal),this.layer,undefined,{
+                position:this.position,
+                rotation:obstacle_rad(this),
+                def:this.app.definitions.decals.getFromString(this.def.decal.def),
+                tint:this.def.decal.tint,
+                scale:this.def.decal.scale
+            })
+        }
     }
     reset_scale(){
         let scale=this.max_scale

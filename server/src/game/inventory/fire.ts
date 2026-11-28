@@ -35,7 +35,6 @@ export function clip_muzzle(user:Human,muzzle:Vec2):Vec2{
 }
 
 export function fire_item(user:Human,item:InventoryItem&FireState,position:Vec2,def:ItemFireDefinition){
-    const rules=user.scene.mode.rules.humans
     let spread=def.spread??0
     const is_idle=v2.len(user.velocity)<=0.01
     if(is_idle&&def.idle_spread!==undefined)spread*=def.idle_spread
@@ -61,7 +60,7 @@ export function fire_item(user:Human,item:InventoryItem&FireState,position:Vec2,
                 owner:user,
                 source:item.def,
                 ammo,
-                critical:Math.random()<=(is_idle?rules.idle_critical_chance:rules.critical_chance),
+                critical:Math.random()<=(is_idle?user.scene.mode.rules.humans.idle_critical_chance:user.scene.mode.rules.humans.critical_chance),
                 def:def.bullet.def,
             })
             b.speed*=user.get_modifier("bullet_speed")

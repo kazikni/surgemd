@@ -71,7 +71,7 @@ export class Explosion extends Projectile{
         const decal=liquid?this.def.liquid_decal:this.def.decal
         if(decal){
             this.scene.add_object(this.scene.make_object(object_instance_type.decal),this.layer,undefined,{
-                position:v2.clone(this.position),
+                position:this.position,
                 def:this.app.definitions.decals.getFromString(decal.def),
                 tint:decal.tint,
                 scale:decal.scale,

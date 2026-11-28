@@ -171,7 +171,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
                 knock_enabled:false,
                 friendly_fire:false,
                 drop_inventory:true,
-                critical_chance:0.1,
+                critical_chance:0.15,
                 idle_critical_chance:0.2,
                 no_quickswitch:false,
                 reload_while_shoot:false,

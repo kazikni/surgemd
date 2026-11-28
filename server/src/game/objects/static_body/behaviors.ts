@@ -3,15 +3,11 @@ import { ObstacleBehaviorDoor, ObstacleBehaviorPlaySound, ObstacleBehaviorScalab
 import { object_instance_type } from "common/scripts/others/constants.ts";
 import { CalculateDoorCollider } from "common/scripts/others/functions.ts";
 import { type Human } from "../human/human.ts";
-import { type Obstacle } from "./obstacle.ts";
+import { obstacle_rad, type Obstacle } from "./obstacle.ts";
 
 export const obstacle_events={
     init:"obstacle_init",
     interact:"obstacle_interact",
-}
-
-function obstacle_rad(o:Obstacle){
-    return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
 }
 
 export type DoorObstacle=Obstacle&{

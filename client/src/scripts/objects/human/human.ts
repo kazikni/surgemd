@@ -288,7 +288,7 @@ export class Human extends GameObject{
         }else{
             if(this.app.save.settings.get_var("game_interpolation")){
                 v2m.lerp(this.container.position,this.position,this.scene.global_interpolation)
-                if(this._rotation_set)this.container.rotation=Numeric.lerp_rad(this.container.rotation,this.rotation,this.scene.global_interpolation)
+                if(this._rotation_set)this.container.rotation=Numeric.lerp(this.container.rotation,this.rotation,this.scene.global_interpolation)
             }else{
                 this.container.position=this.position
                 if(this._rotation_set)this.container.rotation=this.rotation

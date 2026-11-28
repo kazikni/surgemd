@@ -1,12 +1,12 @@
 import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type } from "common/engine/core.ts";
-import { InputActionEvent, InputEventType } from "common/engine/web.ts";
+import { InputActionEvent, InputEvent, InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
 import { game_version } from "common/scripts/config/config.ts";
 import { type JoinedPacket } from "common/scripts/net/join_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO } from "../main/gel.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
 
-export function download_replay(replay:Replay){
+function download_replay(replay:Replay){
     const url=URL.createObjectURL(new Blob([replay.encode() as Uint8Array<ArrayBuffer>],{type:"application/octet-stream"}))
     const a=document.createElement("a")
     a.href=url
@@ -66,7 +66,7 @@ export class ReplayWatcher extends GameGELO{
 
     hud:HTMLDivElement=document.createElement("div")
     picker?:HTMLInputElement
-    private _f1?:(e:InputActionEvent)=>void
+    private _f1?:(e:InputKeyEvent)=>void
 
     constructor(replay?:Replay){
         super()
@@ -78,13 +78,13 @@ export class ReplayWatcher extends GameGELO{
     }
     on_registry(){
         document.body.appendChild(this.hud)
-        this._f1=(e)=>this.on_action(e.action)
-        this.app.input.listener.on(InputEventType.ActionDown,this._f1)
+        this._f1=this.on_input.bind(this)
+        this.app.input.listener.on(InputEventType.KeyDown,this._f1)
         if(this.replay)this.load(this.replay)
         else this.ask_file()
     }
     on_unregistry(){
-        if(this._f1)this.app.input.listener.off(InputEventType.ActionDown,this._f1)
+        if(this._f1)this.app.input.listener.off(InputEventType.KeyDown,this._f1)
         this.hud.remove()
         this.picker?.remove()
         this.app.clock.time_scale=1
@@ -116,10 +116,10 @@ export class ReplayWatcher extends GameGELO{
         this.restart()
         this.set_playing(true)
     }
-    on_action(action:string){
+    on_input(input:InputKeyEvent){
         if(!this.replay)return
-        switch(action){
-            case "replay_play":
+        switch(input.key){
+            case Key.Space:
                 if(this.index>=this.replay.frames.length){
                     this.seek(0)
                     this.set_playing(true)
@@ -127,25 +127,28 @@ export class ReplayWatcher extends GameGELO{
                     this.set_playing(!this.playing)
                 }
                 break
-            case "replay_back":
+            case Key.A:
                 this.seek(this.time-1)
                 break
-            case "replay_forward":
+            case Key.D:
                 this.seek(this.time+2)
                 break
-            case "replay_faster":
+            case Key.W:
                 this.set_speed(speeds[Math.min(speeds.indexOf(this.speed)+1,speeds.length-1)])
                 break
-            case "replay_slower":
+            case Key.S:
                 this.set_speed(speeds[Math.max(speeds.indexOf(this.speed)-1,0)])
                 break
-            case "replay_normal_speed":
+            case Key.E:
                 this.set_speed(1)
                 break
-            case "replay_reset":
+            case Key.R:
                 this.seek(0)
                 this.set_playing(true)
                 break
+            case Key.T:{
+                ToggleElement(this.hud)
+            }
         }
     }
     set_speed(speed:number){
@@ -218,6 +221,6 @@ export class ReplayWatcher extends GameGELO{
             if(this.index>=this.replay.frames.length)this.set_playing(false)
         }
         const fmt=(t:number)=>`${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,"0")}`
-        this.hud.textContent=`${this.playing?"PLAY ":"PAUSE"} ${this.speed}x  ${fmt(this.time)} / ${fmt(this.replay.duration)}\nSpace Play/Pause  A -1s  D +2s  W/S Speed  E 1x  R Reset`
+        this.hud.textContent=`${this.playing?"PLAY ":"PAUSE"} ${this.speed}x  ${fmt(this.time)} / ${fmt(this.replay.duration)}\nSpace Play/Pause  A -1s  D +2s  W/S Speed  E 1x  R Reset T Toggle HUD`
     }
 }

@@ -93,7 +93,7 @@ export class Grenade extends GameObject{
         if(this.app.save.settings.get_var("game_interpolation")){
             const t=Numeric.clamp(dt*20,0,1)
             v2m.lerp(this.sprite.position,this.position,t)
-            this.sprite.rotation=Numeric.lerp_rad(this.sprite.rotation,this.rotation,t)
+            this.sprite.rotation=Numeric.lerp(this.sprite.rotation,this.rotation,t)
         }
         const s=(this.def.zBaseScale+(this.def.zScaleAdd*this.zpos))*2
         this.sprite.scale=v2(s,s)

@@ -74,7 +74,7 @@ export class DamageSplash extends GameObject{
     on_layer_set(): void {
         this.sprite.layer=this.layer
     }
-    override destroy(): void {
+    on_destroy(): void {
         this.sprite.frame?.free()
         this.sprite.destroy()
         if(this.tween)this.tween.kill()

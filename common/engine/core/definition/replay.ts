@@ -1,220 +1,86 @@
-import { type Scene2D, type AbstractApplication } from "../app/app.ts"
-import { StaticStream, Stream } from "../net/stream.ts"
-import { type FileHandle } from "./file.ts"
+import { DynamicStream, StaticStream, Stream } from "../net/stream.ts"
 
-export interface RecordedReplay{
-    header:{
-        version:number
-        frame_count:number
-    }
-    frames:Stream[]
+export const replay_frame_type={
+    packets:0,
 }
-export class ReplayRecorder {
-    scene:Scene2D<any,any>
-
-    recording = false
-    file?: FileHandle
-    frameCount = 0
-
-    tickRate:number
-    version = 1
-
-    private sizeBuf = new Uint8Array(4)
-    private sizeView = new DataView(this.sizeBuf.buffer)
-
-    frame_generator?: (r: ReplayRecorder,full:boolean) => Stream
-
-    constructor(
-        scene: Scene2D,
-        frame_generator?: (r: ReplayRecorder,full:boolean) => Stream,
-        tick_rate:number=32
-    ) {
-        this.scene=scene
-        this.frame_generator = frame_generator
-        this.tickRate=tick_rate
-    }
-
-    /* ================= RECORD ================= */
-    async startRecording(file: FileHandle, loadStream?: Stream) {
-        this.recording = true
-        this.file = file
-        this.frameCount = 0
-
-        const header = new Uint8Array(32)
-        const view = new DataView(header.buffer)
-
-        header.set(Stream.encoder.encode(".REPL"), 0)
-
-        view.setUint16(5, this.version, true)
-        view.setUint8(7, this.tickRate)
-        view.setUint32(8, 0, true)
-
-        await this.file.write(header)
-
-        if (loadStream) {
-            const data = new Uint8Array(loadStream.data.slice(0, loadStream.length))
-
-            this.sizeView.setUint32(0, data.length, true)
-
-            await this.file.write(this.sizeBuf)
-            await this.file.write(data)
-        } else {
-            this.sizeView.setUint32(0, 0, true)
-            await this.file.write(this.sizeBuf)
-        }
-    }
-    async stopRecording() {
-        this.recording = false
-        if (!this.file) return
-
-        await this.file.seek(8)
-
-        const buf = new Uint8Array(4)
-        new DataView(buf.buffer).setUint32(0, this.frameCount, true)
-
-        await this.file.write(buf)
-
-        await this.file.close()
-        this.file = undefined
-    }
-    async updateRecord() {
-        if (!this.recording || !this.file) return
-
-        let stream: Stream
-        if(this.frame_generator){
-            stream = this.frame_generator(this, this.frameCount===0)
-        }
-
-        const data = new Uint8Array(stream.data.slice(0, stream.length))
-
-        this.sizeView.setUint32(0, data.length, true)
-
-        await this.file.write(this.sizeBuf)
-        await this.file.write(data)
-
-        this.frameCount++
-
-        if (this.frameCount % 60 === 0) {
-            await this.file.flush()
-        }
-    }
-    async update(){
-        await this.updateRecord()
-    }
-    stop() {
-    }
+export interface ReplayFrame{
+    type:number
+    packets:Stream
+    duration:number
 }
-export class ReplayWatcher {
-    file?: FileHandle
+export interface ReplayMeta{
+    game_version:string
+    ntps:number
+    date:number
+}
 
-    version = 0
-    tickRate = 60
-    frameCount = 0
+export class Replay{
+    static readonly magic=".REPL"
+    static readonly version=1
 
-    currentFrame = 0
-    playing = false
+    meta:ReplayMeta
+    frames:ReplayFrame[]=[]
+    duration:number=0
 
-    interval?: number
-
-    on_frame?: (frame: Stream, index: number) => void
-    on_load?: (stream: Stream|null) => void
-    on_finish?: () => void
-
-    private sizeBuf = new Uint8Array(4)
-    private sizeView = new DataView(this.sizeBuf.buffer)
-
-    async load(file: FileHandle) {
-        this.file = file
-
-        const header = new Uint8Array(32)
-        await this.readExact(header)
-
-        const view = new DataView(header.buffer)
-
-        const magic = new TextDecoder().decode(header.slice(0, 5))
-        if (magic !== ".REPL") {
-            throw new Error("Invalid replay")
-        }
-
-        this.version = view.getUint16(5, true)
-        this.tickRate = view.getUint8(7)
-        this.frameCount = view.getUint32(8, true)
-
-        await this.readExact(this.sizeBuf)
-        const size = this.sizeView.getUint32(0, true)
-
-        let loadStream: Stream | null = null
-
-        if (size > 0) {
-            const data = new Uint8Array(size)
-            await this.readExact(data)
-            loadStream = new StaticStream(data.buffer)
-        }
-
-        if (this.on_load) {
-            this.on_load(loadStream)
-        }
-
-        this.currentFrame = 0
+    constructor(meta:ReplayMeta){
+        this.meta=meta
     }
-    private async readExact(buffer: Uint8Array) {
-        if (!this.file) throw new Error("No file")
-        let offset = 0
-        while (offset < buffer.length) {
-            const chunk = new Uint8Array(buffer.buffer, offset)
-            const n = await (this.file as any).read(chunk)
-            if (!n) throw new Error("Unexpected EOF")
-            offset += n
-        }
+
+    add_frame(packets:Stream,duration:number,type:number=replay_frame_type.packets){
+        const data=packets.data.slice(0,packets.length)
+        const stream=new StaticStream(data.buffer)
+        stream.length=data.length
+        this.frames.push({type,packets:stream,duration})
+        this.duration+=duration
     }
-    play() {
-        if (this.playing) return
-        this.playing = true
 
-        const delay = 1000 / this.tickRate
+    encode():Uint8Array{
+        let size=64+this.meta.game_version.length
+        for(const f of this.frames)size+=8+f.packets.length
+        const stream=new DynamicStream(size)
+        for(let i=0;i<Replay.magic.length;i++)stream.write_uint8(Replay.magic.charCodeAt(i))
+        stream.write_uint16(Replay.version)
 
-        this.interval = setInterval(() => {
-            void this.nextFrame()
-        }, delay)
-    }
-    pause() {
-        this.playing = false
-        if (this.interval) {
-            clearInterval(this.interval)
-            this.interval = undefined
+        const meta=new DynamicStream(64)
+        meta.write_string(this.meta.game_version,1)
+        meta.write_uint8(this.meta.ntps)
+        meta.write_float64(this.meta.date)
+        meta.write_float64(this.duration)
+        stream.write_stream_dynamic(meta)
+
+        stream.write_uint32(this.frames.length)
+        for(const f of this.frames){
+            stream.write_uint8(f.type)
+            stream.write_float32(f.duration)
+            stream.write_stream_dynamic(f.packets)
         }
+        return stream.data.slice(0,stream.length)
     }
-    async reset() {
-        if (!this.file) return
-        this.pause()
-        await this.file.seek(0)
-        await this.load(this.file)
-    }
-    async nextFrame() {
-        if (!this.file || !this.playing) return
 
-        if (this.currentFrame >= this.frameCount) {
-            this.pause()
+    static decode(buffer:ArrayBuffer):Replay{
+        const stream=new StaticStream(buffer)
+        stream.length=buffer.byteLength
+        let magic=""
+        for(let i=0;i<Replay.magic.length;i++)magic+=String.fromCharCode(stream.read_uint8())
+        if(magic!==Replay.magic)throw new Error("Invalid Replay File")
+        const version=stream.read_uint16()
+        if(version>Replay.version)throw new Error(`Unsupported Replay Version ${version}`)
 
-            if (this.on_finish) {
-                this.on_finish()
-            }
+        const meta=stream.read_stream_dynamic()
+        const replay=new Replay({
+            game_version:meta.read_string(1),
+            ntps:meta.read_uint8(),
+            date:meta.read_float64(),
+        })
 
-            return
+        const count=stream.read_uint32()
+        for(let i=0;i<count;i++){
+            const type=stream.read_uint8()
+            const duration=stream.read_float32()
+            const packets=stream.read_stream_dynamic()
+            replay.frames.push({type,packets,duration})
+            replay.duration+=duration
         }
-
-        await this.readExact(this.sizeBuf)
-        const size = this.sizeView.getUint32(0, true)
-
-        const data = new Uint8Array(size)
-        await this.readExact(data)
-
-        const stream = new StaticStream(data.buffer)
-
-        if (this.on_frame) {
-            this.on_frame(stream, this.currentFrame)
-        }
-
-        this.currentFrame++
+        return replay
     }
 }

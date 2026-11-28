@@ -12,6 +12,7 @@ export * from "./definition/definitions.ts"
 export * from "./definition/file.ts"
 export * from "./definition/inventory.ts"
 export * from "./definition/models.ts"
+export * from "./definition/replay.ts"
 export * from "./definition/tables.ts"
 export * from "./definition/utils.ts"
 

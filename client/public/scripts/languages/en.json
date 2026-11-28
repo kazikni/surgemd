@@ -462,7 +462,15 @@
             "next_scope": "Next Scope",
             "next": "Next",
             "escape": "Escape",
-            "debug_menu": "Debug Menu"
+            "debug_menu": "Debug Menu",
+            "replay_startnstop": "Start/Stop Replay Recording",
+            "replay_play": "Replay Play/Pause",
+            "replay_back": "Replay Back 1s",
+            "replay_forward": "Replay Forward 2s",
+            "replay_faster": "Replay Faster",
+            "replay_slower": "Replay Slower",
+            "replay_reset": "Replay Reset",
+            "replay_normal_speed": "Replay Normal Speed"
         },
         "loadout": {
             "character": {

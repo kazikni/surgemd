@@ -7,7 +7,7 @@ import { Color, ColorM, FileManager, Language, Matrix, matrix4, Numeric, Path, S
 import { ApiSettings, game_version } from "common/scripts/config/config.ts";
 import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
-import { OnlineGameOptions, PlayScene, WorkerGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
+import { OnlineGameOptions, PlayScene, ReplayGameOptions, WorkerGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
 import { JoinData } from "common/scripts/net/join_packet.ts";
 
@@ -107,7 +107,7 @@ export class Application extends ClientApplication{
                 url:params.get("server")??undefined,
                 mode,
                 settings:{},
-            })
+            },undefined,params.get("record")==="true")
         }else{
             this.scene=this.menu_scene
         }
@@ -116,10 +116,14 @@ export class Application extends ClientApplication{
         super.on_update(dt)
     }
 
-    async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions,join?:JoinData){
+    async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions,join?:JoinData,record:boolean=false){
         if(kind==="none")return
         const game=this.play_scene
         switch(kind){
+            case "replay":
+                await game.replay_initialize(options as ReplayGameOptions)
+                this.scene=game
+                return
             case "worker":
                 await game.worker_initialize(options as WorkerGameOptions)
                 break
@@ -127,6 +131,7 @@ export class Application extends ClientApplication{
                 await game.online_initialize(options as OnlineGameOptions)
                 break
         }
+        if(record)game.toggle_record()
 
         const female=this.save.settings.get_var("loadout_female")
         await game.join(join??{

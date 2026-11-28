@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
-import { Numeric, parseJSONC, TranslationManager } from "common/engine/core.ts";
-import { BrowserFileManager, formatToHtml, Frame, SaveManager, ResourcesManager, is_mobile, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement } from "common/engine/web.ts";
+import { Numeric, parseJSONC, Replay, TranslationManager } from "common/engine/core.ts";
+import { formatToHtml, Frame, SaveManager, ResourcesManager, is_mobile, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement } from "common/engine/web.ts";
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
 import { LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
@@ -610,23 +610,10 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                 const input = parent.querySelector("#replay-file-input") as HTMLInputElement
                 const btn = parent.querySelector("#btn-load-replay") as HTMLButtonElement
 
-                const fm = new BrowserFileManager()
-
-                const loadReplay = async () => {
+                btn.onclick = async()=>{
                     const file = input.files?.[0]
                     if (!file) return
-                    await fm.registerFile("replay", file)
-                }
-
-                input.onchange = loadReplay
-                btn.onclick = async()=>{
-                    const handle = await fm.open("replay", "r")
-                    /*if (manager.play_callback) {
-                        manager.play_callback({
-                            type: "replay",
-                            handle
-                        })
-                    }*/
+                    await menu.app.play("replay",{replay:Replay.decode(await file.arrayBuffer())})
                 }
             }
         },

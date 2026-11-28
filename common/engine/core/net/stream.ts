@@ -1003,7 +1003,7 @@ export class StaticStream extends Stream{
         const len = this.read_uint24()
         const stream = new StaticStream(
             this._view.buffer as ArrayBuffer,
-            this.index,
+            this._view.byteOffset+this.index,
             len
         )
         stream.length = len

@@ -1,5 +1,5 @@
-import { BaseGELO, BasicSocket, Client, DefaultSignals, Numeric, Packet, SignalManager, WorkerSocket } from "common/engine/core.ts";
-import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, ShowElement, UIRoot } from "common/engine/web.ts";
+import { BaseGELO, BasicSocket, Client, DefaultSignals, Numeric, Packet, Replay, SignalManager, WorkerSocket } from "common/engine/core.ts";
+import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinedPacket, JoinPacket } from "common/scripts/net/join_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
@@ -13,13 +13,14 @@ import { net_scene_defs } from "./netdefs.ts";
 import { cc_freecam } from "../../gelo/free_cam.ts";
 import { api_server } from "../../main/config.ts";
 import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
+import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
     gelo:Record<number|string,(...args: any)=>GameGELO>
 }
 
-export type PlaySceneKind="none"|"worker"|"online"
+export type PlaySceneKind="none"|"worker"|"online"|"replay"
 
 export interface WorkerGameOptions{
     mode?:string
@@ -38,6 +39,10 @@ export type OnlineGameOptions={
     mode?:number
     region?:string
 })
+
+export interface ReplayGameOptions{
+    replay?:Replay
+}
 
 export type WorkerMessage={
     type:"init"
@@ -77,6 +82,8 @@ export class PlayScene extends GameScene {
     packets_queue:Packet[]=[]
     timeout:number=10000
 
+    recorder?:ReplayRecorder
+
     constructor(app?:Application){
         super()
         if(app)this.init(app)
@@ -87,6 +94,17 @@ export class PlayScene extends GameScene {
         this.camera.aspect_lock=true
         this.gelo.make_gelo_net_cb=(tp)=>this.make_gelo(tp)
         this.ui=new UIRoot(this.app,document.querySelector("#game-ui") as HTMLDivElement)
+        this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
+            if(e.action==="replay_startnstop"&&this.app.scene===this&&this.client)this.toggle_record()
+        })
+    }
+    toggle_record(){
+        if(this.recorder){
+            this.gelo.unregistry(this.recorder.id)
+            this.recorder=undefined
+        }else{
+            this.recorder=this.gelo.registry(new ReplayRecorder()) as ReplayRecorder
+        }
     }
 
     override make_object(type: number | string, ...args:any[]): GameObject | undefined {
@@ -161,6 +179,12 @@ export class PlayScene extends GameScene {
             ws.addEventListener("error",()=>reject(new Error(`${url}`)))
         })
         await Promise.race([this.attach_client(ws as unknown as BasicSocket),failed])
+    }
+
+    async replay_initialize(options:ReplayGameOptions={}){
+        await this.close()
+        this.kind="replay"
+        this.gelo.registry(new ReplayWatcher(options.replay))
     }
 
     async get_region():Promise<string>{
@@ -244,6 +268,7 @@ export class PlayScene extends GameScene {
         for(const id of Object.keys(this.gelo.content)){
             this.gelo.unregistry(id)
         }
+        this.recorder=undefined
         this.deadzone=undefined
 
         this.kind="none"
@@ -274,7 +299,7 @@ export class PlayScene extends GameScene {
         disableContextMenuPrevent()
     }
 
-    override update(dt: number): void {
+    process_packets(){
         for(const p of this.packets_queue){
             switch(p.Name){
                 case "start":
@@ -294,6 +319,9 @@ export class PlayScene extends GameScene {
                 }
             }
         }
+    }
+    override update(dt: number): void {
+        this.process_packets()
         this.app.events.emit("packet_processing",this.packets_queue,dt)
         this.packets_queue.length=0
         this.global_interpolation=Numeric.get_interpolation_t(this.ntps,dt)

@@ -5,6 +5,9 @@ import { object_instance_type, zIndexes } from "common/scripts/others/constants.
 import { StaticBody } from "./static_body.ts";
 import { obstacle_behaviors } from "./behaviors.ts";
 
+export function obstacle_rad(o:Obstacle){
+    return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
+}
 export function GetObstacleBaseFrame(def:ObstacleDef,variation:number):string{
     let spr=def.assets?.frame?.base??def.id_string
     if(def.assets?.frame?.variations&&(def.assets.frame.sprite_variations===undefined?true:def.assets.frame.sprite_variations))spr+=`_${variation}`

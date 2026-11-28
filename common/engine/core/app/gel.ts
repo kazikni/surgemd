@@ -373,6 +373,11 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
         }
     }
 
+    call_all(event:string|number,...args:any){
+        for(const g in this.content){
+            this.content[g].emit_event(event,...args)
+        }
+    }
     tick(dt:number,net_update?:boolean){
         for(const g in this.content){
             this.content[g].emit_event(gel_events.tick,dt)

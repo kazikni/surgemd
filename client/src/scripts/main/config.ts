@@ -277,6 +277,11 @@ export const ConfigDefaultActions={
         keys:[Key.Escape]
     },
 
+    "replay_startnstop":{
+        buttons:[],
+        keys:[Key.L]
+    }
+
     /*"toggle_cursor":{
         keys:[],
         buttons:[GamepadButtonID.L3],

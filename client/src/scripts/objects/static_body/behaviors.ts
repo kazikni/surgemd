@@ -3,11 +3,8 @@ import { ABParticle2D } from "common/engine/web.ts";
 import { ObstacleBehaviorDoor, ObstacleBehaviorPlaySound, ObstacleBehaviorPress, ObstacleBehaviorTransformInto } from "common/scripts/definitions/objects/obstacles.ts";
 import { zIndexes } from "common/scripts/others/constants.ts";
 import { CalculateDoorCollider } from "common/scripts/others/functions.ts";
-import { type Obstacle } from "./obstacle.ts";
+import { obstacle_rad, type Obstacle } from "./obstacle.ts";
 
-function obstacle_rad(o:Obstacle){
-    return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
-}
 function play(o:Obstacle,sound:string|undefined,max_distance:number){
     if(!sound)return
     o.app.sounds.play(o.app.resources.get_sound(sound),{position:o.position,max_distance,bus:"obstacles"})

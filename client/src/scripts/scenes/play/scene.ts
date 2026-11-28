@@ -294,6 +294,7 @@ export class PlayScene extends GameScene {
                 }
             }
         }
+        this.app.events.emit("packet_processing",this.packets_queue,dt)
         this.packets_queue.length=0
         this.global_interpolation=Numeric.get_interpolation_t(this.ntps,dt)
         super.update(dt,true,true)

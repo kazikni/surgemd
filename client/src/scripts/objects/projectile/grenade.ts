@@ -10,6 +10,7 @@ export class Grenade extends GameObject{
     sprite=new Sprite2D()
     particles_spawner?:ParticlesEmitter2D<Particle2D>
     zpos:number=0
+    dest_z:number=0
     rotation:number=0
 
     constructor(){
@@ -30,20 +31,6 @@ export class Grenade extends GameObject{
     on_destroy(){
         this.sprite.destroy()
         if(this.particles_spawner)this.particles_spawner.destroyed=true
-    }
-
-    on_decode_net(stream:Stream,full:boolean){
-        this.position=stream.read_pos2()
-        this.rotation=stream.read_rad()
-        this.zpos=stream.read_float(0,1,1)
-        if(full){
-            this.set_definition(this.app.definitions.grenades.getFromNumber(stream.read_uint16()))
-            stream.read_id()
-        }
-        if(full||!this.app.save.settings.get_var("game_interpolation")){
-            this.sprite.position=this.position
-            this.sprite.rotation=this.rotation
-        }
     }
 
     set_definition(def:GrenadeDef){
@@ -90,10 +77,10 @@ export class Grenade extends GameObject{
 
     on_tick(dt:number){
         if(!this.def)return
-        if(this.app.save.settings.get_var("game_interpolation")){
-            const t=Numeric.clamp(dt*20,0,1)
-            v2m.lerp(this.sprite.position,this.position,t)
-            this.sprite.rotation=Numeric.lerp(this.sprite.rotation,this.rotation,t)
+        if(this.scene.global_interpolation!==undefined){
+            v2m.lerp(this.sprite.position,this.position,this.scene.global_interpolation)
+            this.sprite.rotation=Numeric.lerp_rad(this.sprite.rotation,this.rotation,this.scene.global_interpolation)
+            this.zpos=Numeric.lerp(this.zpos,this.dest_z,this.scene.global_interpolation)
         }
         const s=(this.def.zBaseScale+(this.def.zScaleAdd*this.zpos))*2
         this.sprite.scale=v2(s,s)
@@ -130,6 +117,20 @@ export class Grenade extends GameObject{
                 speed:0,
                 to:{scale:3,tint:ColorM.default.transparent},
             }))
+        }
+    }
+    on_decode_net(stream:Stream,full:boolean){
+        this.position=stream.read_pos2()
+        this.rotation=stream.read_rad()
+        this.dest_z=stream.read_float(0,1,1)
+        if(full||this.scene.global_interpolation===undefined){
+            this.sprite.position=this.position
+            this.sprite.rotation=this.rotation
+            this.zpos=this.dest_z
+        }
+        if(full){
+            this.set_definition(this.app.definitions.grenades.getFromNumber(stream.read_uint16()))
+            stream.read_id()
         }
     }
 }

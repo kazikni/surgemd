@@ -48,14 +48,14 @@ export class Loot extends GameObject{
         this.container.layer=this.layer
     }
     on_tick(){
-        v2m.lerp(this.container.position,this.position,this.scene.global_interpolation)
+        if(this.scene.global_interpolation!==undefined)v2m.lerp(this.container.position,this.position,this.scene.global_interpolation)
     }
     on_decode_net(stream:Stream,full:boolean){
         this.position=stream.read_pos2()
         if(full){
             this.set_loot_data(decode_loot_data(this.app.definitions,stream))
             this.container.position=this.position
-        }else if(!this.app.save.settings.get_var("game_interpolation")){
+        }else if(this.scene.global_interpolation===undefined){
             this.container.position=this.position
         }
     }

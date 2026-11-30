@@ -46,7 +46,7 @@ export class SyncedParticle extends GameObject{
     on_tick(dt:number){
         if(!this.def)return
         this.time+=dt
-        v2m.lerp(this.sprite.position,this.position,this.scene.global_interpolation)
+        if(this.scene.global_interpolation!==undefined)v2m.lerp(this.sprite.position,this.position,this.scene.global_interpolation)
         this.sprite.rotation=this.rotation
     }
 
@@ -54,7 +54,7 @@ export class SyncedParticle extends GameObject{
         this.position=stream.read_pos2()
         this.rotation=stream.read_rad()
         if(!full){
-            if(!this.app.save.settings.get_var("game_interpolation"))this.sprite.position=this.position
+            if(this.scene.global_interpolation===undefined)this.sprite.position=this.position
             return
         }
         this.time=stream.read_float(0,120,2)

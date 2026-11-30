@@ -22,7 +22,7 @@ export abstract class AirBody extends GameObject {
         this.scene.camera.add_object(this.shadow)
     }
     on_tick(dt: number) {
-        if(this.app.save.settings.get_var("game_interpolation")){
+        if(this.scene.global_interpolation!==undefined){
             v2m.lerp(this.shadow.position,this.position,this.scene.global_interpolation)
             this.shadow.rotation=Numeric.lerp_rad(this.shadow.rotation,this.rotation,this.scene.global_interpolation)
         }else{
@@ -38,7 +38,7 @@ export abstract class AirBody extends GameObject {
     on_decode_net(stream:Stream,full:boolean): void {
         this.position=stream.read_pos2()
         this.rotation=stream.read_rad()
-        if(full||!this.app.save.settings.get_var("game_interpolation")){
+        if(full||this.scene.global_interpolation===undefined){
             this.shadow.position=this.position
             this.shadow.rotation=this.rotation
         }

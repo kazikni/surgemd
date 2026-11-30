@@ -286,9 +286,9 @@ export class Human extends GameObject{
             this.dead_timer+=dt
             if(this.dead_timer>=5)this.destroy()
         }else{
-            if(this.app.save.settings.get_var("game_interpolation")){
+            if(this.scene.global_interpolation!==undefined){
                 v2m.lerp(this.container.position,this.position,this.scene.global_interpolation)
-                if(this._rotation_set)this.container.rotation=Numeric.lerp(this.container.rotation,this.rotation,this.scene.global_interpolation)
+                if(this._rotation_set)this.container.rotation=Numeric.lerp_rad(this.container.rotation,this.rotation,this.scene.global_interpolation)
             }else{
                 this.container.position=this.position
                 if(this._rotation_set)this.container.rotation=this.rotation
@@ -1113,7 +1113,7 @@ export class Human extends GameObject{
         }
         if(has_name)this.name=stream.read_string(1)
         if(state_changed||full)this.update_pose()
-        if(full||!this.app.save.settings.get_var("game_interpolation")){
+        if(full||this.scene.global_interpolation===undefined){
             this.container.position=v2.clone(this.position)
             if(this._rotation_set)this.container.rotation=this.rotation
         }

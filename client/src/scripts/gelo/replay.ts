@@ -1,5 +1,5 @@
 import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type } from "common/engine/core.ts";
-import { InputActionEvent, InputEvent, InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
+import { InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
 import { game_version } from "common/scripts/config/config.ts";
 import { type JoinedPacket } from "common/scripts/net/join_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
@@ -52,7 +52,7 @@ export class ReplayRecorder extends GameGELO{
     }
 }
 
-const speeds=[0.0625,0.125,0.25,0.5,1,2,4,8]
+const speeds=[0.05,0.1,0.25,0.5,0.75,1,2,4,3,5,8,10]
 export class ReplayWatcher extends GameGELO{
     declare scene:PlayScene
     replay?:Replay

@@ -1,6 +1,7 @@
 import { BaseGELO, CheckpointSettings, gel_component, GELComponent, Scene2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { type SimApplication, GELONet, SimObject, type SimulatedScene } from "./base.ts";
 import { si_deadzone } from "../gelo/deadzone.ts";
+import { si_rain, si_snow_rain } from "../gelo/ambient/rain.ts";
 import { si_gamemap, type SI_GameMap } from "../gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
 import { Loot } from "../objects/loot.ts";
@@ -54,6 +55,8 @@ export const simulation_defs:SimulationDefs={
     gelo:{
         [gelo_instance_type.map]:gelo(si_gamemap),
         [gelo_instance_type.deadzone]:gelo(si_deadzone),
+        [gelo_instance_type.rain]:gelo(si_rain),
+        [gelo_instance_type.snow_rain]:gelo(si_snow_rain),
     },
 }
 

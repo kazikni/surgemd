@@ -1,6 +1,7 @@
 import { gel_component, GELComponent } from "common/engine/core.ts";
 import { gelo_instance_type, object_instance_type } from "common/scripts/others/constants.ts";
 import { ccn_deadzone } from "../../gelo/deadzone.ts";
+import { cc_rain, cc_snow_rain } from "../../gelo/ambient/rain.ts";
 import { GameGELO } from "../../main/gel.ts";
 import { Loot } from "../../objects/loot.ts";
 import { Human } from "../../objects/human/human.ts";
@@ -29,6 +30,8 @@ export const net_scene_defs:PlaySceneDefs={
     gelo:{
         [gelo_instance_type.map]:gelo(cc_gamemap),
         [gelo_instance_type.deadzone]:gelo(ccn_deadzone),
+        [gelo_instance_type.rain]:gelo(cc_rain),
+        [gelo_instance_type.snow_rain]:gelo(cc_snow_rain),
     },
     objects:{
         [object_instance_type.loot]:()=>new Loot(),

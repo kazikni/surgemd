@@ -1,9 +1,9 @@
-import { type MapDef } from "./base.ts";
+import { BRMapDef, type MapDef } from "./base.ts";
 import { NormalMap } from "./normal.ts";
 import { TundraMap } from "./tundra.ts";
 import { DebugMap } from "./debug.ts";
 
-export const Maps:Record<string,MapDef>={
+export const Maps:Record<string,BRMapDef>={
     normal:NormalMap,
     tundra:TundraMap,
     debug:DebugMap,

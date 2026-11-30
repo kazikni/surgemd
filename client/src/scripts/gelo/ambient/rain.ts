@@ -74,32 +74,32 @@ export const cc_rain:GELComponent<CC_Rain>={
                 limit:100,
                 enabled:false,
                 particle:()=>{
-                    const speed=random.float(25,30)
-                    const radius=Math.max(camera.width,camera.height)*random.float(0.9,1.1)
-                    const spawn=v2.add(camera.position,v2.from_RadAngle(random.rad(),radius))
-                    const dir_vec=v2.sub(camera.position,spawn)
-                    const lifetime=v2.len(dir_vec)*random.float(0.13,0.95)/speed
+                    const half_cam=v2.scale(this.scene.camera.size,0.5)
+                    const position=v2.random2(v2.sub(this.scene.camera.position,half_cam),v2.add(this.scene.camera.position,half_cam))
+                    const rotation=v2.lookTo(position,this.scene.camera.position)
+                    const lifetime=random.float(0.2,0.4)
+                    const scale=0.6
+                    const perspective=2
                     return new RainParticle2D({
                         frame:{
-                            main:{image:"raindrop_1",layer:camera.layer,scale:random.float(0.4,0.7)},
+                            main:{image:"raindrop_1",layer:camera.layer,scale},
                             wave:{image:"raindrop_2"},
+                        },
+                        scale:{
+                            main:scale
                         },
                         zindex:{
                             main:zIndexes.Rain1,
                             wave:zIndexes.Rain2,
                         },
-                        position:spawn,
-                        rotation:Math.atan2(dir_vec.y,dir_vec.x),
-                        speed,
+                        position,
+                        rotation,
                         lifetime,
                         decay_time:10,
-                        on_tick:(o:RainParticle2D)=>{
-                            if(o.stage===0){
-                                if(!o.sprite.matrix)o.sprite.matrix=matrix4.identity()
-                                matrix4.m.topdown_perspective_2d(o.sprite.matrix,camera.position,4-(3*(o.ticks/o.lifetime)),0)
-                            }else{
-                                o.sprite.matrix=undefined
-                            }
+                        perspective_add:perspective,
+                        perspective_min:perspective+0.8,
+                        on_tick(o,_dt){
+                            o.sprite.rotation=v2.lookTo(position,o.manager.camera.position)
                         }
                     })
                 },

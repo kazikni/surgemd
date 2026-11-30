@@ -1,12 +1,18 @@
 import { FrameDef } from "../../core/definition/definitions.ts"
-import { Particle2D } from "../../core/app/particles.ts"
+import { Particle2D, ParticlesManager2D } from "../../core/app/particles.ts"
 import { v2, v2m, Vec2 } from "../../core/math/vec2.ts"
 import { Color, ColorM } from "../../core/math/color.ts"
 import { Sprite2D } from "../2d/sprite.ts"
 import { EaseFunction, Numeric } from "../../core/math/utils.ts"
 import { type ClientScene2D, type ClientApplication } from "./app.ts";
+import { matrix4 } from "../../core.ts";
+import { type Camera2D } from "../2d/camera.ts";
 
+export class ClientParticlesManager2D<Particle extends ClientParticle2D> extends ParticlesManager2D<Particle>{
+    camera!:Camera2D
+}
 export abstract class ClientParticle2D extends Particle2D{
+    declare manager:ClientParticlesManager2D<any>
     constructor(){
         super()
     }
@@ -54,8 +60,9 @@ export interface RainParticle2Config{
     }
     position:Vec2
     rotation:number
-    speed?:number
     decay_time?:number
+    perspective_min?:number
+    perspective_add?:number
     on_tick?:(obj:RainParticle2D,dt:number)=>void
 }
 export class ABParticle2D extends ClientParticle2D{
@@ -136,17 +143,16 @@ export class RainParticle2D extends ClientParticle2D{
         this.config=config
         this.sprite.position=config.position
         this.position=this.sprite._position
-        v2m.single(this.sprite.scale,config.scale?.main??1)
+        this.sprite.scale.x=0
         this.sprite.rotation=config.rotation
         this.sprite.hotspot=v2(1,.5)
-        this.vel=v2.from_RadAngle(config.rotation,config.speed??12)
+        //this.vel=v2.from_RadAngle(config.rotation,config.speed??12)
         if(config.zindex){
             this.sprite.zIndex=config.zindex.main
         }
         this.lifetime=config.lifetime??1
         this.sprite.tint={r:255,b:255,g:255,a:0}
     }
-    vel:Vec2=v2(0,0)
     override update(dt: number): void {
         switch(this.stage){
             case 0:{
@@ -154,14 +160,18 @@ export class RainParticle2D extends ClientParticle2D{
                     this.ticks=0
                     this.stage=1
                 }
-                v2m.add_component(this.sprite.position,this.vel.x*dt,this.vel.y*dt)
+                if(!this.sprite.matrix)this.sprite.matrix=matrix4.identity()
+                matrix4.m.topdown_perspective_2d(this.sprite.matrix,this.manager.camera.position,(this.config.perspective_min??5)-((this.config.perspective_add??4)*(this.ticks/this.lifetime)),0)
                 this.ticks+=dt
-                this.sprite.tint.a=Numeric.clamp(this.ticks*765,0,255)
+                this.sprite.tint.a=Numeric.clamp((this.ticks/(this.lifetime*0.2))*255,0,255)
+                //this.sprite.scale.x=Numeric.clamp((this.ticks/(this.lifetime*0.2))*(this.config.scale?.main??1),0,this.config.scale?.main??1)
                 break
             }
             case 1:{
-                this.sprite.tint.a=1-this.ticks
-                this.sprite.scale=v2.sub(this.sprite.scale,v2(dt*(this.config.decay_time??7),0))
+                this.sprite.scale.x-=dt*(this.config.decay_time??3)
+                this.sprite.tint.a=255
+                if(!this.sprite.matrix)this.sprite.matrix=matrix4.identity()
+                matrix4.m.topdown_perspective_2d(this.sprite.matrix,this.manager.camera.position,(this.config.perspective_min??5)-(this.config.perspective_add??4),0)
                 if(this.sprite.scale.x<=0){
                     this.ticks=0
                     this.stage=2
@@ -175,6 +185,7 @@ export class RainParticle2D extends ClientParticle2D{
                 break
             }
             case 2:{
+                this.sprite.matrix=undefined
                 if(this.ticks>=1){
                     this.destroyed=true
                 }

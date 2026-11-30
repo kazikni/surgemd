@@ -1,7 +1,7 @@
 import { AbstractApplication, BaseSceneObject2D, Scene2D, SceneGELO } from "../../core/app/app.ts"
 import { Camera2D } from "../2d/camera.ts"
 import { ParticlesManager2D } from "../../core/app/particles.ts"
-import { ClientParticle2D } from "./particles.ts"
+import { ClientParticle2D, ClientParticlesManager2D } from "./particles.ts"
 import { InputManager } from "./keys.ts"
 import { ResourcesManager } from "../resources/resources.ts";
 import { Renderer } from "../rendering/renderer.ts";
@@ -30,15 +30,16 @@ export class ClientSceneObject2D extends BaseSceneObject2D{
 }
 export class ClientScene2D<Object extends ClientSceneObject2D=ClientSceneObject2D,GELO extends SceneGELO=SceneGELO> extends Scene2D<Object,GELO>{
     declare app:ClientApplication
-    particles:ParticlesManager2D<ClientParticle2D>
+    particles!:ClientParticlesManager2D<ClientParticle2D>
     camera!:Camera2D
     constructor(){
         super()
-        this.particles=new ParticlesManager2D(this)
     }
 
     override on_init(): void {
         this.camera=new Camera2D(this.app.renderer)
+        this.particles=new ClientParticlesManager2D(this)
+        this.particles.camera=this.camera
     }
     override on_set(): void {
         this.app.input.camera=this.camera

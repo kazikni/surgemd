@@ -64,6 +64,18 @@ export interface MapDef{
     biome:MapBiomeDef
     deadzone_initial_size?:number
 }
+export interface BRMapDef extends MapDef{
+    rain?:{
+        enabled:boolean
+        thunderstorm_chance?:number
+        thunderstorm_stop_chance?:number
+
+        rain_lerp_speed?:number
+        rain_cycle?:number
+        rain_chance?:number
+        rain_stop_chance?:number
+    }
+}
 export interface CounterMapDef extends MapDef{
     spawn:Collider2D[]
 }

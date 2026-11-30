@@ -9,6 +9,8 @@ import { DefaultHumanLoadout, DefaultPlayerStatus, ModeManager, type PlayerStatu
 import { human_events } from "../objects/human/events.ts";
 import { HumanAnimations } from "common/scripts/definitions/player/human_animations.ts";
 import { BoostDef } from "common/scripts/definitions/player/boosts.ts";
+import { ServerGELO } from "../main/scene.ts";
+import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";
 
 export interface DebugModeSettings{
     respawn_time?:number
@@ -149,7 +151,12 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
         const map=this.scene.make_gelo(gelo_instance_type.map) as SI_GameMap
         this.scene.map=map
         this.scene.gelo.registry(map,"map")
-        map.generate(get_map_def(this.settings.map?.def??"debug"),this.settings.map?.seed)
+        const def=get_map_def(this.settings.map?.def??"debug")
+        map.generate(def,this.settings.map?.seed)
 
+        let rain:SI_Rain=new ServerGELO() as unknown as SI_Rain
+        rain.add_component(si_rain)
+        rain=this.scene.gelo.registry(rain) as SI_Rain
+        rain.config={...DefaultRain,rain_chance:0.8,rain_cycle:1}
     }
 }

@@ -1,6 +1,6 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { Stream, v2, Vec2 } from "common/engine/core.ts";
-import { MapDef } from "../maps/base.ts";
+import { BRMapDef, MapDef } from "../maps/base.ts";
 import { get_map_def } from "../maps/maps.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type DeadzoneConfig, DefaultDeadzone, type SI_Deadzone } from "../gelo/deadzone.ts";
@@ -8,6 +8,8 @@ import { SI_GameMap } from "../gelo/map.ts";
 import { type Human } from "../objects/human/human.ts";
 import { DefaultPlayerStatus, ModeManager, type Player, type PlayerStatus } from "./mode_manager.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
+import { ServerGELO } from "../main/scene.ts";
+import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";
 
 export interface BattleRoyaleSettings{
     join_time?:number
@@ -20,7 +22,7 @@ export interface BattleRoyaleSettings{
         limit?:number
     }
     map?:{
-        def?:MapDef|string
+        def?:BRMapDef|string
         seed?:number
     }
 }
@@ -208,11 +210,18 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         }
         return sides
     }
-
     override async generate_map():Promise<void>{
         const map=this.scene.make_gelo(gelo_instance_type.map) as SI_GameMap
         this.scene.map=map
         this.scene.gelo.registry(map,"map")
-        map.generate(get_map_def(this.settings.map?.def),this.settings.map?.seed)
+        const def=get_map_def(this.settings.map?.def) as BRMapDef
+        map.generate(def,this.settings.map?.seed)
+
+        if(def.rain?.enabled){
+            let rain:SI_Rain=new ServerGELO() as unknown as SI_Rain
+            rain.add_component(si_rain)
+            rain=this.scene.gelo.registry(rain) as SI_Rain
+            rain.config={...DefaultRain,rain_chance:1,rain_cycle:1}
+        }
     }
 }

@@ -3,7 +3,7 @@ import { Spawn, zIndexes } from "common/scripts/others/constants.ts";
 import { FloorType, RiverLayerDef } from "common/scripts/others/terrain.ts";
 import { LootTables } from "common/scripts/definitions/loot_tables.ts";
 import { hit_sounds } from "common/scripts/definitions/utils.ts";
-import { type MapDef } from "./base.ts";
+import { BRMapDef, type MapDef } from "./base.ts";
 import { type MapBiomeDef } from "common/scripts/others/terrain.ts";
 export const NormalBiome:MapBiomeDef={
     floors:{
@@ -89,11 +89,14 @@ export const map_spawns={
         {def:"platinum_rock",weight:0.05},
     ]
 }
-export const NormalMap:MapDef={
+export const NormalMap:BRMapDef={
     loot_tables:LootTables,
     biome:mergeDeep(cloneDeep(NormalBiome),{
         textures:[...NormalBiome.textures,"/assets/kspr/maps/normal"]
     }),
+    rain:{
+        enabled:true
+    },
     definitions:{
         objects:{
             obstacles:[{

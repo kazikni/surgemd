@@ -2,12 +2,16 @@ import { v2 } from "common/engine/core.ts";
 import { Layers, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { FloorType } from "common/scripts/others/terrain.ts";
-import { MapDef } from "./base.ts";
+import { BRMapDef } from "./base.ts";
 import { NormalBiome, NormalMap } from "./normal.ts";
 
-export const DebugMap:MapDef={
+export const DebugMap:BRMapDef={
     biome:NormalBiome,
     loot_tables:NormalMap.loot_tables,
+    rain:{
+        enabled:true,
+        rain_chance:1,
+    },
     size:v2(550,550),
     generation:{
         base:FloorType.Water,
@@ -74,7 +78,7 @@ export const DebugMap:MapDef={
     },
 }
 
-export const SingleBuildMap:MapDef={
+export const SingleBuildMap:BRMapDef={
     biome:NormalBiome,
     loot_tables:NormalMap.loot_tables,
     size:v2(150,100),

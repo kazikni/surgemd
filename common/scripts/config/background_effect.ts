@@ -124,8 +124,8 @@ position: fixed;
 width: 100%;
 height: 100%;
 background:url("/assets/img/menu/final_screen/stars.png") center/contain;
-background-size: 13vw 13vw;
-opacity: 20%;
+background-size: 100vw;
+opacity: 100%;
 `
             },
             {type:BackgroundELayerType.Static,css:`
@@ -138,7 +138,7 @@ height:30vw;
 transform:translate(-50%,-50%);
 
 border-radius:50%;
-background:#5dc9f044;
+background:#5dc9f039;
 filter:blur(120px);`},
             {type:BackgroundELayerType.Static,css:`
 left:50%;
@@ -173,8 +173,9 @@ position: fixed;
 width: 100%;
 height: 100%;
 background:url("/assets/img/menu/final_screen/stars.png") center/contain;
-background-size: 13vw 13vw;
-opacity: 20%;
+background-size: 100vw;
+background-position: 0% -60vw;
+opacity: 100%;
 `},
             {type:BackgroundELayerType.Static,css:`
 left:50%;

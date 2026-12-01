@@ -54,16 +54,12 @@ export interface RainParticle2Config{
         main:number
     }
     lifetime?:number
-    zindex?:{
-        main:number
-        wave:number
-    }
     position:Vec2
     rotation:number
     decay_time?:number
     perspective_min?:number
     perspective_add?:number
-    on_tick?:(obj:RainParticle2D,dt:number)=>void
+    on_tick?:(obj:RainParticle2D,dt:number,timer:number)=>void
 }
 export class ABParticle2D extends ClientParticle2D{
     ticks=0
@@ -145,42 +141,38 @@ export class RainParticle2D extends ClientParticle2D{
         this.position=this.sprite._position
         this.sprite.scale.x=0
         this.sprite.rotation=config.rotation
-        this.sprite.hotspot=v2(1,.5)
+        this.sprite.hotspot=v2.half_one
+        if(config.frame.main.zIndex!==undefined)this.sprite.zIndex=config.frame.main.zIndex
         //this.vel=v2.from_RadAngle(config.rotation,config.speed??12)
-        if(config.zindex){
-            this.sprite.zIndex=config.zindex.main
-        }
         this.lifetime=config.lifetime??1
         this.sprite.tint={r:255,b:255,g:255,a:0}
     }
     override update(dt: number): void {
+        this.config.on_tick?.(this,dt,this.ticks/this.lifetime)
         switch(this.stage){
             case 0:{
-                if(this.ticks>=this.lifetime){
+                const time=this.ticks/this.lifetime
+                if(time>=1){
                     this.ticks=0
                     this.stage=1
+                }else{
+                    if(!this.sprite.matrix)this.sprite.matrix=matrix4.identity()
+                    matrix4.m.topdown_perspective_2d(this.sprite.matrix,this.manager.camera.position,(this.config.perspective_min??5)-((this.config.perspective_add??4)*(this.ticks/this.lifetime)),0)
+                    this.ticks+=dt
+                    this.sprite.tint.a=Numeric.clamp(time*450,0,255)
                 }
-                if(!this.sprite.matrix)this.sprite.matrix=matrix4.identity()
-                matrix4.m.topdown_perspective_2d(this.sprite.matrix,this.manager.camera.position,(this.config.perspective_min??5)-((this.config.perspective_add??4)*(this.ticks/this.lifetime)),0)
-                this.ticks+=dt
-                this.sprite.tint.a=Numeric.clamp((this.ticks/(this.lifetime*0.2))*255,0,255)
                 //this.sprite.scale.x=Numeric.clamp((this.ticks/(this.lifetime*0.2))*(this.config.scale?.main??1),0,this.config.scale?.main??1)
                 break
             }
             case 1:{
                 this.sprite.scale.x-=dt*(this.config.decay_time??3)
                 this.sprite.tint.a=255
-                if(!this.sprite.matrix)this.sprite.matrix=matrix4.identity()
-                matrix4.m.topdown_perspective_2d(this.sprite.matrix,this.manager.camera.position,(this.config.perspective_min??5)-(this.config.perspective_add??4),0)
                 if(this.sprite.scale.x<=0){
+                    this.sprite.set_frame(this.config.frame.wave,(this.manager.scene.app as unknown as ClientApplication).resources)
+                    v2m.single(this.sprite.scale,0)
+                    this.sprite.matrix=undefined
                     this.ticks=0
                     this.stage=2
-                    this.sprite.set_frame(this.config.frame.wave,(this.manager.scene.app as unknown as ClientApplication).resources)
-                    v2m.single(this.sprite.scale,0.1)
-                    this.sprite.hotspot=v2.half_one
-                    if(this.config.zindex){
-                        this.sprite.zIndex=this.config.zindex.wave
-                    }
                 }
                 break
             }
@@ -195,7 +187,6 @@ export class RainParticle2D extends ClientParticle2D{
                 break
             }
         }
-        this.config.on_tick?.(this,dt)
     }
     override on_create(): void {
         super.on_create()

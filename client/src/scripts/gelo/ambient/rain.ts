@@ -1,4 +1,4 @@
-import { ColorM, gel_events, GELComponent, matrix4, ParticlesEmitter2D, random, Stream, v2 } from "common/engine/core.ts";
+import { ColorM, gel_events, GELComponent, matrix4, Numeric, ParticlesEmitter2D, random, Stream, v2 } from "common/engine/core.ts";
 import { ABParticle2D, ClientParticle2D, RainParticle2D, SoundController } from "common/engine/web.ts";
 import { gelo_instance_type, Layers, zIndexes } from "common/scripts/others/constants.ts";
 import { GameGELO } from "../../main/gel.ts";
@@ -74,32 +74,29 @@ export const cc_rain:GELComponent<CC_Rain>={
                 limit:100,
                 enabled:false,
                 particle:()=>{
-                    const half_cam=v2.scale(this.scene.camera.size,0.5)
+                    const half_cam=v2.scale(this.scene.camera.size,0.6)
                     const position=v2.random2(v2.sub(this.scene.camera.position,half_cam),v2.add(this.scene.camera.position,half_cam))
                     const rotation=v2.lookTo(position,this.scene.camera.position)
                     const lifetime=random.float(0.2,0.4)
-                    const scale=0.6
+                    const scale=0.8
                     const perspective=2
                     return new RainParticle2D({
                         frame:{
-                            main:{image:"raindrop_1",layer:camera.layer,scale},
-                            wave:{image:"raindrop_2"},
+                            main:{image:"raindrop_1",layer:camera.layer,scale,zIndex:zIndexes.Rain1,hotspot:v2(1,0.5)},
+                            wave:{image:"raindrop_2",zIndex:zIndexes.Rain2,hotspot:v2.half_one},
                         },
                         scale:{
                             main:scale
-                        },
-                        zindex:{
-                            main:zIndexes.Rain1,
-                            wave:zIndexes.Rain2,
                         },
                         position,
                         rotation,
                         lifetime,
                         decay_time:10,
                         perspective_add:perspective,
-                        perspective_min:perspective+0.8,
-                        on_tick(o,_dt){
+                        perspective_min:perspective+1,
+                        on_tick(o,_dt,timer){
                             o.sprite.rotation=v2.lookTo(position,o.manager.camera.position)
+                            if(o.stage===0)o.sprite.scale.x=Numeric.clamp(v2.distance(o.sprite.position,o.manager.camera.position)*0.4-timer*0.7,scale*0.1,scale)
                         }
                     })
                 },

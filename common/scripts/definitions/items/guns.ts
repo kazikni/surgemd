@@ -97,7 +97,7 @@ export const bullets_factory={
     },
     sniper(power:number,tracer=tracers.large):BulletDef{
         return {
-            damage: 53 * power,
+            damage: 52 * power,
             range: 200 * (1 + (power - 1) * 0.5),
             speed: 55 * (1 + (power - 1) * 0.6),
 

@@ -289,6 +289,11 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
             delete this.content[id]
         }
     }
+    clear(){
+        for(const k in this.content){
+            this.unregistry(k)
+        }
+    }
 
     net_encode_gelo(gelo: GELO, stream: Stream, full: boolean) {
         const size_pos = stream.index

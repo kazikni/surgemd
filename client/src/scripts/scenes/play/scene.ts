@@ -82,8 +82,6 @@ export class PlayScene extends GameScene {
     packets_queue:Packet[]=[]
     timeout:number=10000
 
-    recorder?:ReplayRecorder
-
     constructor(app?:Application){
         super()
         if(app)this.init(app)
@@ -99,11 +97,10 @@ export class PlayScene extends GameScene {
         })
     }
     toggle_record(){
-        if(this.recorder){
-            this.gelo.unregistry(this.recorder.id)
-            this.recorder=undefined
+        if(this.gelo.content["recorder"]){
+            this.gelo.unregistry("recorder")
         }else{
-            this.recorder=this.gelo.registry(new ReplayRecorder()) as ReplayRecorder
+            this.gelo.registry(new ReplayRecorder(),"recorder") as ReplayRecorder
         }
     }
 
@@ -268,7 +265,6 @@ export class PlayScene extends GameScene {
         for(const id of Object.keys(this.gelo.content)){
             this.gelo.unregistry(id)
         }
-        this.recorder=undefined
         this.deadzone=undefined
 
         this.kind="none"

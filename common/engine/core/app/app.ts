@@ -105,6 +105,7 @@ export class Scene2D<Object extends BaseSceneObject2D=BaseSceneObject2D,GELO ext
 
     clear(){
         this.objects.clear()
+        this.gelo.clear()
     }
     override update(dt:number,net_update:boolean=true,destroy_queue:boolean=true):void{
         this.objects.tick(dt)

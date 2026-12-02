@@ -434,9 +434,9 @@ export function Grenades_Default_Init():GrenadeDef[]{
             id_string:"nuke",
             gravity:0.2,
             radius:0.6,
-            zBaseScale:1,
+            zBaseScale:2,
             zScaleAdd:1,
-            parralax:0.5,
+            parralax:2,
             decays:{
                 ground_rotation:2,
                 ground_speed:2
@@ -462,9 +462,9 @@ export function Grenades_Default_Init():GrenadeDef[]{
             id_string:"mini_nuke",
             gravity:1.1,
             radius:0.6,
-            zBaseScale:1,
+            zBaseScale:2,
             zScaleAdd:1,
-            parralax:0.5,
+            parralax:2,
             decays:{
                 ground_rotation:2,
                 ground_speed:2

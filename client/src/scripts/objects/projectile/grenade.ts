@@ -39,6 +39,8 @@ export class Grenade extends GameObject{
         this.base_collider=new CircleCollider2D(v2(0,0),def.radius)
         this.sprite.zIndex=def.z_index_air??zIndexes.GrenadeAir1
         this.sprite.set_frame(def.frames.world,this.app.resources)
+        this.sprite.scale.x=this.def.zBaseScale
+        this.sprite.scale.y=this.def.zBaseScale
         this.sprite.visible=true
         if(!def.particles)return
         const p=def.particles
@@ -82,8 +84,12 @@ export class Grenade extends GameObject{
             this.sprite.rotation=Numeric.lerp_rad(this.sprite.rotation,this.rotation,this.scene.global_interpolation)
             this.zpos=Numeric.lerp(this.zpos,this.dest_z,this.scene.global_interpolation)
         }
-        const s=(this.def.zBaseScale+(this.def.zScaleAdd*this.zpos))*2
-        this.sprite.scale=v2(s,s)
+        if(this.def.parralax!==undefined&&this.app.save.settings.get_var("graphics_perspective")){
+            this.sprite.matrix=matrix4.parallax_2d(this.scene.camera.position,1+(this.def.parralax*this.zpos))
+        }else{
+            const s=(this.def.zBaseScale+(this.def.zScaleAdd*this.zpos))*2
+            this.sprite.scale=v2(s,s)
+        }
         const air=this.def.z_index_air??zIndexes.GrenadeAir1
         if(this.zpos===0){
             if(this.sprite.zIndex===air)this.land()
@@ -91,9 +97,6 @@ export class Grenade extends GameObject{
             this.sprite.matrix=undefined
         }else{
             this.sprite.zIndex=air
-            if(this.def.parralax!==undefined&&this.app.save.settings.get_var("graphics_perspective")){
-                this.sprite.matrix=matrix4.parallax_2d(this.scene.camera.position,1+(this.def.parralax*this.zpos))
-            }
         }
     }
 
@@ -102,7 +105,7 @@ export class Grenade extends GameObject{
         const floor=Floors[map.terrain.get_floor_type(this.position,this.layer,FloorType.Void) as FloorType]
         if(floor?.footstep_sounds?.length){
             this.app.sounds.play(this.app.resources.get_sound(random.choose(floor.footstep_sounds)),{
-                position:v2.clone(this.position),
+                position:this.position,
                 max_distance:15,
                 volume:0.4,
                 bus:"explosions",
@@ -113,11 +116,12 @@ export class Grenade extends GameObject{
                 direction:0,
                 frame:{image:"riple",hotspot:v2.half_one,zIndex:zIndexes.Decals,layer:this.layer,scale:0},
                 life_time:0.5,
-                position:v2.clone(this.position),
+                position:this.position,
                 speed:0,
                 to:{scale:3,tint:ColorM.default.transparent},
             }))
         }
+        this.sprite.zIndex=zIndexes.GrenadeGround
     }
     on_decode_net(stream:Stream,full:boolean){
         this.position=stream.read_pos2()

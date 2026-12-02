@@ -20,7 +20,7 @@ export class Parachute extends GameObject{
     on_create(){
         this.sprite.set_frame({
             image:"parachute",
-            scale:2,
+            scale:1.3,
             hotspot:v2.half_one,
             zIndex:zIndexes.Parachute
         },this.app.resources)
@@ -62,11 +62,12 @@ export class Parachute extends GameObject{
             return
         }
         const t=Numeric.clamp(1-this.time/this.lifetime,0,1)
-        v2m.single(this.sprite.scale,1.3+1.25*t)
         this.sprite.position=this.position
         this.sprite.zIndex=zIndexes.Airbodys+t
         if(this.app.save.settings.get_var("graphics_perspective")){
-            this.sprite.matrix=matrix4.parallax_2d(this.scene.camera.position,1.03+t)
+            this.sprite.matrix=matrix4.parallax_2d(this.scene.camera.position,1+2*t)
+        }else{
+            v2m.single(this.sprite.scale,1.3+1.25*t)
         }
     }
     on_decode_net(stream:Stream,full:boolean){

@@ -2,7 +2,7 @@
     "values":{
         "barrel":"Barrel",
         "items":{
-            "scope_1": "Mira 1x",
+            "eyes_vision": "Olhos",
             "scope_2": "Mira 2x",
             "scope_3": "Mira 4x",
             "scope_4": "Mira 6x",

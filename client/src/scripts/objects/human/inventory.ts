@@ -64,9 +64,6 @@ export class ClientInventory{
         if(backpack&&backpack.max[def.id_string]!==undefined)return backpack.max[def.id_string]
         return this.definitions.backpacks.getFromStringSafe("null_pack")?.max[def.id_string]??15
     }
-    item_id(def:GameItem):number{
-        return this.definitions.game_items.keysString[def.id_string]
-    }
 
     clear(){
         this.groups.length=0

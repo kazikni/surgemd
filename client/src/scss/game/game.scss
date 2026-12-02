@@ -33,6 +33,9 @@
         border: none !important;
     }
 }
+#game-ui{
+    z-index: 5;
+}
 #boost-bar-container,
 #health-bar-container{
     width: 100%;

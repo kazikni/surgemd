@@ -26,7 +26,7 @@ export function Scopes_Default_Init():ScopeDef[]{
     let scope_view:number=0.87
     const ret:ScopeDef[]=[
         {
-            id_string:"scope_1", // 1x
+            id_string:"eyes_vision", // 1x
             scope_view:scope_view,
             droppable:false,
             rank:ItemRank.E

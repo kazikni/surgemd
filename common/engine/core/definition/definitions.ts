@@ -262,9 +262,8 @@ export class TranslationManager {
         if(value===undefined){
             value=this.get_value(this.default_layers,key)
         }
-        if(default_value!==undefined){
-            return default_value
-        }else if(typeof value!=="string"){
+        if(typeof value!=="string"){
+            if(default_value!==undefined)return default_value
             console.error(`[TranslationManager] Missing translation "${key}"`)
             return key
         }

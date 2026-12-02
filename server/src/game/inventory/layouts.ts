@@ -36,7 +36,7 @@ export function HumanInventoryLayout():InventoryGroupDef[]{
             type:"include",
             display:InventoryDisplay.Scope,
             accept:[GameItemType.scope],
-            default:"scope_1",
+            default:"eyes_vision",
         },
         {
             id:"items",

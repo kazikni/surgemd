@@ -250,7 +250,7 @@ export class InventoryUI extends UIModule<Application>{
                 el=document.createElement("div")
                 el.className="aitem-slot"
                 el.innerHTML=`<img class="icon" draggable="false" src="${this.frame_url(k)}"><span class="count"></span>`
-                el.dataset.item_value=inv.item_id(def).toString()
+                el.dataset.item_value=inv.definitions.game_items.keysString[def.id_string].toString()
                 this.bind_slot(el,2)
                 this.aitem_elements.set(k,el)
                 this.set_tooltip(el,def)
@@ -281,7 +281,7 @@ export class InventoryUI extends UIModule<Application>{
                 el=document.createElement("div")
                 el.className="scope-slot"
                 el.innerHTML=`<img class="icon" draggable="false" src="${this.frame_url(def.id_string)}">`
-                el.dataset.item_value=inv.item_id(def).toString()
+                el.dataset.item_value=inv.definitions.game_items.keysString[def.id_string].toString()
                 this.bind_slot(el,5)
                 this.set_tooltip(el,def)
                 this.iitem_elements.set(def.id_string,el)

@@ -64,6 +64,12 @@ export class UIRoot<Application> extends HTMLManager<Application> {
         this.modules.push(module)
         if(this.initialized)module.init(this.app,this)
     }
+    remove(module: UIModule<Application>) {
+        const idx=this.modules.indexOf(module)
+        if(idx===-1)return
+        this.modules.splice(idx,1)
+        if(this.initialized)module.destroy()
+    }
     signal(signal:string,value:any){
         for (const m of this.modules) {
             m.on_signal(signal,value)

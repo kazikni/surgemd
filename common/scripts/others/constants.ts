@@ -63,6 +63,15 @@ export const object_instance_type={
     plane:11,
     parachute:12,
 }
+export enum InventoryDisplay{
+    None,
+    Weapon,
+    Amount,
+    Scope,
+    Items,
+    Equipament,
+    Accessory,
+}
 export enum DeadzoneState{
     Deenabled,
     Advancing,

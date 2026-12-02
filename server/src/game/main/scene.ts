@@ -21,8 +21,8 @@ export type ServerObject=SimObject
 export class ServerGELO extends BaseGELO{
     declare app:SimApplication
     declare scene:SimulationScene
-    net:GELONet=GELONet.None
-    net_dirty:boolean=true
+    override net:GELONet=GELONet.None
+    override net_dirty:boolean=true
 }
 
 export interface SimulationDefs{

@@ -25,6 +25,7 @@ export enum GELONet{
     General,
     Start,
     Joined,
+    Local,
 }
 export type SimulatedGELO=SceneGELO&{
     app:SimApplication

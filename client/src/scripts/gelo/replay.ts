@@ -165,7 +165,8 @@ export class ReplayWatcher extends GameGELO{
         s.active_human=undefined
         s.active_id=undefined
         s.active_state=undefined
-        s.clear()
+        s.objects.clear()
+        s.particles.clear()
         for(const id of Object.keys(s.gelo.content)){
             if(s.gelo.content[id]!==this)s.gelo.unregistry(id)
         }

@@ -21,10 +21,12 @@ export class UpdatePacket extends Packet{
 
     content!:Stream
     active?:ActiveHumanState
+    self?:Stream
 
     encode(stream: Stream): void {
-        stream.write_boolean_group(this.active!==undefined)
+        stream.write_boolean_group(this.active!==undefined,this.self!==undefined)
         stream.write_stream_dynamic(this.content)
+        if(this.self)stream.write_stream_dynamic(this.self)
         if(this.active){
             const a=this.active
             stream.write_id(a.id)
@@ -37,8 +39,9 @@ export class UpdatePacket extends Packet{
         }
     }
     decode(stream: Stream): void {
-        const [has_active]=stream.read_boolean_group()
+        const [has_active,has_self]=stream.read_boolean_group()
         this.content=stream.read_stream_dynamic()
+        this.self=has_self?stream.read_stream_dynamic():undefined
         if(has_active){
             const id=stream.read_id()
             const [spectating,knocked]=stream.read_boolean_group()

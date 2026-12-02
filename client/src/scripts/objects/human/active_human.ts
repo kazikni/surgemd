@@ -1,15 +1,24 @@
-import { gel_events, GELComponent, Numeric, v2 } from "common/engine/core.ts";
-import { HideElement, InputEvent, InputEventType, ShowElement } from "common/engine/web.ts";
+import { ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
+import { HideElement, InputEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
+import { type Application } from "../../main/app.ts";
+import { ClientInventory } from "./inventory.ts";
+import { InventoryUI } from "../../ui/inventory.ts";
+import { apply_ui_theme } from "../../ui/theme.ts";
 
 export type ActiveHuman=Human&{
     active:{
         zoom:number
         input_listener?:(e:InputEvent)=>void
+        inventory:ClientInventory
+        actions:InputAction[]
+        ui?:UIModule<Application>[]
     }
     scene:PlayScene
+    activate():void
+    decode_self(stream:Stream):void
     read_input():InputData
     release_active():void
 }
@@ -18,16 +27,13 @@ export const active_human:GELComponent<ActiveHuman>={
     id_string:"active_human",
     events:{
         [gel_events.bind](){
-            this.active={zoom:1}
+            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[]}
         },
         [gel_events.create](){
-            if(this.active.input_listener)return
-            this.active.input_listener=()=>{}
-            this.app.input.listener.on(InputEventType.ActionDown,this.active.input_listener)
-            this.scene.camera.position=v2.clone(this.position)
-            ShowElement(this.scene.ui.parent)
+            this.activate()
         },
         [gel_events.tick](dt:number){
+            if(this.scene.active_human!==this)return
             const cam=this.scene.camera
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
@@ -47,9 +53,32 @@ export const active_human:GELComponent<ActiveHuman>={
         },
     },
     methods:{
+        activate(){
+            if(this.active.ui)return
+            this.active.input_listener=()=>{}
+            this.app.input.listener.on(InputEventType.ActionDown,this.active.input_listener)
+            this.scene.camera.position=v2.clone(this.position)
+            this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a))]
+            for(const m of this.active.ui)this.scene.ui.add(m)
+            apply_ui_theme(this.app,this.scene.ui.parent)
+            if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
+            ShowElement(this.scene.ui.parent)
+        },
+        decode_self(stream:Stream){
+            const [full,has_colors]=stream.read_boolean_group()
+            if(has_colors){
+                this.app.theme_colors={}
+                for(const [k,c] of Object.entries(stream.read_string_dict(()=>stream.read_uint32())))this.app.theme_colors[k]=ColorM.number2hex(c)
+            }else if(full){
+                this.app.theme_colors={}
+            }
+            if(has_colors||full)apply_ui_theme(this.app,this.scene.ui.parent)
+            this.active.inventory.decode(stream)
+            this.scene.ui.signal("inventory",this.active.inventory)
+        },
         read_input():InputData{
             const input=this.app.input
-            const actions:InputAction[]=[]
+            const actions:InputAction[]=this.active.actions.splice(0)
             for(let i=0;i<3;i++){
                 if(input.adown.has(`weapon${i+1}`))actions.push({type:InputActionType.set_hand,hand:i})
             }
@@ -81,6 +110,11 @@ export const active_human:GELComponent<ActiveHuman>={
             }
         },
         release_active(){
+            if(this.active?.ui){
+                for(const m of this.active.ui)this.scene.ui.remove(m)
+                this.active.ui=undefined
+                this.app.theme_colors={}
+            }
             if(!this.active?.input_listener)return
             this.app.input.listener.off(InputEventType.ActionDown,this.active.input_listener)
             this.active.input_listener=undefined

@@ -2,20 +2,11 @@ import { ActionsManager, BaseAction, BaseSceneObject2D, CircleCollider2D, random
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { type BackpackDef } from "common/scripts/definitions/items/backpacks.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
-import { HumanAnimationType, type HumanAnimation, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
+import { HumanAnimationType, type HumanAnimation, InventoryDisplay, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
 import { type SimApplication, type SimulatedScene } from "../main/base.ts";
 import { type Loot } from "../objects/loot.ts";
 
-
-export enum InventoryDisplay{
-    None,
-    Weapon,
-    Amount,
-    Scope,
-    Items,
-    Equipament,
-    Accessory,
-}
+export { InventoryDisplay }
 
 export type InventoryGroupType="change"|"amount"|"include"|"normal"
 
@@ -786,6 +777,22 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         const [full]=stream.read_boolean_group()
         if(full)this.clear(false)
         this.decode_state(stream,full,false)
+    }
+    get self_dirty():boolean{
+        return this.dirty.full||this.dirty.hand||this.dirty.slots.size>0||this.dirty.groups.size>0
+    }
+    encode_self(stream:Stream,full:boolean){
+        full||=this.dirty.full
+        stream.write_boolean_group(full)
+        if(full){
+            stream.write_array(this.groups,(g)=>{
+                stream.write_string(g.def.id,1)
+                stream.write_string(g.def.type,1)
+                stream.write_uint8(g.def.display??InventoryDisplay.None)
+                stream.write_boolean_group(g.def.hand===true)
+            },1)
+        }
+        this.encode_state(stream,full,false)
     }
     encode_checkpoint(stream:Stream){
         stream.write_array([...this.infinity_ammos],(v)=>stream.write_string(v,1),1)

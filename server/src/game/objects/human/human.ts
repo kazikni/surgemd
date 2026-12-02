@@ -1,5 +1,5 @@
 import { type DamageParams, type ProjectileOwner } from "../projectile/projectile.ts";
-import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, ColorM, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { ConsumibleCondition } from "common/scripts/definitions/items/consumibles.ts";
 import { type MeleeDef } from "common/scripts/definitions/items/melees.ts";
@@ -50,6 +50,9 @@ export class Human extends MovingBody implements InventoryOwner{
     current_floor:FloorType=FloorType.Void
 
     visual!:HumanVisual&{dirty:boolean}
+
+    ui_colors?:Record<string,number>
+    ui_colors_dirty:boolean=false
 
     momentary?:{
         def:HumanoidMomentaryDef
@@ -618,6 +621,20 @@ export class Human extends MovingBody implements InventoryOwner{
         if(preset.body)v.body={def:loadout.getFromString(preset.body) as LoadoutBodyDef,tint:0}
         if(preset.body_tint!==undefined)v.body.tint=preset.body_tint
         if(preset.accessorys!==undefined)v.accessorys=preset.accessorys.map((a)=>loadout.getFromString(a) as LoadoutAccessoryDef)
+        if(preset.colors!==undefined){
+            this.ui_colors={}
+            for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)
+            this.ui_colors_dirty=true
+        }
+    }
+    get self_dirty():boolean{
+        return this.ui_colors_dirty||this.inventory.self_dirty
+    }
+    encode_self(stream:Stream,full:boolean){
+        const colors=(full||this.ui_colors_dirty)&&this.ui_colors!==undefined
+        stream.write_boolean_group(full,colors)
+        if(colors)stream.write_string_dict(this.ui_colors!,(c)=>stream.write_uint32(c))
+        this.inventory.encode_self(stream,full)
     }
 
     on_encode_checkpoint(stream:Stream,_ctx:CheckpointContext){
@@ -671,6 +688,7 @@ export class Human extends MovingBody implements InventoryOwner{
         this.visual.dirty=false
         this.momentary_dirty=false
         this.effects_dirty=false
+        this.ui_colors_dirty=false
         this.animations.length=0
         this.inventory.net_update()
         this.actions.net_update()

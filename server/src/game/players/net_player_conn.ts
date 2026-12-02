@@ -1,5 +1,5 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
-import { Client, DefaultSignals, DynamicStream, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../objects/human/human.ts";
 import { PlayerConn } from "./player_conn.ts";
@@ -18,11 +18,15 @@ export class NetPlayerConn extends PlayerConn{
 
     view_objects:ServerObject[]=[]
     full_update:boolean=true
+    self_full:boolean=true
+    local_full:boolean=true
     last_position:Vec2=v2.zero()
     send_joined:boolean=false
 
     stream:DynamicStream=new DynamicStream(512)
     update:UpdatePacket=new UpdatePacket()
+    self_stream:DynamicStream=new DynamicStream(128)
+    local:GeneralPacket=new GeneralPacket()
 
     constructor(game:Game,client:Client){
         super(client.ID)
@@ -34,6 +38,7 @@ export class NetPlayerConn extends PlayerConn{
     override set_human(human?: Human): void {
         super.set_human(human)
         this.full_update=true
+        this.self_full=true
     }
     override on_human_die(_params: DamageParams): void {
         this.spectating=true
@@ -42,7 +47,7 @@ export class NetPlayerConn extends PlayerConn{
         this.client.emit("game_over",{win})
     }
 
-    net_update(general:Stream){
+    net_update(general:Stream,geloc:GELOEncoder<ServerGELO>){
         if(!this.client.opened)return
         const sim=this.game.sim
         this.stream.clear()
@@ -53,9 +58,14 @@ export class NetPlayerConn extends PlayerConn{
             const jp=new JoinedPacket()
             jp.human_id=this.human?.id??0
             jp.ntps=this.game.ntps
-            sim.gelo.net_encode_list(Object.values(sim.gelo.content).filter((g)=>g.net===GELONet.Joined),jp.gelos,true)
+            geloc.encode(jp.gelos,GELONet.Joined,{full:true})
             this.client.manager.encode(jp,this.stream)
         }
+        this.local.gelos.clear()
+        if(geloc.encode(this.local.gelos,GELONet.Local,{full:this.local_full,args:{player:this}})>0){
+            this.client.manager.encode(this.local,this.stream)
+        }
+        this.local_full=false
         if(this.join){
             const center=this.human&&!this.human.destroyed?this.human.position:this.last_position
             this.last_position=v2.clone(center)
@@ -77,6 +87,13 @@ export class NetPlayerConn extends PlayerConn{
                 max_boost:h.boost.max,
                 boost_def:h.boost.def.id_number??0,
             }:undefined
+            this.update.self=undefined
+            if(h&&(this.self_full||h.self_dirty)){
+                this.self_stream.clear()
+                h.encode_self(this.self_stream,this.self_full)
+                this.self_full=false
+                this.update.self=this.self_stream
+            }
             this.client.manager.encode(this.update,this.stream)
         }
 
@@ -88,12 +105,21 @@ export class NetPlayerManager{
     game:Game
     conns=new Map<number,NetPlayerConn>()
 
-    start?:DynamicStream
+    start:StartPacket=new StartPacket()
+    start_stream:DynamicStream=new DynamicStream(256)
     general:GeneralPacket=new GeneralPacket()
     general_stream:DynamicStream=new DynamicStream(256)
+    private _geloc?:GELOEncoder<ServerGELO>
 
     constructor(game:Game){
         this.game=game
+    }
+    get geloc():GELOEncoder<ServerGELO>{
+        return this._geloc??=new GELOEncoder(this.game.sim.gelo)
+            .define_group(GELONet.Start,{cache:true})
+            .define_group(GELONet.Joined,{cache:true})
+            .define_group(GELONet.General,{cache:true,always:true})
+            .define_group(GELONet.Local,{filter:(g,args:{player:NetPlayerConn})=>(g as ServerGELO&{visible_to?:(player:NetPlayerConn)=>boolean}).visible_to?.(args.player)??true})
     }
 
     connect(client:Client,username:string){
@@ -120,6 +146,8 @@ export class NetPlayerManager{
                 }
                 console.log(`[GAME-${game.id}] ${h.name} Joined`)
                 conn.full_update=true
+                conn.self_full=true
+                conn.local_full=true
                 conn.view_objects.length=0
                 conn.send_joined=true
             }catch{
@@ -140,37 +168,25 @@ export class NetPlayerManager{
             conn.disconnect()
         })
 
-        if(!this.start){
-            const sim=game.sim
-            const sp=new StartPacket()
-            sim.gelo.net_encode_list(Object.values(sim.gelo.content).filter((g)=>g.net===GELONet.Start),sp.gelos,true)
-            this.start=new DynamicStream(sp.gelos.length+16)
-            client.manager.encode(sp,this.start)
-        }
-        client.send_stream(this.start)
+        this.start.gelos.clear()
+        this.geloc.encode(this.start.gelos,GELONet.Start,{full:true})
+        this.start_stream.clear()
+        client.manager.encode(this.start,this.start_stream)
+        client.send_stream(this.start_stream)
     }
 
     net_update(){
-        const sim=this.game.sim
-        const gelos:ServerGELO[]=Object.values(sim.gelo.content).filter((g)=>g.net===GELONet.General||(g.net!==GELONet.None&&g.net_dirty))
-
         this.general_stream.clear()
-        if(gelos.length>0){
-            this.general.gelos.clear()
-            sim.gelo.net_encode_list(gelos,this.general.gelos,false)
-            this.game.clients.packets_manager.encode(this.general,this.general_stream)
-        }
+        this.general.gelos.clear()
+        const count=this.geloc.encode(this.general.gelos,GELONet.Start)+this.geloc.encode(this.general.gelos,GELONet.Joined)+this.geloc.encode(this.general.gelos,GELONet.General)
+        if(count>0)this.game.clients.packets_manager.encode(this.general,this.general_stream)
 
-        for(const conn of this.conns.values())conn.net_update(this.general_stream)
+        for(const conn of this.conns.values())conn.net_update(this.general_stream,this.geloc)
 
-        for(const g of gelos){
-            if(g.net===GELONet.Start&&g.net_dirty)this.start=undefined
-            g.net_dirty=false
-        }
+        this.geloc.net_update()
     }
 
     clear(){
         this.conns.clear()
-        this.start=undefined
     }
 }

@@ -1,4 +1,4 @@
-import { BaseGELO, BasicSocket, Client, DefaultSignals, Numeric, Packet, Replay, SignalManager, WorkerSocket } from "common/engine/core.ts";
+import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinedPacket, JoinPacket } from "common/scripts/net/join_packet.ts";
@@ -78,6 +78,7 @@ export class PlayScene extends GameScene {
     active_state?:ActiveHumanState
 
     ui!:UIRoot<Application>
+    gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
     timeout:number=10000
@@ -92,6 +93,8 @@ export class PlayScene extends GameScene {
         this.camera.aspect_lock=true
         this.gelo.make_gelo_net_cb=(tp)=>this.make_gelo(tp)
         this.ui=new UIRoot(this.app,document.querySelector("#game-ui") as HTMLDivElement)
+        this.ui.init()
+        this.gelo_decoder=new GELODecoder(this.gelo)
         this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
             if(e.action==="replay_startnstop"&&this.app.scene===this&&this.client)this.toggle_record()
         })
@@ -239,6 +242,7 @@ export class PlayScene extends GameScene {
         obj.add_component(active_human)
         this.active_human=obj as unknown as ActiveHuman
         this.active_id=obj.id
+        this.active_human.activate()
     }
     private try_bind_active(){
         if(this.active_id===undefined)return
@@ -301,7 +305,7 @@ export class PlayScene extends GameScene {
                 case "start":
                 case "joined":
                 case "general":
-                    this.gelo.net_proccess_list((p as StartPacket|JoinedPacket|GeneralPacket).gelos)
+                    this.gelo_decoder.decode((p as StartPacket|JoinedPacket|GeneralPacket).gelos)
                     break
                 case "update":{
                     const up=p as UpdatePacket
@@ -311,6 +315,7 @@ export class PlayScene extends GameScene {
                         this.active_id=up.active.id
                     }
                     this.try_bind_active()
+                    if(up.self&&this.active_human&&this.active_human.id===this.active_id)this.active_human.decode_self(up.self)
                     break
                 }
             }
@@ -326,5 +331,6 @@ export class PlayScene extends GameScene {
             this.global_interpolation=undefined
         }
         super.update(dt,true,true)
+        this.ui.update(dt)
     }
 }

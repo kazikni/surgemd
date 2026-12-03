@@ -62,13 +62,13 @@ export const default_animations={
         {
             time:0.11,
             actions:[
-                {fuser:"right_arm",to:{position:v2.add(WeaponsArmRig[1].right.position,v2(0.04,0.02))},type:"tween"},
+                {fuser:"right_arm",to:{position:v2.add(WeaponsArmRig[0].right.position,v2(0.04,0.02))},type:"tween"},
             ]
         },
         {
             time:0.08,
             actions:[
-                {fuser:"right_arm",to:{position:WeaponsArmRig[1].right.position,rotation:WeaponsArmRig[1].right.rotation},type:"tween"},
+                {fuser:"right_arm",to:{position:WeaponsArmRig[0].right.position,rotation:WeaponsArmRig[1].right.rotation},type:"tween"},
             ]
         }
     ]) as AKeyFrame[],
@@ -244,9 +244,7 @@ export const default_animations_factory={
             },
         ]) as AKeyFrame[]
     },
-    bolt_action_cycle(wait_time:number,bolt_time:number=0.5,arm_fuser="right_arm"){
-        const arm=WeaponsArmRig[1].right.position
-        const arm_rotation=WeaponsArmRig[1].right.rotation
+    bolt_action_cycle(wait_time:number,bolt_time:number=0.5,arm_fuser="right_arm",arm_position=WeaponsArmRig[1].right.position,arm_rotation=WeaponsArmRig[1].right.rotation){
         const arm_z=2
         return Object.freeze([
             {time:wait_time,actions:[]},
@@ -254,25 +252,25 @@ export const default_animations_factory={
             {
                 time:bolt_time*0.45,
                 actions:[
-                    {fuser:arm_fuser,to:{position:v2(arm.x+0.22,arm.y),rotation:arm.y>0?-0.05:0.05},type:"tween"},
+                    {fuser:arm_fuser,to:{position:v2(arm_position.x+0.22,arm_position.y),rotation:arm_position.y>0?-0.05:0.05},type:"tween"},
                 ]
             },
             {
                 time:bolt_time*0.15,
                 actions:[
-                    {fuser:arm_fuser,to:{position:v2(arm.x+0.22,arm.y+0.03)},type:"tween"},
+                    {fuser:arm_fuser,to:{position:v2(arm_position.x+0.22,arm_position.y+0.03)},type:"tween"},
                 ]
             },
             {
                 time:bolt_time*0.40,
                 actions:[
-                    {fuser:arm_fuser,to:{position:v2(arm.x+0.04,arm.y+0.03)},type:"tween"},
+                    {fuser:arm_fuser,to:{position:v2(arm_position.x+0.04,arm_position.y+0.03)},type:"tween"},
                 ]
             },
             {
                 time:bolt_time*0.20,
                 actions:[
-                    {fuser:arm_fuser,to:{position:arm,rotation:arm_rotation},type:"tween"},
+                    {fuser:arm_fuser,to:{position:arm_position,rotation:arm_rotation},type:"tween"},
                 ]
             },
             //{actions:[{fuser:arm_fuser,type:"sprite",zIndex:arm_z}],time:0},
@@ -357,6 +355,68 @@ export const default_animations_factory={
                 time:time*0.2,
                 actions:[
                     {fuser:arm_fuser,to:{position:arm.position,rotation:arm.rotation},ease:ease.quadraticInOut,type:"tween"}
+                ]
+            },
+        ]) as AKeyFrame[]
+    },
+
+    remove_magazine_2(time:number,bag=v2(0.25,-0.15),dest=v2(WeaponsArmRig[0].left.position.x-0.05,WeaponsArmRig[0].left.position.y),arm_fuser:string="left_arm",fuser:string="item3"):AKeyFrame[]{
+        const side=bag.y>0?1:-1
+        const tilt=-0.2*side
+        const out=v2(dest.x-0.03,dest.y+0.12*side)
+        return Object.freeze([
+            {
+                time:time*0.25,
+                actions:[
+                    {fuser:arm_fuser,to:{position:dest,rotation:0},ease:ease.quadraticInOut,type:"tween"}
+                ]
+            },
+            {time:time*0.1,actions:[]},
+            {
+                time:time*0.25,
+                actions:[
+                    {fuser:arm_fuser,to:{position:out,rotation:tilt},ease:ease.quadraticInOut,type:"tween"},
+                    {fuser,to:{position:out,rotation:tilt},ease:ease.quadraticInOut,type:"tween"},
+                ]
+            },
+            {
+                time:time*0.4,
+                actions:[
+                    {fuser:arm_fuser,to:{position:bag,rotation:tilt*1.5},ease:ease.quadraticInOut,type:"tween"},
+                    {fuser,to:{position:v2(bag.x-0.1,bag.y),rotation:tilt*1.5},ease:ease.quadraticInOut,type:"tween"},
+                ]
+            },
+            {
+                time:0,
+                actions:[
+                    {fuser,visible:false,type:"sprite"}
+                ]
+            },
+        ]) as AKeyFrame[]
+    },
+    insert_magazine_2(time:number,bag=v2(0.25,-0.15),dest=v2(WeaponsArmRig[0].left.position.x-0.05,WeaponsArmRig[0].left.position.y),arm=WeaponsArmRig[0].left,arm_fuser:string="left_arm",fuser:string="item3",hotspot=v2(0.5,0.6)):AKeyFrame[]{
+        const side=bag.y>0?1:-1
+        const tilt=-0.2*side
+        const approach=v2(dest.x-0.03,dest.y+0.12*side)
+        return Object.freeze([
+            {
+                time:0,
+                actions:[
+                    {fuser,visible:true,type:"sprite"},
+                ]
+            },
+            {
+                time:time*0.5,
+                actions:[
+                    {fuser:arm_fuser,to:{position:approach,rotation:tilt},ease:ease.quadraticInOut,type:"tween"},
+                    {fuser,to:{position:approach,rotation:tilt},ease:ease.quadraticInOut,type:"tween"},
+                ]
+            },
+            {
+                time:time*0.5,
+                actions:[
+                    {fuser:arm_fuser,to:{position:dest,rotation:0},ease:ease.quadraticInOut,type:"tween"},
+                    {fuser,to:{position:dest,rotation:0},ease:ease.quadraticInOut,type:"tween"},
                 ]
             },
         ]) as AKeyFrame[]

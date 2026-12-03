@@ -244,7 +244,7 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
                         }
                     }
                 ],
-                use_delay:5.5,
+                use_delay:6,
             },
             rank:ItemRank.D,
             description:true,

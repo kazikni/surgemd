@@ -828,7 +828,7 @@ export function Guns_Default_Init():GunDef[]{
                     ...default_animations_factory.remove_magazine(0.5,"magazine_1_1","magazine_1_2"),
                     {time:0.1,actions:[]},
                     ...default_animations_factory.insert_magazine(0.6,"magazine_1_1","magazine_1_2"),
-                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4,undefined,WeaponsArmRig[0].right.position,WeaponsArmRig[0].right.rotation),
                 ],
             }
         }),
@@ -859,7 +859,7 @@ export function Guns_Default_Init():GunDef[]{
                     ...default_animations_factory.remove_magazine(0.7,"magazine_1_1","magazine_1_2"),
                     {time:0.3,actions:[]},
                     ...default_animations_factory.insert_magazine(0.8,"magazine_1_1","magazine_1_2"),
-                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4,undefined,WeaponsArmRig[0].right.position,WeaponsArmRig[0].right.rotation),
                 ],
             }
         }),
@@ -1019,7 +1019,7 @@ export function Guns_Default_Init():GunDef[]{
                     ...default_animations_factory.remove_magazine(0.7,"magazine_1_1","magazine_1_2",undefined,v2(0.45,0)),
                     {time:0.15,actions:[]},
                     ...default_animations_factory.insert_magazine(0.7,"magazine_1_1","magazine_1_2",undefined,v2(0.48,0)),
-                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4,undefined,WeaponsArmRig[0].right.position,WeaponsArmRig[0].right.rotation),
                 ],
             }
         }),
@@ -1508,6 +1508,54 @@ export function Guns_Default_Init():GunDef[]{
                 scale:1.5,
                 position:v2(0.65,0)
             },
+            assets:{
+                reload_animation:[
+                    {
+                        time:0.3,
+                        actions:[{fuser:"left_arm",to:{position:v2(0.5,0),rotation:0},ease:ease.quadraticInOut,type:"tween"}]
+                    },
+                    {time:0.1,actions:[]},
+                    {
+                        time:0.4,
+                        actions:[{fuser:"left_arm",to:{position:v2(0.8,-0.1),rotation:-0.05},yoyo:true,ease:ease.quadraticInOut,type:"tween"}]
+                    },
+                    {time:0.3,actions:[]},
+                    ...default_animations_factory.remove_magazine_2(1,undefined,v2(0.65,0),undefined,"weapon2"),
+                    {time:0.1,actions:[]},
+                    ...default_animations_factory.insert_magazine_2(0.8,undefined,v2(0.65,0),WeaponsArmRig[1].left,undefined,"weapon2"),
+                    {time:0.05,actions:[]},
+                    {time:0.4,actions:[
+                        {fuser:"left_arm",to:WeaponsArmRig[1].left,ease:ease.quadraticInOut,type:"tween"},
+                        {fuser:"right_arm",to:{position:v2(0.5,0),rotation:0},ease:ease.quadraticInOut,type:"tween"}
+                    ]},
+                    {time:0.05,actions:[]},
+                    {
+                        time:0.2,
+                        actions:[
+                            {fuser:"right_arm",to:{position:v2(0.55,0),rotation:0},yoyo:true,ease:ease.quadraticInOut,type:"tween"}
+                        ]
+                    },
+                    {time:0.05,actions:[]},
+                    {
+                        time:0.3,
+                        actions:[
+                            {fuser:"right_arm",to:{position:v2.add(WeaponsArmRig[1].right.position,v2(0.20,0.02))},type:"tween"},
+                        ]
+                    },
+                    {
+                        time:0.15,
+                        actions:[
+                            {fuser:"right_arm",to:{position:v2.add(WeaponsArmRig[1].right.position,v2(0.04,0.02)),rotation:0},type:"tween"},
+                        ]
+                    },
+                    {
+                        time:0.3,
+                        actions:[
+                            {fuser:"right_arm",to:WeaponsArmRig[1].right,type:"tween"},
+                        ]
+                    }
+                ],
+            }
         }),
         guns_factory.lmg("m249","c45",{
             name:"M249",

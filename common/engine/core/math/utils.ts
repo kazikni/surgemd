@@ -267,12 +267,12 @@ export class Tween<T> {
 
         if (this.tick>=this.duration) {
             if (this.yoyo) {
-                this.yoyo = this.infinite;
+                this.yoyo=this.infinite;
                 this.tick=0;
-                [this.startValues, this.endValues] = [this.endValues, this.startValues];
+                [this.startValues, this.endValues] = [this.endValues, this.startValues]
             } else {
-                this.kill();
-                this.onComplete?.();
+                this.kill()
+                this.onComplete?.()
             }
         }
     }

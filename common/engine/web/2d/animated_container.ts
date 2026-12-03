@@ -131,6 +131,15 @@ export class AnimatedContainer2D extends Container2D{
                                     to:{rotation:action.to.rotation}
                                 }))
                             }
+                            if(action.to.scale!==undefined){
+                                a.tweens.push(this.app.clock.add_tween({
+                                    duration:kf.time,
+                                    target:fuser.scale,
+                                    yoyo:action.yoyo,
+                                    ease:ease_func,
+                                    to:{x:action.to.scale,y:action.to.scale}
+                                }))
+                            }
                         }else{
                             fuser.transform_frame(action.to)
                         }

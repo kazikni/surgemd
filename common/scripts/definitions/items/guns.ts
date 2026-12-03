@@ -823,7 +823,13 @@ export function Guns_Default_Init():GunDef[]{
                 extended_capacity:45,
             },
             assets:{
-                world_tint:0x573c05
+                world_tint:0x573c05,
+                reload_animation:[
+                    ...default_animations_factory.remove_magazine(0.5,"magazine_1_1","magazine_1_2"),
+                    {time:0.1,actions:[]},
+                    ...default_animations_factory.insert_magazine(0.6,"magazine_1_1","magazine_1_2"),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                ],
             }
         }),
         guns_factory.assault("ar15","c45",{
@@ -848,6 +854,14 @@ export function Guns_Default_Init():GunDef[]{
                 capacity:30,
                 extended_capacity:45,
             },
+            assets:{
+                reload_animation:[
+                    ...default_animations_factory.remove_magazine(0.7,"magazine_1_1","magazine_1_2"),
+                    {time:0.3,actions:[]},
+                    ...default_animations_factory.insert_magazine(0.8,"magazine_1_1","magazine_1_2"),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                ],
+            }
         }),
         guns_factory.assault("m4a1","c45",{
             name:"M4A1",
@@ -1000,6 +1014,14 @@ export function Guns_Default_Init():GunDef[]{
                 capacity:24,
                 extended_capacity:33,
             },
+            assets:{
+                reload_animation:[
+                    ...default_animations_factory.remove_magazine(0.7,"magazine_1_1","magazine_1_2",undefined,v2(0.45,0)),
+                    {time:0.15,actions:[]},
+                    ...default_animations_factory.insert_magazine(0.7,"magazine_1_1","magazine_1_2",undefined,v2(0.48,0)),
+                    ...default_animations_factory.bolt_action_cycle(0,0.4),
+                ],
+            }
         }),
         /////////////////////////////////////////////
         //                   SMG                   //

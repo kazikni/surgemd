@@ -250,6 +250,19 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
             description:true,
             condition:[ConsumibleCondition.UnfullHealth]
         },
+        {
+            id_string:"brown_mushroom",
+            consuming:{
+                type:0,
+                side_effects:[{type:SideEffectType.Heal,health:{amount:5}}],
+                use_delay:1,
+            },
+            rank:ItemRank.B,
+            condition:[ConsumibleCondition.UnfullExtra],
+            assets:{
+                using_sound:"using_small_food",
+            },
+        },
 
         //Adrenaline
         CreateSoda("yellow_soda","adrenaline"),
@@ -274,6 +287,20 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
             condition:[ConsumibleCondition.UnfullExtra],
         },
         CreatePills("yellow","adrenaline"),
+        {
+            id_string:"yellow_mushroom",
+            consuming:{
+                type:0,
+                side_effects:[{type:SideEffectType.Heal,boost:{def:"adrenaline",amount:5}}],
+                use_delay:1,
+                boost_def:"adrenaline"
+            },
+            rank:ItemRank.B,
+            condition:[ConsumibleCondition.UnfullExtra],
+            assets:{
+                using_sound:"using_small_food",
+            },
+        },
 
         //Shield
         CreateSoda("blue_soda","shield",0.5),
@@ -304,6 +331,20 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
             },
         },
         CreatePills("blue","shield"),
+        {
+            id_string:"blue_mushroom",
+            consuming:{
+                type:0,
+                side_effects:[{type:SideEffectType.Heal,boost:{def:"adrenaline",amount:5}}],
+                use_delay:1,
+                boost_def:"adrenaline"
+            },
+            rank:ItemRank.B,
+            condition:[ConsumibleCondition.UnfullExtra],
+            assets:{
+                using_sound:"using_small_food",
+            },
+        },
         /*
         //Mana
         CreateSoda("purple","mana"),

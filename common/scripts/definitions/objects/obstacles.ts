@@ -171,6 +171,10 @@ export interface ObstacleBehaviorPress{
     pressed_frame?:FrameDef
     press_sound?:string
 }
+export interface ObstacleBehaviorPickup{
+    type:5
+    loot:LootTable
+}
 export interface ObstacleDef extends Definition{
     def_type?:GameObjectDefinitionType.obstacle
     name?:string
@@ -242,7 +246,7 @@ export interface ObstacleDef extends Definition{
     height?:0|1|2 // 0 = Invisible | 1 = Mayble | 2 = All
     parallax?:number
 
-    expanded_behavior?:(ObstacleBehaviorDoor|ObstacleBehaviorPlaySound|ObstacleBehaviorScalable|ObstacleBehaviorTransformInto|ObstacleBehaviorPress)
+    expanded_behavior?:(ObstacleBehaviorDoor|ObstacleBehaviorPlaySound|ObstacleBehaviorScalable|ObstacleBehaviorTransformInto|ObstacleBehaviorPress|ObstacleBehaviorPickup)
 
     stair_data?:{
         collider:Collider2D
@@ -595,6 +599,33 @@ export const obstacles_factory={
                 this.wall(id+"_wall_28x1","wall_size_28x1",tint,health*(1+(28-1)*0.2),3.45332,undefined,settings.particle,settings.o),
             ]
         }
+    },
+    mushroom(id:string,loot:string,tint:number,def:DeepPartial<ObstacleDef>={}):ObstacleDef{
+        return mergeDeep({
+            id_string:id,
+            collider:new CircleCollider2D(v2.zero,0.3),
+            health:50,
+            scale:{
+                destroy:0.8,
+                min:0.9,
+                max:1.2
+            },
+            assets:{
+                sounds:hit_sounds.organic,
+                frame:{
+                    dead:"mushroom_world_dead",
+                    dead_transform:{tint}
+                },
+                particles:{
+                    tint,
+                    particle:"organic_particle"
+                }
+            },
+            expanded_behavior:{
+                type:5,
+                loot:[{weight:1,item:loot}]
+            }
+        },def)
     }
 }
 export const WallColors=[0xffffff,0x583b08,0xffd92b,0x468edb,0xb6071e,0x42a64a,0x4e4f50]
@@ -1477,5 +1508,9 @@ export function Obstacles_Default_Init():ObstacleDef[]{
         obstacles_factory.gun_mount(undefined,{
             id:"empty_wood_gun_mount",
         }),
+
+        obstacles_factory.mushroom("brown_mushroom_world","brown_mushroom",0x9d602a),
+        obstacles_factory.mushroom("yellow_mushroom_world","yellow_mushroom",0xdab708),
+        obstacles_factory.mushroom("blue_mushroom_world","blue_mushroom",0x186be6),
     ]
 }

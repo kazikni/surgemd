@@ -74,6 +74,9 @@ export function Backpacks_Default_Init():BackpackDef[]{
                 "red_pills":2,
                 "green_pills":2,
                 "pocket_portal":3,
+
+                "brown_mushroom":5,
+                "yellow_mushroom":5,
             },
             rank:ItemRank.E,
             no_world_image:true,

@@ -1,5 +1,5 @@
 import { Angle, Collider2D, gel_events, GELComponent, Orientation, random, RotationMode, Stream, v2, Vec2 } from "common/engine/core.ts";
-import { ObstacleBehaviorDoor, ObstacleBehaviorPlaySound, ObstacleBehaviorScalable, ObstacleBehaviorTransformInto } from "common/scripts/definitions/objects/obstacles.ts";
+import { ObstacleBehaviorDoor, ObstacleBehaviorPickup, ObstacleBehaviorPlaySound, ObstacleBehaviorScalable, ObstacleBehaviorTransformInto } from "common/scripts/definitions/objects/obstacles.ts";
 import { object_instance_type } from "common/scripts/others/constants.ts";
 import { CalculateDoorCollider } from "common/scripts/others/functions.ts";
 import { type Human } from "../human/human.ts";
@@ -199,6 +199,19 @@ export const si_press:GELComponent<PressObstacle>={
         },
     }
 }
+export const si_pickup:GELComponent<Obstacle>={
+    id_string:"si_press",
+    events:{
+        [gel_events.bind](){
+            this.interactable=true
+        },
+        [obstacle_events.interact](o:Human){
+            const loot=this.scene.mode.get_loot((this.def.expanded_behavior as ObstacleBehaviorPickup).loot)
+            for(const l of loot) o.inventory.give_loot(l)
+            this.destroy()
+        },
+    }
+}
 
 export const obstacle_behaviors:Record<number,GELComponent<any>>={
     0:si_door,
@@ -206,4 +219,5 @@ export const obstacle_behaviors:Record<number,GELComponent<any>>={
     2:si_scalable,
     3:si_transform_into,
     4:si_press,
+    5:si_pickup,
 }

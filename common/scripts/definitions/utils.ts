@@ -274,6 +274,11 @@ export const hit_sounds:Record<string,HitSoundsDef>={
         hit:"glass_hit",
         hit_variations:2,
         break:"glass_break"
+    },
+    organic:{
+        hit:"organic_hit",
+        hit_variations:2,
+        break:"organic_break"
     }
 }
 export const PerspetiveSizes={

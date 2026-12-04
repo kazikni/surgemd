@@ -6,7 +6,6 @@ import { type Texture, type Material, type Renderer, type WebglRenderer, type GL
 import { Frame } from "../resources/resources.ts"
 import { Matrix, matrix4 } from "../../core/math/matrix.ts";
 import { Collider2D, ColliderType2D } from "../../core/math/collider.ts";
-import { Stream } from "../../core/net/stream.ts";
 import { RenderCMD, RenderCMDType } from "../../core/lang/context_command.ts";
 
 export type VertexAddCallback=(cmd:BatcherMaterialCommand,vertex:number)=>void
@@ -441,40 +440,85 @@ export class BatcherContext2D extends Context2D{
         this.batcher=new Batcher()
     }
     draw_model(model:Model2D,color:Color,matrix:Matrix,material:Material,on_vertex?:VertexAddCallback){
-        const vertexCount = model.vertices.length / 2
+        const verts=model.vertices
+        const vertexCount = verts.length / 2
         if (vertexCount < 2) return
         const cmd = this.batcher.ensure(material)
-        for(let i=0;i<vertexCount;i++){
-            const x=model.vertices[i*2]
-            const y=model.vertices[i*2+1]
-            cmd.stream.write_float32(matrix[0]*x+matrix[4]*y+matrix[12])
-            cmd.stream.write_float32(matrix[1]*x+matrix[5]*y+matrix[13])
-            cmd.stream.write_uint8(color.r) // 29
-            cmd.stream.write_uint8(color.g) // 30
-            cmd.stream.write_uint8(color.b) // 31
-            cmd.stream.write_uint8(color.a) // 32
-            on_vertex?.(cmd,i)
-            cmd.vertex_count++
+        const vb = cmd.stream
+
+        const m0=matrix[0],m1=matrix[1],m4=matrix[4],m5=matrix[5],m12=matrix[12],m13=matrix[13]
+
+        if(on_vertex||!vb.aligned){
+            for(let i=0;i<vertexCount;i++){
+                const x=verts[i*2]
+                const y=verts[i*2+1]
+                vb.write_float32(m0*x+m4*y+m12)
+                vb.write_float32(m1*x+m5*y+m13)
+                vb.write_uint8(color.r)
+                vb.write_uint8(color.g)
+                vb.write_uint8(color.b)
+                vb.write_uint8(color.a)
+                on_vertex?.(cmd,i)
+                cmd.vertex_count++
+            }
+            return
         }
+
+        const col=vb.pack_color(color.r,color.g,color.b,color.a)
+        let o=vb.reserve(vertexCount*3)
+        const f32=vb.f32
+        const u32=vb.u32
+        for(let i=0;i<vertexCount;i++){
+            const x=verts[i*2]
+            const y=verts[i*2+1]
+            f32[o]=m0*x+m4*y+m12
+            f32[o+1]=m1*x+m5*y+m13
+            u32[o+2]=col
+            o+=3
+        }
+        cmd.vertex_count+=vertexCount
     }
     draw_frame2d(frame:Frame|undefined,model:Float32Array,tint: Color=ColorM.default.white,matrix:Matrix=matrix4.default.identity, on_vertex?:VertexAddCallback) {
         if(!frame?.texture?.material||tint.a<=0)return
         const vertexCount = model.length / 2
         if (vertexCount < 2) return
         const cmd = this.batcher.ensure(frame.texture.material)
+        const vb = cmd.stream
+        const tc = frame.texcoords
+
+        const m0=matrix[0],m1=matrix[1],m4=matrix[4],m5=matrix[5],m12=matrix[12],m13=matrix[13]
+
+        if(on_vertex||!vb.aligned){
+            for(let i=0;i<vertexCount;i++){
+                const x=model[i*2]
+                const y=model[i*2+1]
+                vb.write_float32(m0*x+m4*y+m12)
+                vb.write_float32(m1*x+m5*y+m13)
+                vb.write_uv(tc[i*2],tc[i*2+1])
+                vb.write_uint8(tint.r)
+                vb.write_uint8(tint.g)
+                vb.write_uint8(tint.b)
+                vb.write_uint8(tint.a)
+                on_vertex?.(cmd,i)
+                cmd.vertex_count++
+            }
+            return cmd
+        }
+
+        const col=vb.pack_color(tint.r,tint.g,tint.b,tint.a)
+        let o=vb.reserve(vertexCount*4)
+        const f32=vb.f32
+        const u32=vb.u32
         for(let i=0;i<vertexCount;i++){
             const x=model[i*2]
             const y=model[i*2+1]
-            cmd.stream.write_float32(matrix[0]*x+matrix[4]*y+matrix[12])
-            cmd.stream.write_float32(matrix[1]*x+matrix[5]*y+matrix[13])
-            Stream.write_uv(cmd.stream,frame.texcoords[i*2],frame.texcoords[i*2+1])
-            cmd.stream.write_uint8(tint.r)
-            cmd.stream.write_uint8(tint.g)
-            cmd.stream.write_uint8(tint.b)
-            cmd.stream.write_uint8(tint.a)
-            on_vertex?.(cmd,i)
-            cmd.vertex_count++
+            f32[o]=m0*x+m4*y+m12
+            f32[o+1]=m1*x+m5*y+m13
+            u32[o+2]=vb.pack_uv(tc[i*2],tc[i*2+1])
+            u32[o+3]=col
+            o+=4
         }
+        cmd.vertex_count+=vertexCount
         return cmd
     }
     /*draw_texture(texture:Texture|undefined,model:Model2D,tint: Color=ColorM.default.white,matrix:Matrix=matrix4.default.identity, on_vertex?:VertexAddCallback) {
@@ -487,7 +531,7 @@ export class BatcherContext2D extends Context2D{
             const y=model.vertices[i*2+1]
             cmd.stream.write_float32(matrix[0]*x+matrix[4]*y+matrix[12])
             cmd.stream.write_float32(matrix[1]*x+matrix[5]*y+matrix[13])
-            Stream.write_uv(cmd.stream,frame.texcoords[i*2],frame.texcoords[i*2+1])
+            cmd.stream.write_uv(frame.texcoords[i*2],frame.texcoords[i*2+1])
             cmd.stream.write_uint8(tint.r)
             cmd.stream.write_uint8(tint.g)
             cmd.stream.write_uint8(tint.b)

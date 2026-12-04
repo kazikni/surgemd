@@ -1,4 +1,4 @@
-import { Angle, Collider2D, gel_events, GELComponent, Orientation, random, RotationMode, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { Angle, Collider2D, gel_events, GELComponent, random, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { ObstacleBehaviorDoor, ObstacleBehaviorPickup, ObstacleBehaviorPlaySound, ObstacleBehaviorScalable, ObstacleBehaviorTransformInto } from "common/scripts/definitions/objects/obstacles.ts";
 import { object_instance_type } from "common/scripts/others/constants.ts";
 import { CalculateDoorCollider } from "common/scripts/others/functions.ts";

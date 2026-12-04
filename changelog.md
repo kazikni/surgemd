@@ -1,61 +1,25 @@
-# Surgemd Pre-Beta-10
+# Surgemd Beta-1.0
 ## News
 ___
 ### Mains
-* Fineshed Map Pings
-* Weapons Load Animation
-* Guns Reload Animation
-* Guns Cycle Animation
-* Meat Bunker/Bunker 2
-* Watchtower
+* Game Code Rework
+* Spectator Record!
 ___
 ### Menu
-* New Loading Screen
-* Tundra Map Dialogs
-* Final Credits
-* Hide Boost Bar When you dont have boost
-* Improve Mobile GUI
-* Now You can send badges as emotes
-* Initial Warning
-* Tank Vehicle Controll Setting
-* Save And Load Settings
-* Boost Bar Animation
+* Menu Improvements
 ___
 ### Items
-* Baseball Bat
-* Tec22 - L15 C Rank Pistol
-* AIPC-39 - P76 C Rank Double Barrel Shotgun
-* Guns Fire Sequence Spread
-* Incendiary Bullets Accessory
-* Guns Loot Now Hold Ammo
-* Effective Bullet Range
-* Reload Case Particle
-* New Ak47 Sounds
-* Replace Model94 by SUPER Conqueror
-* Replace SR25 by M110 A2
+* Chainsaw
+* Brown Mushroom
+* Yellow Mushroom
+* Blue Mushroom
 ___
 ### Loadout
-* Different Shoes
-* Grey Jeans Pants
-* Green Gray Jeans Pants
-* Hair Paints
-* Here Ping
-* Heal Ping
-* Gift Ping
+* Small Shirts
 ### Obstacles
-* Gas Pump Can
-* Wood Table Bonesaw
-* Computer
-* Window
+* Brown, Yellow And Blue Mushroom
 ___
 ### Others
-* Parachute Perspective
-* New Global Messages
-* Danger Zone
-* Toxic Zone
-* Poison Side Effect
-* New Human Hit Effects
-* Editor Improvements and new objects
 ___
 ## Changes
 ___
@@ -64,13 +28,9 @@ ___
 * Some Loot Table Changes
 * Some Sprites Changes
 * Some Collideres Changes
-* Send item emote now show the rarity of the item
-* PKP and M2-2 now support wrapping
 ___
 ### Others
-* Battle Royale Level now have a smaller map
-* Improve Ping
-* Green Bless Now Is A Shield
+* Pespective Improvements
 ___
 # Play The Game
 [Web Version](https://surgemd.io)

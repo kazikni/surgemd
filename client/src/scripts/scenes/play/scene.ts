@@ -14,6 +14,7 @@ import { cc_freecam } from "../../gelo/free_cam.ts";
 import { api_server } from "../../main/config.ts";
 import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
+import { yes_no_popup } from "../menu/def.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -96,7 +97,21 @@ export class PlayScene extends GameScene {
         this.ui.init()
         this.gelo_decoder=new GELODecoder(this.gelo)
         this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
-            if(e.action==="replay_startnstop"&&this.app.scene===this&&this.client)this.toggle_record()
+            if(this.app.scene!==this||!this.client)return
+            if(e.action==="replay_startnstop")this.toggle_record()
+
+            switch(e.action){
+                case "replay_startnstop":this.toggle_record();break
+                case "escape":{
+                    this.app.menu_scene.popup.popup(yes_no_popup("Exit?")).then(async(v)=>{
+                        if(v){
+                            this.app.scene=this.app.menu_scene
+                            await this.close()
+                        }
+                    })
+                    break
+                }
+            }
         })
     }
     toggle_record(){
@@ -198,6 +213,8 @@ export class PlayScene extends GameScene {
     private async attach_client(socket:BasicSocket,after_create?:()=>void){
         const client=new Client(socket,make_packet_manager())
         this.client=client
+        this.client.send_ping_emulation=this.app.save.settings.get_var("debug_ping_emulation")
+        this.client.recev_ping_emulation=this.app.save.settings.get_var("debug_ping_emulation")
 
         client.on("packet",(p:Packet)=>this.packets_queue.push(p))
         client.on("game_over",(msg:{win:boolean})=>this.events.emit(play_events.game_over,msg))
@@ -215,12 +232,11 @@ export class PlayScene extends GameScene {
 
     async join(data:JoinData={name:""}):Promise<ActiveHuman|undefined>{
         if(!this.client)throw new Error("Not Connected")
-        const client=this.client
-        const joined=client.wait("joined") as Promise<JoinedPacket>
+        const joined=this.client.wait("joined") as Promise<JoinedPacket>
         const disconnected=new Promise<never>((_resolve,reject)=>{
-            client.on(DefaultSignals.DISCONNECT,()=>reject(new Error("Join Failed")))
+            this.client?.on?.(DefaultSignals.DISCONNECT,()=>reject(new Error("Join Failed")))
         })
-        client.emit_packet(new JoinPacket(data))
+        this.client.emit_packet(new JoinPacket(data))
 
         const p=await Promise.race([joined,disconnected])
         this.ntps=p.ntps

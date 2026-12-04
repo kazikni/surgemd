@@ -9,6 +9,7 @@
     user-select: none;
     --webkit-user-select: none;
     position: fixed;
+    pointer-events: none;
     touch-action: none;
 
     position: absolute;
@@ -28,6 +29,7 @@
     bottom: 0px;
     left: 0px;
     right: 0px;
+    cursor: crosshair;
     &:focus {
         outline: none !important;
         border: none !important;

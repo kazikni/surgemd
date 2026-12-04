@@ -1,5 +1,5 @@
 import { ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { HideElement, InputEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
@@ -11,10 +11,14 @@ import { apply_ui_theme } from "../../ui/theme.ts";
 export type ActiveHuman=Human&{
     active:{
         zoom:number
-        input_listener?:(e:InputEvent)=>void
+        f1?:Function
+        f2?:Function
         inventory:ClientInventory
         actions:InputAction[]
         ui?:UIModule<Application>[]
+
+        fire:boolean
+        fire_alt:boolean
     }
     scene:PlayScene
     activate():void
@@ -27,7 +31,7 @@ export const active_human:GELComponent<ActiveHuman>={
     id_string:"active_human",
     events:{
         [gel_events.bind](){
-            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[]}
+            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],fire:false,fire_alt:false}
         },
         [gel_events.create](){
             this.activate()
@@ -40,7 +44,7 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.dead)return
             const input=this.read_input()
 
-            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||!this.controlled||this.downed||!this.scene.client
+            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client
             if(!this._rotation_set){
                 this.rotation=input.rotation
                 this.container.rotation=input.rotation
@@ -55,8 +59,31 @@ export const active_human:GELComponent<ActiveHuman>={
     methods:{
         activate(){
             if(this.active.ui)return
-            this.active.input_listener=()=>{}
-            this.app.input.listener.on(InputEventType.ActionDown,this.active.input_listener)
+            this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
+                if(e.element&&e.element!==this.app.renderer.canvas)return
+                switch(e.action){
+                    case "fire":{
+                        this.active.fire=true
+                        break
+                    }
+                    case "fire_alt":{
+                        this.active.fire_alt=true
+                        break
+                    }
+                }
+            })
+            this.active.f2=this.app.input.listener.on(InputEventType.ActionUp,(e:InputActionEvent)=>{
+                switch(e.action){
+                    case "fire":{
+                        this.active.fire=false
+                        break
+                    }
+                    case "fire_alt":{
+                        this.active.fire_alt=false
+                        break
+                    }
+                }
+            })
             this.scene.camera.position=v2.clone(this.position)
             this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a))]
             for(const m of this.active.ui)this.scene.ui.add(m)
@@ -100,8 +127,8 @@ export const active_human:GELComponent<ActiveHuman>={
                 },
                 rotation:v2.lookTo(cam_s,input.real_mouse_position),
                 distance_to_aim:Numeric.clamp(v2.distance(cam_s,input.real_mouse_position)/Math.min(cam_s.x,cam_s.y),0,1),
-                use_weapon:input.active_actions.has("fire"),
-                alt_use_weapon:input.active_actions.has("alt_fire"),
+                use_weapon:this.active.fire,
+                alt_use_weapon:this.active.fire_alt,
                 interact:input.adown.has("interact"),
                 reload:input.adown.has("reload"),
                 cancel:input.adown.has("cancel"),
@@ -115,9 +142,11 @@ export const active_human:GELComponent<ActiveHuman>={
                 this.active.ui=undefined
                 this.app.theme_colors={}
             }
-            if(!this.active?.input_listener)return
-            this.app.input.listener.off(InputEventType.ActionDown,this.active.input_listener)
-            this.active.input_listener=undefined
+
+            if(this.active?.f1)this.app.input.listener.off(InputEventType.ActionDown,this.active.f1)
+            this.active.f1=undefined
+            if(this.active?.f2)this.app.input.listener.off(InputEventType.ActionDown,this.active.f2)
+            this.active.f2=undefined
         },
     },
 }

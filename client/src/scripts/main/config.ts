@@ -281,34 +281,6 @@ export const ConfigDefaultActions={
         buttons:[],
         keys:[Key.L]
     },
-    "replay_play":{
-        buttons:[],
-        keys:[Key.Space]
-    },
-    "replay_back":{
-        buttons:[],
-        keys:[Key.A]
-    },
-    "replay_forward":{
-        buttons:[],
-        keys:[Key.D]
-    },
-    "replay_faster":{
-        buttons:[],
-        keys:[Key.W]
-    },
-    "replay_slower":{
-        buttons:[],
-        keys:[Key.S]
-    },
-    "replay_reset":{
-        buttons:[],
-        keys:[Key.R]
-    },
-    "replay_normal_speed":{
-        buttons:[],
-        keys:[Key.E]
-    },
 
     /*"toggle_cursor":{
         keys:[],

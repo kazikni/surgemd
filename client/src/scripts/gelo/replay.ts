@@ -161,7 +161,7 @@ export class ReplayWatcher extends GameGELO{
     }
     restart(){
         const s=this.scene
-        s.active_human?.release_active()
+        s.active_human?.release_active?.()
         s.active_human=undefined
         s.active_id=undefined
         s.active_state=undefined

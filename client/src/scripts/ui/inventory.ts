@@ -5,6 +5,7 @@ import { InputActionType, type InputAction } from "common/scripts/net/input_pack
 import { InventoryDisplay } from "common/scripts/others/constants.ts";
 import { type Application } from "../main/app.ts";
 import { type ClientInventory, type ClientInventorySlot } from "../objects/human/inventory.ts";
+import { mobile_ui_enabled } from "./mobile.ts";
 
 export class InventoryUI extends UIModule<Application>{
     push_action:(action:InputAction)=>void
@@ -20,6 +21,8 @@ export class InventoryUI extends UIModule<Application>{
     equipment_accessories!:HTMLDivElement
     tooltip!:HTMLDivElement
     tooltip_element?:HTMLElement
+    tooltip_press_timer?:number
+    tap={element:undefined as HTMLElement|undefined,count:0,time:0}
 
     weapon_elements:HTMLDivElement[]=[]
     item_elements:HTMLDivElement[]=[]
@@ -66,6 +69,7 @@ export class InventoryUI extends UIModule<Application>{
         this.root.parent.appendChild(this.element)
     }
     on_destroy(){
+        this.tooltip_cancel_press()
         this.element.remove()
     }
     on_clear(){
@@ -88,6 +92,12 @@ export class InventoryUI extends UIModule<Application>{
         if(!this.tooltip_element)return
         if(!this.tooltip_element.isConnected||this.tooltip_element.style.display==="none"){
             this.tooltip_hide()
+            return
+        }
+        if(mobile_ui_enabled()){
+            const rect=this.tooltip_element.getBoundingClientRect()
+            this.tooltip.style.left=`${rect.left+rect.width/2}px`
+            this.tooltip.style.top=`${rect.top}px`
             return
         }
         const mouse=this.app.input.real_mouse_position
@@ -125,16 +135,72 @@ export class InventoryUI extends UIModule<Application>{
 
     bind_slot(el:HTMLElement,kind:number){
         el.style.pointerEvents="auto"
-        el.addEventListener("mousedown",(e)=>this.on_slot_click(e,el,kind))
-        el.addEventListener("touchstart",()=>this.on_slot_touch(el,kind))
-        el.addEventListener("mouseenter",()=>this.tooltip_show(el))
-        el.addEventListener("mouseleave",()=>this.tooltip_hide())
+        el.addEventListener("mousedown",(e)=>{
+            if(mobile_ui_enabled())return
+            this.on_slot_click(e,el,kind)
+        })
+        el.addEventListener("mouseenter",()=>{
+            if(mobile_ui_enabled())return
+            this.tooltip_show(el)
+        })
+        el.addEventListener("mouseleave",()=>{
+            if(mobile_ui_enabled())return
+            this.tooltip_hide()
+        })
+        el.addEventListener("touchstart",()=>{
+            if(!mobile_ui_enabled())return
+            this.tooltip_start_press(el)
+            this.on_slot_tap(el,kind)
+        })
+        el.addEventListener("touchmove",()=>{
+            if(!mobile_ui_enabled())return
+            this.tooltip_cancel_press()
+        })
+        el.addEventListener("touchend",()=>{
+            if(!mobile_ui_enabled())return
+            this.tooltip_hide()
+        })
+        el.addEventListener("touchcancel",()=>{
+            if(!mobile_ui_enabled())return
+            this.tooltip_hide()
+        })
+    }
+    on_slot_tap(el:HTMLElement,kind:number){
+        const now=performance.now()
+        if(this.tap.element!==el||now-this.tap.time>500)this.tap.count=0
+        this.tap.element=el
+        this.tap.time=now
+        this.tap.count++
+        if(this.tap.count===1){
+            this.on_slot_touch(el,kind)
+        }else if(this.tap.count>=3){
+            this.tap.count=0
+            this.on_slot_drop(el,kind)
+        }
+    }
+    on_slot_drop(el:HTMLElement,kind:number){
+        const value=parseInt(el.dataset.item_value??"-1")
+        if(value<0)return
+        this.push_action({type:InputActionType.drop,drop_kind:kind,drop:value})
+    }
+    tooltip_start_press(el:HTMLElement){
+        this.tooltip_cancel_press()
+        if(!el.dataset.item_name)return
+        this.tooltip_press_timer=setTimeout(()=>{
+            this.tooltip_press_timer=undefined
+            if(el.isConnected)this.tooltip_show(el)
+        },500) as unknown as number
+    }
+    tooltip_cancel_press(){
+        if(this.tooltip_press_timer===undefined)return
+        clearTimeout(this.tooltip_press_timer)
+        this.tooltip_press_timer=undefined
     }
     on_slot_click(e:MouseEvent,el:HTMLElement,kind:number){
         const value=parseInt(el.dataset.item_value??"-1")
         if(value<0)return
         if(e.button===2){
-            this.push_action({type:InputActionType.drop,drop_kind:kind,drop:value})
+            this.on_slot_drop(el,kind)
             return
         }
         if(e.button!==0||!this.app.save.settings.get_var("ui_interactive"))return
@@ -163,6 +229,7 @@ export class InventoryUI extends UIModule<Application>{
         this.tooltip.classList.add("tooltip-visible")
     }
     tooltip_hide(){
+        this.tooltip_cancel_press()
         this.tooltip_element=undefined
         this.tooltip?.classList.remove("tooltip-visible")
     }

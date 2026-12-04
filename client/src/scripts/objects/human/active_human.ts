@@ -1,5 +1,5 @@
 import { ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { HideElement, InputActionEvent, InputEventType, is_mobile, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
@@ -7,6 +7,7 @@ import { type Application } from "../../main/app.ts";
 import { ClientInventory } from "./inventory.ts";
 import { InventoryUI } from "../../ui/inventory.ts";
 import { apply_ui_theme } from "../../ui/theme.ts";
+import { MobileUI } from "../../ui/mobile.ts";
 
 export type ActiveHuman=Human&{
     active:{
@@ -16,6 +17,7 @@ export type ActiveHuman=Human&{
         inventory:ClientInventory
         actions:InputAction[]
         ui?:UIModule<Application>[]
+        mobile?:MobileUI
 
         fire:boolean
         fire_alt:boolean
@@ -86,6 +88,10 @@ export const active_human:GELComponent<ActiveHuman>={
             })
             this.scene.camera.position=v2.clone(this.position)
             this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a))]
+            if(is_mobile()){
+                this.active.mobile=new MobileUI()
+                this.active.ui.push(this.active.mobile)
+            }
             for(const m of this.active.ui)this.scene.ui.add(m)
             apply_ui_theme(this.app,this.scene.ui.parent)
             if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
@@ -119,7 +125,7 @@ export const active_human:GELComponent<ActiveHuman>={
             const len=Numeric.clamp(v2.len(axis),0,1)
             const canvas_rect=this.app.renderer.canvas.getBoundingClientRect()
             const cam_s=v2(canvas_rect.width/2,canvas_rect.height/2)
-            return {
+            const data:InputData={
                 actions,
                 movement:{
                     dir:len>0?Math.atan2(axis.y,axis.x):0,
@@ -135,11 +141,14 @@ export const active_human:GELComponent<ActiveHuman>={
                 swap_guns:input.adown.has("swap_guns"),
                 auto_fire:false,
             }
+            this.active.mobile?.apply(data)
+            return data
         },
         release_active(){
             if(this.active?.ui){
                 for(const m of this.active.ui)this.scene.ui.remove(m)
                 this.active.ui=undefined
+                this.active.mobile=undefined
                 this.app.theme_colors={}
             }
 

@@ -1,0 +1,137 @@
+import { v2 } from "common/engine/core.ts";
+import { HideElement, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { type InputData } from "common/scripts/net/input_packet.ts";
+import { GameItemType } from "common/scripts/definitions/utils.ts";
+import { type Application } from "../main/app.ts";
+import { type ClientInventory } from "../objects/human/inventory.ts";
+
+interface JoystickElement extends HTMLElement{
+    active:boolean
+}
+type JoystickEvent=CustomEvent<{x:number,y:number}>
+
+export function mobile_ui_enabled():boolean{
+    return document.body.classList.contains("game-mobile-version")
+}
+
+export class MobileUI extends UIModule<Application>{
+    element!:HTMLDivElement
+    left_joystick!:JoystickElement
+    right_joystick!:JoystickElement
+    btn_interact!:HTMLButtonElement
+    btn_reload!:HTMLButtonElement
+
+    movement={dir:0,scale:0}
+    aim={angle:0,distance:0}
+    aim_timer:number=0
+    use_weapon:boolean=false
+    interact:boolean=false
+    reload:boolean=false
+    hand_type?:GameItemType
+
+    back_listener=()=>{
+        this.app.input.emit({type:InputEventType.ActionDown,action:"escape"})
+        this.app.input.emit({type:InputEventType.ActionUp,action:"escape"})
+    }
+
+    on_init(){
+        document.body.classList.toggle("game-mobile-version",true)
+        document.body.style.setProperty("--ui-panel-backdrop-filter","initial")
+
+        this.element=document.createElement("div")
+        this.element.id="game-mobile-gui"
+        this.element.style.pointerEvents="none"
+        this.element.innerHTML=`
+            <smde-joystick id="left-joystick"></smde-joystick>
+            <smde-joystick id="right-joystick"></smde-joystick>
+            <div id="mobile-action-buttons">
+                <button id="btn-mobile-interact"></button>
+                <button id="btn-mobile-reload"></button>
+            </div>
+        `
+        const q=<T extends HTMLElement>(s:string)=>this.element.querySelector(s) as T
+        this.left_joystick=q("#left-joystick")
+        this.right_joystick=q("#right-joystick")
+        this.btn_interact=q("#btn-mobile-interact")
+        this.btn_reload=q("#btn-mobile-reload")
+        for(const e of [this.left_joystick,this.right_joystick,this.btn_interact,this.btn_reload])e.style.pointerEvents="auto"
+
+        this.left_joystick.addEventListener("joystickmove",(e)=>{
+            const d=(e as JoystickEvent).detail
+            this.movement.dir=Math.atan2(d.y,d.x)
+            this.movement.scale=Math.min(v2.len(d),1)
+            if(this.aim_timer<=0&&!this.right_joystick.active){
+                this.aim.angle=this.movement.dir
+                this.aim.distance=1
+            }
+        })
+        this.left_joystick.addEventListener("joystickend",()=>{
+            this.movement.scale=0
+        })
+        this.right_joystick.addEventListener("joystickmove",(e)=>{
+            const d=(e as JoystickEvent).detail
+            const dist=Math.min(v2.len(d),1)
+            this.aim_timer=1
+            this.aim.angle=Math.atan2(d.y,d.x)
+            this.aim.distance=dist
+            this.use_weapon=this.hand_type===GameItemType.grenade||dist>0.97
+        })
+        this.right_joystick.addEventListener("joystickend",()=>{
+            this.aim_timer=1
+            this.use_weapon=false
+        })
+
+        this.btn_interact.addEventListener("pointerdown",()=>{this.interact=true})
+        this.btn_reload.addEventListener("pointerdown",()=>{this.reload=true})
+        this.load_icon(this.btn_interact,"/assets/img/menu/gui/buttons/interaction_button.svg")
+        this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
+        HideElement(this.btn_reload)
+
+        self.addEventListener("mobile-back",this.back_listener)
+        this.root.parent.appendChild(this.element)
+    }
+    async load_icon(btn:HTMLButtonElement,url:string){
+        try{
+            btn.innerHTML=await (await fetch(url)).text()
+        }catch{
+            btn.innerHTML=""
+        }
+    }
+    on_destroy(){
+        self.removeEventListener("mobile-back",this.back_listener)
+        this.element.remove()
+        document.body.classList.toggle("game-mobile-version",false)
+        document.body.style.removeProperty("--ui-panel-backdrop-filter")
+    }
+    on_clear(){
+        this.movement.scale=0
+        this.use_weapon=false
+        this.interact=false
+        this.reload=false
+        this.hand_type=undefined
+        HideElement(this.btn_reload)
+    }
+    on_update(dt:number){
+        if(this.aim_timer>0)this.aim_timer-=dt
+    }
+    on_signal(signal:string,content:unknown){
+        if(signal!=="inventory")return
+        const inv=content as ClientInventory
+        this.hand_type=inv.hand_slots.find((s)=>s.index===inv.hand_index&&s.count>0)?.item?.item_type
+        if(this.hand_type===GameItemType.gun)ShowElement(this.btn_reload)
+        else HideElement(this.btn_reload)
+    }
+    apply(input:InputData){
+        input.movement.dir=this.movement.dir
+        input.movement.scale=this.movement.scale
+        input.rotation=this.aim.angle
+        input.distance_to_aim=this.aim.distance
+        input.use_weapon=this.use_weapon
+        input.alt_use_weapon=false
+        input.interact||=this.interact
+        input.reload||=this.reload
+        input.auto_fire=true
+        this.interact=false
+        this.reload=false
+    }
+}

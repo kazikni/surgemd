@@ -2,7 +2,7 @@ import { Matrix } from "../../core/math/matrix.ts";
 import { Model3D } from "../../core/definition/models.ts";
 import { Color } from "../../core/math/color.ts";
 import { Vec3 } from "../../core/math/vec3.ts";
-import { GLDynamicBuffer, GLMaterial, GLMaterialFactory, GLMaterialFactoryCall, type WebglRenderer } from "./renderer.ts";
+import { GLDynamicBuffer, GLMaterial, GLMaterialFactory, GLMaterialFactoryCall, type GLTextureGroup, type WebglRenderer } from "./renderer.ts";
 export type GL2D_SimpleBatchArgs = {
 }
 export type GL2D_SimpleBatchAttr = {
@@ -135,31 +135,42 @@ create(gl:WebglRenderer,fac:GLMaterialFactory<GL3D_SimpleMatArgs,GL3D_SimpleMatA
 }
 }
 export type GL2D_TexBatchArgs = {
-    texture: WebGLTexture
+    texture_group: GLTextureGroup
 }
 export type GL2D_TexBatchAttr = {
     buffer:GLDynamicBuffer
     data:Uint8Array
     data_count:number
 }
-export const GLF_TextureBatch: GLMaterialFactoryCall<
-    GL2D_TexBatchArgs,
-    GL2D_TexBatchAttr
-> = {
+export const GL2D_TEXTURE_VERTEX_STRIDE=20
+export const GL2D_TEXTURE_VERTEX_WORDS=5
+
+export function GLF_TextureBatch(units:number): GLMaterialFactoryCall<GL2D_TexBatchArgs,GL2D_TexBatchAttr> {
+    let select=""
+    for(let i=0;i<units;i++){
+        if(i===0)select+=`    if(v_TexId<0.5)color=texture2D(u_Textures[0],uv);\n`
+        else if(i===units-1)select+=`    else color=texture2D(u_Textures[${i}],uv);\n`
+        else select+=`    else if(v_TexId<${i}.5)color=texture2D(u_Textures[${i}],uv);\n`
+    }
+    if(units===1)select=`    color=texture2D(u_Textures[0],uv);\n`
+    return {
     vertex: `
 attribute vec2 a_Position;
 attribute vec2 a_TexCoord;
 attribute vec4 a_Tint;
+attribute float a_TexId;
 
 uniform mat4 u_Matrix;
 
 varying highp vec2 v_TexCoord;
 varying lowp vec4 v_Tint;
+varying mediump float v_TexId;
 
 void main() {
     gl_Position = u_Matrix*vec4(a_Position, 0.0, 1.0);
     v_TexCoord = a_TexCoord;
     v_Tint = a_Tint;
+    v_TexId = a_TexId;
 }`,
 
     frag: `
@@ -167,12 +178,14 @@ precision mediump float;
 
 varying highp vec2 v_TexCoord;
 varying lowp vec4 v_Tint;
+varying mediump float v_TexId;
 
-uniform sampler2D u_Texture;
+uniform sampler2D u_Textures[${units}];
 
 void main() {
     vec2 uv = vec2(v_TexCoord.x, 1.0 - v_TexCoord.y);
-    gl_FragColor = texture2D(u_Texture, uv) * v_Tint;
+    vec4 color;
+${select}    gl_FragColor = color * v_Tint;
 }`,
 
     create(glr: WebglRenderer, fac) {
@@ -181,9 +194,15 @@ void main() {
         const aPos  = gl.getAttribLocation(fac.program, "a_Position")
         const aUV   = gl.getAttribLocation(fac.program, "a_TexCoord")
         const aTint = gl.getAttribLocation(fac.program, "a_Tint")
+        const aTexId= gl.getAttribLocation(fac.program, "a_TexId")
 
         const uMat = gl.getUniformLocation(fac.program, "u_Matrix")!
-        const uTex  = gl.getUniformLocation(fac.program, "u_Texture")!
+        const uTex = gl.getUniformLocation(fac.program, "u_Textures[0]")!
+
+        glr.set_program(fac.program)
+        const units_arr=new Int32Array(units)
+        for(let i=0;i<units;i++)units_arr[i]=i
+        gl.uniform1iv(uTex,units_arr)
 
         const draw = (
             mat: GLMaterial<GL2D_TexBatchArgs, GL2D_TexBatchAttr>,
@@ -200,13 +219,13 @@ void main() {
             gl.enableVertexAttribArray(aPos)
             gl.enableVertexAttribArray(aUV)
             gl.enableVertexAttribArray(aTint)
-            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 16, 0)
-            gl.vertexAttribPointer(aUV, 2, gl.UNSIGNED_SHORT, true, 16, 8)
-            gl.vertexAttribPointer(aTint, 4, gl.UNSIGNED_BYTE, true, 16, 12)
+            gl.enableVertexAttribArray(aTexId)
+            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, GL2D_TEXTURE_VERTEX_STRIDE, 0)
+            gl.vertexAttribPointer(aUV, 2, gl.UNSIGNED_SHORT, true, GL2D_TEXTURE_VERTEX_STRIDE, 8)
+            gl.vertexAttribPointer(aTint, 4, gl.UNSIGNED_BYTE, true, GL2D_TEXTURE_VERTEX_STRIDE, 12)
+            gl.vertexAttribPointer(aTexId, 1, gl.UNSIGNED_BYTE, false, GL2D_TEXTURE_VERTEX_STRIDE, 16)
 
-            gl.activeTexture(gl.TEXTURE0)
-            gl.bindTexture(gl.TEXTURE_2D, mat.texture)
-            gl.uniform1i(uTex, 0)
+            glr.bind_texture_group(mat.texture_group)
 
             gl.drawArrays(gl.TRIANGLES, 0, count)
         }
@@ -220,6 +239,7 @@ void main() {
             free(){
             }
         })
+    }
     }
 }
 export type GL2D_CosmicStar={

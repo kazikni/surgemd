@@ -12,7 +12,9 @@ export interface Material{
 }
 export interface Texture{
     size:Vec2
-    material:Material
+    material?:Material
+    id:number
+    slot:number
 
     to_blob(canvas:HTMLCanvasElement,ctx:CanvasRenderingContext2D,type?:string):Promise<Blob|undefined>
     free():void
@@ -24,13 +26,18 @@ export class GLTexture implements Texture{
     renderer:WebglRenderer
     texture?:WebGLTexture
     framebuffer?:WebGLFramebuffer
-    material:GLMaterial<GL2D_TexBatchArgs,GL2D_TexBatchAttr>
+    material?:Material
 
-    constructor(size: Vec2,texture:WebGLTexture,renderer:WebglRenderer,material:GLMaterial<GL2D_TexBatchArgs,GL2D_TexBatchAttr>){
+    id:number
+    slot:number=-1
+    group?:GLTextureGroup
+
+    constructor(size: Vec2,texture:WebGLTexture,renderer:WebglRenderer){
         this.renderer=renderer
         this.size=size
         this.texture=texture
-        this.material=material
+        this.id=renderer.next_texture_id++
+        renderer.register_texture(this)
     }
 
     to_blob(canvas:HTMLCanvasElement,ctx: CanvasRenderingContext2D, type: string="image/png"): Promise<Blob|undefined>{
@@ -40,9 +47,8 @@ export class GLTexture implements Texture{
         this.renderer.gl.bindFramebuffer(this.renderer.gl.FRAMEBUFFER,this.framebuffer)
         this.renderer.gl.readPixels(0,0,this.size.x,this.size.y,this.renderer.gl.RGBA,this.renderer.gl.UNSIGNED_BYTE,pixels)
         
-        
-        canvas.width = this.size.x;
-        canvas.height = this.size.y;
+        canvas.width = this.size.x
+        canvas.height = this.size.y
 
         ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),this.size.x,this.size.y),0,0)
 
@@ -53,11 +59,53 @@ export class GLTexture implements Texture{
 
     free(): void {
         if(this.texture){
-            if(this.framebuffer)this.renderer.gl.deleteFramebuffer(this.framebuffer)
-            if(this.material.texture)this.material.free()
-            this.renderer.gl.deleteTexture(this.texture)
+            const r=this.renderer
+            if(r.current_texture===this)r.unbind_texture()
+            if(this.framebuffer)r.gl.deleteFramebuffer(this.framebuffer)
+            r.unregister_texture(this)
+            r.forget_texture(this.texture)
+            r.gl.deleteTexture(this.texture)
             this.texture=undefined
+            this.framebuffer=undefined
+            this.material=undefined
         }
+    }
+}
+export class GLTextureGroup{
+    readonly id:number
+    readonly textures:(GLTexture|undefined)[]
+    readonly material:GLMaterial<GL2D_TexBatchArgs,GL2D_TexBatchAttr>
+    private free_slots:number[]=[]
+    count:number=0
+
+    constructor(id:number,renderer:WebglRenderer){
+        this.id=id
+        const units=renderer.texture_units
+        this.textures=new Array(units).fill(undefined)
+        for(let i=units-1;i>=0;i--)this.free_slots.push(i)
+        this.material=renderer.factorys2D.texture_batch.create({texture_group:this})
+    }
+    get full():boolean{
+        return this.free_slots.length===0
+    }
+    add(texture:GLTexture):boolean{
+        const slot=this.free_slots.pop()
+        if(slot===undefined)return false
+        this.textures[slot]=texture
+        texture.slot=slot
+        texture.group=this
+        texture.material=this.material
+        this.count++
+        return true
+    }
+    remove(texture:GLTexture){
+        if(texture.group!==this||this.textures[texture.slot]!==texture)return
+        this.textures[texture.slot]=undefined
+        this.free_slots.push(texture.slot)
+        this.free_slots.sort((a,b)=>b-a)
+        texture.group=undefined
+        texture.slot=-1
+        this.count--
     }
 }
 export abstract class Renderer {
@@ -66,6 +114,9 @@ export abstract class Renderer {
     constructor(canvas: HTMLCanvasElement) {
         this.canvas = canvas
     }
+
+    /** Id da proxima textura criada */
+    next_texture_id:number=1
 
     abstract empty_texture(): Texture
     abstract create_texture(width:number,height:number,smooth?:boolean):Texture
@@ -174,6 +225,13 @@ export class WebglRenderer extends Renderer {
 
     current_texture?:GLTexture
 
+    readonly texture_units:number
+    readonly texture_groups:GLTextureGroup[]=[]
+    readonly null_texture:WebGLTexture
+
+    private bound_units:(WebGLTexture|undefined)[]=[]
+    private active_unit:number=-1
+
     proccess_factory<A,B>(fac_def:GLMaterialFactoryCall<A,B>):GLMaterialFactory<A,B>{
         const prog=this.createProgram(fac_def.vertex,fac_def.frag)
         const fac={
@@ -203,11 +261,16 @@ export class WebglRenderer extends Renderer {
         this.isWebGL2 = version === 2
         this.background=ColorM.default.white
 
+        this.texture_units=Math.max(1,Math.min(16,gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) as number))
+
+        this.null_texture=gl.createTexture()!
+        this.bind_unit(0,this.null_texture)
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]))
+
         this.factorys2D={
             simple_batch:this.proccess_factory(GLF_SimpleBatch),
-            texture_batch:this.proccess_factory(GLF_TextureBatch),
+            texture_batch:this.proccess_factory(GLF_TextureBatch(this.texture_units)),
             cosmic_batch:this.proccess_factory(GLF_CosmicBatch)
-            //light:this.proccess_factory(GLF_Light),
         }
 
         this.factorys3D={
@@ -244,6 +307,50 @@ export class WebglRenderer extends Renderer {
         return new GLContext2D(this)
     }
 
+    bind_unit(unit:number,texture:WebGLTexture){
+        if(this.bound_units[unit]===texture)return
+        const gl=this.gl
+        if(this.active_unit!==unit){
+            gl.activeTexture(gl.TEXTURE0+unit)
+            this.active_unit=unit
+        }
+        gl.bindTexture(gl.TEXTURE_2D,texture)
+        this.bound_units[unit]=texture
+    }
+    bind_texture_group(group:GLTextureGroup){
+        const target=this.current_texture
+        const units=this.texture_units
+        const textures=group.textures
+        for(let i=0;i<units;i++){
+            const t=textures[i]
+            this.bind_unit(i,(t===undefined||t===target||!t.texture)?this.null_texture:t.texture)
+        }
+    }
+    forget_texture(texture:WebGLTexture){
+        for(let i=0;i<this.bound_units.length;i++){
+            if(this.bound_units[i]===texture)this.bound_units[i]=undefined
+        }
+    }
+    reset_texture_cache(){
+        this.bound_units.length=0
+        this.active_unit=-1
+    }
+
+    register_texture(texture:GLTexture){
+        for(const g of this.texture_groups){
+            if(!g.full){
+                g.add(texture)
+                return
+            }
+        }
+        const g=new GLTextureGroup(this.texture_groups.length,this)
+        this.texture_groups.push(g)
+        g.add(texture)
+    }
+    unregister_texture(texture:GLTexture){
+        texture.group?.remove(texture)
+    }
+
     override bind_texture(texture: GLTexture): void {
         if(this.current_texture)return
         const gl=this.gl
@@ -267,12 +374,12 @@ export class WebglRenderer extends Renderer {
     }
     override empty_texture(): GLTexture {
         const te=this.gl.createTexture()!
-        return new GLTexture(v2.zero(),te,this,this.factorys2D.texture_batch.create({texture:te}))
+        return new GLTexture(v2.zero(),te,this)
     }
     override create_texture(width:number,height:number,smooth:boolean=false):GLTexture{
         const gl=this.gl;
         const tex=gl.createTexture()!;
-        gl.bindTexture(gl.TEXTURE_2D,tex);
+        this.bind_unit(0,tex);
         gl.texImage2D(
             gl.TEXTURE_2D,
             0,
@@ -290,14 +397,14 @@ export class WebglRenderer extends Renderer {
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,smooth?this.gl.LINEAR:this.gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,smooth?this.gl.LINEAR:this.gl.NEAREST);
 
-        return new GLTexture(v2(width,height),tex,this,this.factorys2D.texture_batch.create({texture:tex}))
+        return new GLTexture(v2(width,height),tex,this)
     }
     override create_buffer():RenderBuffer{
         return new GLDynamicBuffer(this.gl)
     }
     override load_texture(img:HTMLImageElement,smooth:boolean=true):Texture{
         const texture=this.gl.createTexture()!
-        this.gl.bindTexture(this.gl.TEXTURE_2D,texture)
+        this.bind_unit(0,texture)
         this.gl.texParameteri(
             this.gl.TEXTURE_2D,
             this.gl.TEXTURE_WRAP_S,
@@ -326,7 +433,7 @@ export class WebglRenderer extends Renderer {
             this.gl.UNSIGNED_BYTE,
             img
         )
-        const tex=new GLTexture(v2(img.width,img.height),texture,this,this.factorys2D.texture_batch.create({texture}))
+        const tex=new GLTexture(v2(img.width,img.height),texture,this)
         return tex
     }
 

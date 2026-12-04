@@ -477,7 +477,7 @@ export class BatcherContext2D extends Context2D{
             o+=3
         }
         cmd.vertex_count+=vertexCount
-    }
+    }   
     draw_frame2d(frame:Frame|undefined,model:Float32Array,tint: Color=ColorM.default.white,matrix:Matrix=matrix4.default.identity, on_vertex?:VertexAddCallback) {
         if(!frame?.texture?.material||tint.a<=0)return
         const vertexCount = model.length / 2
@@ -485,6 +485,7 @@ export class BatcherContext2D extends Context2D{
         const cmd = this.batcher.ensure(frame.texture.material)
         const vb = cmd.stream
         const tc = frame.texcoords
+        const tid = frame.texture.slot
 
         const m0=matrix[0],m1=matrix[1],m4=matrix[4],m5=matrix[5],m12=matrix[12],m13=matrix[13]
 
@@ -499,6 +500,7 @@ export class BatcherContext2D extends Context2D{
                 vb.write_uint8(tint.g)
                 vb.write_uint8(tint.b)
                 vb.write_uint8(tint.a)
+                vb.write_uint32(tid)
                 on_vertex?.(cmd,i)
                 cmd.vertex_count++
             }
@@ -506,7 +508,7 @@ export class BatcherContext2D extends Context2D{
         }
 
         const col=vb.pack_color(tint.r,tint.g,tint.b,tint.a)
-        let o=vb.reserve(vertexCount*4)
+        let o=vb.reserve(vertexCount*5)
         const f32=vb.f32
         const u32=vb.u32
         for(let i=0;i<vertexCount;i++){
@@ -516,7 +518,8 @@ export class BatcherContext2D extends Context2D{
             f32[o+1]=m1*x+m5*y+m13
             u32[o+2]=vb.pack_uv(tc[i*2],tc[i*2+1])
             u32[o+3]=col
-            o+=4
+            u32[o+4]=tid
+            o+=5
         }
         cmd.vertex_count+=vertexCount
         return cmd

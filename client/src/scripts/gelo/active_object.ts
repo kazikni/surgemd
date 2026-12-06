@@ -1,8 +1,10 @@
+import { type Stream } from "common/engine/core.ts";
 import { type GameObject } from "../main/gel.ts";
 
 export interface ActiveObject extends GameObject{
     release_active?():void
     append_active?():void
+    decode_active?(stream:Stream):void
 }
 /*export class ActiveObject extends DynamicGELComponent<GameObject>{
     zoom_speed:number=0.2

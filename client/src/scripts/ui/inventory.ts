@@ -105,7 +105,7 @@ export class InventoryUI extends UIModule<Application>{
         this.tooltip.style.top=`${mouse.y-10}px`
     }
     on_signal(signal:string,content:{inventory:ClientInventory}){
-        if(signal==="self_state"){
+        if(signal==="active_update"){
             this.inventory=content.inventory
             this.render()
         }

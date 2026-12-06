@@ -216,6 +216,7 @@ export class PlayScene extends GameScene {
         this.client.recev_ping_emulation=this.app.save.settings.get_var("debug_ping_emulation")
 
         client.on("packet",(p:Packet)=>this.packets_queue.push(p))
+        client.on("ss",(p:Packet)=>this.packets_queue.push(p))
         client.on("game_over",(msg:{win:boolean})=>this.events.emit(play_events.game_over,msg))
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(this.client===client)this.events.emit(play_events.disconnected)
@@ -261,7 +262,6 @@ export class PlayScene extends GameScene {
         if(this.active===obj)return
         this.active?.release_active?.()
         this.active=obj
-        if(obj&&!obj.append_active&&obj.instance_type===object_instance_type.human)obj.add_component(active_human)
         obj?.append_active?.()
     }
 
@@ -321,9 +321,10 @@ export class PlayScene extends GameScene {
                 case "update":{
                     const [full]=stream.read_boolean_group()
                     if(full)this.ntps=stream.read_uint8()
-                    this.active_id=stream.read_id()
                     this.objects.proccess_net(stream,true)
+                    this.active_id=stream.read_id()
                     this.set_active(this.active_id?this.objects.get_object(this.active_id) as ActiveObject|undefined:undefined)
+                    this.active?.decode_active?.(stream)
                     break
                 }
             }

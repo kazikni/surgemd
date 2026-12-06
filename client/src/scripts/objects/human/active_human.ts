@@ -24,7 +24,7 @@ export type ActiveHuman=Human&{
         fire_alt:boolean
     }
     scene:PlayScene
-    append_active():void
+    _append_active():void
     decode_self(stream:Stream):void
     read_input():InputData
     release_active():void
@@ -61,7 +61,7 @@ export const active_human:GELComponent<ActiveHuman>={
         },
     },
     methods:{
-        append_active(){
+        _append_active(){
             if(this.active.ui)return
             this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
                 if(e.element&&e.element!==this.app.renderer.canvas)return
@@ -99,7 +99,7 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
             ShowElement(this.scene.ui.parent)
         },
-        decode_self(stream:Stream){
+        decode_active(stream:Stream){
             const [full,has_colors]=stream.read_boolean_group()
             if(has_colors){
                 this.app.theme_colors={}

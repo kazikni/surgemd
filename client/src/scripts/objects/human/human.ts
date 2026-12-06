@@ -17,6 +17,7 @@ import { cook_animation,throw_animation } from "common/scripts/others/animations
 import { GameObject } from "../../main/gel.ts";
 import { DefaultHumanModes } from "./animation.ts";
 import { ClientDecal } from "../client_decal.ts";
+import { active_human } from "./active_human.ts";
 
 export interface HumanWalk{
     cycle:number
@@ -1072,6 +1073,11 @@ export class Human extends GameObject{
                 },
             }))
         }
+    }
+
+    append_active(){
+        this.add_component(active_human)
+        this._append_active()
     }
 
     on_decode_net(stream:Stream,full:boolean){

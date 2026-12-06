@@ -148,7 +148,7 @@ export class Client{
                         const sp=packet as StreamSignalPacket
                         if(this.manager.packets_name[sp.signal]!==undefined)break
                         this.signals.emit(sp.signal,sp,sp.stream)
-                        this.signals.emit("packet",sp,sp.stream)
+                        this.signals.emit("ss",sp,sp.stream)
                         break
                     }
                     default:

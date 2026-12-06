@@ -1,12 +1,11 @@
 import { HideElement, ShowElement, UIModule } from "common/engine/web.ts";
 import { BoostDef } from "common/scripts/definitions/player/boosts.ts";
+import { Numeric } from "common/engine/core.ts";
+import { type Application } from "../../main/app.ts";
+import { SelfStateUpdate } from "../../objects/human/active_human.ts";
+import { ClientInventory } from "../../objects/human/inventory.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { GunDef } from "common/scripts/definitions/items/guns.ts";
-import { ActionsType } from "common/scripts/others/constants.ts";
-import { Numeric } from "common/engine/core.ts";
-import { type Application } from "../main/app.ts";
-import { InputActionType } from "common/scripts/net/input_packet.ts";
-import { SelfStateUpdate } from "../objects/human/active_human.ts";
 
 export class BottomLeftModule extends UIModule<Application>{
     container!:HTMLDivElement
@@ -38,6 +37,8 @@ export class BottomLeftModule extends UIModule<Application>{
     max_boost:number=100
     boost_def!:BoostDef
 
+    inventory!:ClientInventory
+
     override on_signal(signal: string, content: SelfStateUpdate): void {
         if(signal==="self_state"){
             const knocked=content.human.knocked
@@ -53,7 +54,8 @@ export class BottomLeftModule extends UIModule<Application>{
                 this.boost_def=this.app.definitions.boosts.getFromNumber(content.boost_def)
                 this.render_boost()
             }
-            /*if(content.dirty.inventory.hand)this.render_hand_info()*/
+            this.inventory=content.inventory
+            this.render_hand_info()
             if(content.dirty.action){
                 if(content.action!==undefined){
                     this.current_action = {
@@ -92,14 +94,14 @@ export class BottomLeftModule extends UIModule<Application>{
 </div>`
         this.root.parent.appendChild(this.container)
 
-        /*this.hand_info_container=document.querySelector("#hand-info") as HTMLDivElement
-        this.hand_info_count=document.querySelector("#hand-info-count") as HTMLDivElement
-        this.hand_info_consume_type=document.querySelector("#hand-info-consume-type") as HTMLImageElement
+        this.hand_info_container=this.container.querySelector("#hand-info") as HTMLDivElement
+        this.hand_info_count=this.container.querySelector("#hand-info-count") as HTMLDivElement
+        this.hand_info_consume_type=this.container.querySelector("#hand-info-consume-type") as HTMLImageElement
         this.hand_info_consume_type.onclick=(e)=>{
-            const def=this.game.definitions.game_items.keysString[this.hand_info_consume_type.dataset.item_id as string]
+            const def=this.app.definitions.game_items.keysString[this.hand_info_consume_type.dataset.item_id as string]
             if(!def)return
-            this.game.input.actions.push({type:InputActionType.emote,id:this.game.definitions.game_objects.keysString[this.hand_info_consume_type.dataset.item_id as string]})
-        }*/
+            //this..push({type:InputActionType.emote,id:this.app.definitions.game_objects.keysString[this.hand_info_consume_type.dataset.item_id as string]})
+        }
 
         this.action_container = this.container.querySelector("#action-info") as HTMLDivElement
         this.action_text = this.container.querySelector("#action-info-delay") as HTMLSpanElement
@@ -132,17 +134,17 @@ export class BottomLeftModule extends UIModule<Application>{
     }
     override on_destroy(): void {
     }
-    /*render_hand_info(){
-        const weapon=this.game.inventory.weapons[this.game.inventory.weapon_idx]
-        if(this.game.inventory.hand_settings&&weapon&&weapon.item_type!==GameItemType.melee){
+    render_hand_info(){
+        const slot=this.inventory.hand_slots[this.inventory.hand_index]
+        if(slot.item&&slot.item.item_type!==GameItemType.melee){
             this.hand_info_container.style.visibility=""
             this.hand_info_container.style.display=""
-            this.hand_info_count.innerText=`${this.game.inventory.hand_settings.ammo}/${(weapon.def as GunDef).reload?.capacity}`
+            this.hand_info_count.innerText=`${slot.ammo}/${(slot.item as GunDef).reload?.capacity}`
 
-            const consume=(weapon.def as GunDef).ammo_type
+            const consume=(slot.item as GunDef).ammo_type
             if(this.last_consume_type!==consume&&consume){
                 this.last_consume_type=consume
-                this.hand_info_consume_type.src=this.game.resources.get_frame(consume).url!
+                this.hand_info_consume_type.src=this.app.resources.get_frame(consume).url!
                 this.hand_info_consume_type.style.display=""
                 this.hand_info_consume_type.dataset.item_id=consume
             }
@@ -152,7 +154,7 @@ export class BottomLeftModule extends UIModule<Application>{
             this.last_consume_type=undefined
         }
         
-    }*/
+    }
     render_health(){
         const p=this.health/this.max_health
         this.health_bar_interior.style.width =`${p*100}%`
@@ -174,11 +176,11 @@ export class BottomLeftModule extends UIModule<Application>{
         }
     }
     override on_clear(): void {
-        /*this.hand_info_count.innerText = ""
+        this.hand_info_count.innerText = ""
         this.hand_info_consume_type.src = ""
         this.hand_info_consume_type.style.display = "none"
         this.hand_info_container.style.visibility = "hidden"
-        this.hand_info_container.style.display = "none"*/
+        this.hand_info_container.style.display = "none"
 
         this.current_action = undefined
         this.action_text.innerText = ""

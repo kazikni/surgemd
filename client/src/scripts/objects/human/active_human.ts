@@ -5,11 +5,11 @@ import { type Human } from "./human.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
 import { type Application } from "../../main/app.ts";
 import { ClientInventory } from "./inventory.ts";
-import { InventoryUI } from "../../ui/inventory.ts";
+import { InventoryUI } from "../../ui/player/inventory.ts";
 import { apply_ui_theme } from "../../ui/theme.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { mobile } from "../../main/config.ts";
-import { BottomLeftModule } from "../../ui/bottom_left_container.ts";
+import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 
 export interface SelfStateUpdate{
     dirty:{

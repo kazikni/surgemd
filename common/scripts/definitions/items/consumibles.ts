@@ -335,9 +335,9 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
             id_string:"blue_mushroom",
             consuming:{
                 type:0,
-                side_effects:[{type:SideEffectType.Heal,boost:{def:"adrenaline",amount:5}}],
+                side_effects:[{type:SideEffectType.Heal,boost:{def:"shield",amount:5}}],
                 use_delay:1,
-                boost_def:"adrenaline"
+                boost_def:"shield"
             },
             rank:ItemRank.E,
             condition:[ConsumibleCondition.UnfullExtra],

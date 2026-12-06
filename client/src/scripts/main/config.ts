@@ -37,7 +37,10 @@ export const sources={
     ] as string[],
 }
 
-const mobile=is_mobile()
+force_mobile=false
+block_mobile=false
+
+export const mobile=is_mobile()
 const low_graphics=mobile
 
 export const ConfigCasters=Object.freeze({

@@ -7,7 +7,6 @@ import { type SI_GameMap } from "../gelo/map.ts";
 import { type Human } from "../objects/human/human.ts";
 import { DefaultHumanLoadout, DefaultPlayerStatus, ModeManager, type PlayerStatus } from "./mode_manager.ts";
 import { human_events } from "../objects/human/events.ts";
-import { HumanAnimations } from "common/scripts/definitions/player/human_animations.ts";
 import { BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { ServerGELO } from "../main/scene.ts";
 import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";

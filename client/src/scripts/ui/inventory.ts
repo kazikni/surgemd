@@ -104,9 +104,9 @@ export class InventoryUI extends UIModule<Application>{
         this.tooltip.style.left=`${mouse.x-10}px`
         this.tooltip.style.top=`${mouse.y-10}px`
     }
-    on_signal(signal:string,content:unknown){
-        if(signal==="inventory"){
-            this.inventory=content as ClientInventory
+    on_signal(signal:string,content:{inventory:ClientInventory}){
+        if(signal==="self_state"){
+            this.inventory=content.inventory
             this.render()
         }
     }

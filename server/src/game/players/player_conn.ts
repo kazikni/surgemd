@@ -1,7 +1,8 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
-import { type JoinData } from "common/scripts/net/join_packet.ts";
+import { type JoinData } from "common/scripts/net/main_packet.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
 import { type Human } from "../objects/human/human.ts";
+import { Stream } from "common/engine/core.ts";
 
 export abstract class PlayerConn{
     private static _next_id=1
@@ -43,6 +44,14 @@ export abstract class PlayerConn{
         if(!this.connected)return
         this.connected=false
         this.mode?.disconnect(this)
+    }
+
+    on_encode_self(stream:Stream,full:boolean){
+        if(!this.human)return
+        const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
+        stream.write_boolean_group(full,colors)
+        if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
+        this.human.inventory.encode_self(stream,full)
     }
 }
 

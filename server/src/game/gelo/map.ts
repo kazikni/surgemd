@@ -62,21 +62,6 @@ export type SI_GameMap=SimulatedGELO&{
 export const si_gamemap:GELComponent<SI_GameMap>={
     id_string:"si_gamemap",
     events:{
-        [gel_events.net_encode](stream:Stream){
-            stream.write_uint32(this.seed)
-            stream.write_pos2(this.size)
-            stream.write_uint8(this.default_floor)
-            stream.write_int8(this.default_layer)
-            stream.write_any(this.biome,2,2)
-            stream.write_any(this.regions,2,2)
-            stream.write_array(this.terrain.floors,(f)=>{
-                stream.write_uint8(f.type)
-                stream.write_int8(f.layer)
-                stream.write_boolean_group(f.smooth,f.visible,f.tint!==undefined)
-                if(f.tint!==undefined)stream.write_uint32(f.tint)
-                stream.write_collider(f.hb)
-            },3)
-        },
         [gel_events.bind]:function(){
             this.instance_type=gelo_instance_type.map
             this.net=GELONet.Start
@@ -92,6 +77,21 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.default_spawn_mode=Spawn.grass
             this.rivers=[]
             this.structures=[]
+        },
+        [gel_events.net_encode](stream:Stream){
+            stream.write_uint32(this.seed)
+            stream.write_pos2(this.size)
+            stream.write_uint8(this.default_floor)
+            stream.write_int8(this.default_layer)
+            stream.write_any(this.biome,2,2)
+            stream.write_any(this.regions,2,2)
+            stream.write_array(this.terrain.floors,(f)=>{
+                stream.write_uint8(f.type)
+                stream.write_int8(f.layer)
+                stream.write_boolean_group(f.smooth,f.visible,f.tint!==undefined)
+                if(f.tint!==undefined)stream.write_uint32(f.tint)
+                stream.write_collider(f.hb)
+            },3)
         },
     },
     methods:{

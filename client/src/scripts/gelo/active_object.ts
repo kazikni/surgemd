@@ -1,7 +1,10 @@
-import { DynamicGELComponent, gel_events, Numeric, v2 } from "common/engine/core.ts";
 import { type GameObject } from "../main/gel.ts";
 
-export class ActiveObject extends DynamicGELComponent<GameObject>{
+export interface ActiveObject extends GameObject{
+    release_active?():void
+    append_active?():void
+}
+/*export class ActiveObject extends DynamicGELComponent<GameObject>{
     zoom_speed:number=0.2
     scope_zoom:number=0.8
 
@@ -17,4 +20,4 @@ export class ActiveObject extends DynamicGELComponent<GameObject>{
         obj.scene.camera.zoom=Numeric.lerp(obj.scene.camera.zoom,this.scope_zoom,1/(1+dt*1300))
         obj.scene.camera.position=v2.clone(obj.position)
     }
-}
+}*/

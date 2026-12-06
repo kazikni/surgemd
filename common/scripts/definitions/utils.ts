@@ -1,17 +1,5 @@
 import { Definition, Stream, Vec2, WeightDefinition, TDObjectProperty, tdm, DefinitionTD, Random1, MinMax1, EaseFunction } from "../../engine/core.ts"
 import { FireMode, ItemRank } from "../others/item.ts"
-export enum PacketType{
-    Feed=1,
-    GameOver,
-    GeneralUpdate,
-    Input,
-    JMSG,
-    Join,
-    Joinned,
-    Map,
-    Start,
-    Update,
-}
 export enum BulletReflection{
     All=0,
     Only_Reflective=1,

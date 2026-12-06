@@ -1,7 +1,7 @@
 import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type } from "common/engine/core.ts";
 import { InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
 import { game_version } from "common/scripts/config/config.ts";
-import { type JoinedPacket } from "common/scripts/net/join_packet.ts";
+import { type JoinedPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO } from "../main/gel.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";

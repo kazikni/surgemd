@@ -1,5 +1,5 @@
 import { ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { HideElement, InputActionEvent, InputEventType, is_mobile, ShowElement, UIModule } from "common/engine/web.ts";
+import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
@@ -8,6 +8,7 @@ import { ClientInventory } from "./inventory.ts";
 import { InventoryUI } from "../../ui/inventory.ts";
 import { apply_ui_theme } from "../../ui/theme.ts";
 import { MobileUI } from "../../ui/mobile.ts";
+import { mobile } from "../../main/config.ts";
 
 export type ActiveHuman=Human&{
     active:{
@@ -35,31 +36,11 @@ export const active_human:GELComponent<ActiveHuman>={
         [gel_events.bind](){
             this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],fire:false,fire_alt:false}
         },
-        [gel_events.create](){
-            this.activate()
-        },
-        [gel_events.tick](dt:number){
-            if(this.scene.active_human!==this)return
-            const cam=this.scene.camera
-            cam.position=this.container?this.container.position:this.position
-            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
-            if(this.dead)return
-            const input=this.read_input()
-
-            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client
-            if(!this._rotation_set){
-                this.rotation=input.rotation
-                this.container.rotation=input.rotation
-            }
-            this.scene.client?.emit_packet(new InputPacket(input))
-        },
-        [gel_events.destroy](){
+        [gel_events.unbind](){
             this.release_active()
             HideElement(this.scene.ui.parent)
         },
-    },
-    methods:{
-        activate(){
+        [gel_events.create](){
             if(this.active.ui)return
             this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
                 if(e.element&&e.element!==this.app.renderer.canvas)return
@@ -88,7 +69,7 @@ export const active_human:GELComponent<ActiveHuman>={
             })
             this.scene.camera.position=v2.clone(this.position)
             this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a))]
-            if(is_mobile()){
+            if(mobile){
                 this.active.mobile=new MobileUI()
                 this.active.ui.push(this.active.mobile)
             }
@@ -97,6 +78,27 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
             ShowElement(this.scene.ui.parent)
         },
+        [gel_events.tick](dt:number){
+            if(this.scene.active_human!==this)return
+            const cam=this.scene.camera
+            cam.position=this.container?this.container.position:this.position
+            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
+            if(this.dead)return
+            const input=this.read_input()
+
+            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client
+            if(!this._rotation_set){
+                this.rotation=input.rotation
+                this.container.rotation=input.rotation
+            }
+            this.scene.client?.emit_packet(new InputPacket(input))
+        },
+        [gel_events.destroy](){
+            this.release_active()
+            HideElement(this.scene.ui.parent)
+        },
+    },
+    methods:{
         decode_self(stream:Stream){
             const [full,has_colors]=stream.read_boolean_group()
             if(has_colors){
@@ -107,7 +109,7 @@ export const active_human:GELComponent<ActiveHuman>={
             }
             if(has_colors||full)apply_ui_theme(this.app,this.scene.ui.parent)
             this.active.inventory.decode(stream)
-            this.scene.ui.signal("inventory",this.active.inventory)
+            this.scene.ui.signal("active_update",this.active)
         },
         read_input():InputData{
             const input=this.app.input

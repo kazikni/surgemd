@@ -1,20 +1,19 @@
 import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
-import { type JoinData, JoinedPacket, JoinPacket } from "common/scripts/net/join_packet.ts";
+import { type JoinData, JoinedPacket, JoinPacket, SelfUpdatePacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
-import { type ActiveHumanState, type GeneralPacket, type StartPacket, type UpdatePacket } from "common/scripts/net/update_packet.ts";
 import { GameGELO, GameObject, GameScene } from "../../main/gel.ts";
 import { type Application } from "../../main/app.ts";
 import { type CC_GameMap } from "../../gelo/map.ts";
 import { type CC_Deadzone } from "../../gelo/deadzone.ts";
-import { active_human, type ActiveHuman } from "../../objects/human/active_human.ts";
 import { net_scene_defs } from "./netdefs.ts";
 import { cc_freecam } from "../../gelo/free_cam.ts";
 import { api_server } from "../../main/config.ts";
 import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
+import { type ActiveObject } from "../../gelo/active_object.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -74,9 +73,8 @@ export class PlayScene extends GameScene {
     client?:Client
     worker?:Worker
 
-    active_human?:ActiveHuman
     active_id?:number
-    active_state?:ActiveHumanState
+    active?:ActiveObject
 
     ui!:UIRoot<Application>
     gelo_decoder!:GELODecoder<GameGELO>
@@ -230,7 +228,7 @@ export class PlayScene extends GameScene {
         await Promise.race([started,disconnected])
     }
 
-    async join(data:JoinData={name:""}):Promise<ActiveHuman|undefined>{
+    async join(data:JoinData={name:""}):Promise<void>{
         if(!this.client)throw new Error("Not Connected")
         const joined=this.client.wait("joined") as Promise<JoinedPacket>
         const disconnected=new Promise<never>((_resolve,reject)=>{
@@ -240,10 +238,8 @@ export class PlayScene extends GameScene {
 
         const p=await Promise.race([joined,disconnected])
         this.ntps=p.ntps
-        this.active_id=p.human_id
-        this.try_bind_active()
-        this.events.emit(play_events.joined,this.active_human)
-        return this.active_human
+        this.active_id=p.id
+        this.events.emit(play_events.joined)
     }
     free_cam(){
         const o=new GameGELO()
@@ -252,19 +248,11 @@ export class PlayScene extends GameScene {
         return o
     }
 
-    set_active_human(obj:GameObject){
-        if(this.active_human===obj as unknown)return
-        this.active_human?.release_active?.()
-        obj.add_component(active_human)
-        this.active_human=obj as unknown as ActiveHuman
-        this.active_id=obj.id
-        this.active_human.activate()
-    }
-    private try_bind_active(){
-        if(this.active_id===undefined)return
-        if(this.active_human&&this.active_human.id===this.active_id&&!this.active_human.destroyed)return
-        const obj=this.objects.get_object(this.active_id)
-        if(obj)this.set_active_human(obj)
+    set_active(obj?:ActiveObject){
+        if(this.active===obj as unknown)return
+        this.active?.release_active?.()
+        this.active=obj
+        obj?.append_active?.()
     }
 
     async close(){
@@ -276,10 +264,7 @@ export class PlayScene extends GameScene {
             this.worker.terminate()
             this.worker=undefined
         }
-        this.active_human?.release_active()
-        this.active_human=undefined
         this.active_id=undefined
-        this.active_state=undefined
 
         this.clear()
         for(const id of Object.keys(this.gelo.content)){
@@ -316,22 +301,25 @@ export class PlayScene extends GameScene {
     }
 
     process_packets(){
+        console.log(this.packets_queue)
         for(const p of this.packets_queue){
             switch(p.Name){
-                case "start":
-                case "joined":
-                case "general":
-                    this.gelo_decoder.decode((p as StartPacket|JoinedPacket|GeneralPacket).gelos)
-                    break
-                case "update":{
-                    const up=p as UpdatePacket
-                    this.objects.proccess_net(up.content,true)
-                    if(up.active){
-                        this.active_state=up.active
-                        this.active_id=up.active.id
+                case "state":{
+                    const count=p._stream.read_uint8()
+                    for(let i=0;i<count;i++){
+                        this.gelo_decoder.decode(p._stream)
                     }
-                    this.try_bind_active()
-                    if(up.self&&this.active_human&&this.active_human.id===this.active_id)this.active_human.decode_self(up.self)
+                    break
+                }
+                case "self":{
+                    this.gelo_decoder.decode(p._stream)
+                    this.objects.proccess_net(p._stream,true)
+                    if((p as SelfUpdatePacket).active){
+                        this.active_id=(p as SelfUpdatePacket).active
+                        this.set_active(this.objects.get_object(this.active_id))
+                    }else{
+                        this.set_active(undefined)
+                    }
                     break
                 }
             }

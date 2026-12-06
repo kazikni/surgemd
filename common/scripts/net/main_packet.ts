@@ -1,5 +1,5 @@
-import { DynamicStream, Packet, Stream } from "../../engine/core.ts";
-import { LoadoutPreset, PacketType } from "../definitions/utils.ts";
+import { Packet, Stream } from "../../engine/core.ts";
+import { LoadoutPreset } from "../definitions/utils.ts";
 import { GameConstants } from "../others/constants.ts";
 
 export interface JoinData{
@@ -9,7 +9,7 @@ export interface JoinData{
 }
 
 export class JoinPacket extends Packet{
-    ID=PacketType.Join
+    ID=1
     Name="join"
 
     data:JoinData={name:""}
@@ -35,21 +35,36 @@ export class JoinPacket extends Packet{
 }
 
 export class JoinedPacket extends Packet{
-    ID=PacketType.Joinned
+    ID=2
     Name="joined"
 
-    human_id:number=0
+    id:number=0
     ntps:number=32
-    gelos:Stream=new DynamicStream()
 
     encode(stream: Stream): void {
-        stream.write_id(this.human_id)
+        stream.write_id(this.id)
         stream.write_uint8(this.ntps)
-        stream.write_stream_dynamic(this.gelos)
     }
     decode(stream: Stream): void {
-        this.human_id=stream.read_id()
+        this.id=stream.read_id()
         this.ntps=stream.read_uint8()
-        this.gelos=stream.read_stream_dynamic()
     }
+}
+export class SelfUpdatePacket extends Packet{
+    ID=3
+    Name="self"
+
+    active:number=0
+    override encode(stream: Stream): void {
+        stream.write_id(this.active)
+    }
+    override decode(stream: Stream): void {
+        this.active=stream.read_id()
+    }
+}
+export class StatePacket extends Packet{
+    ID=4
+    Name="state"
+    override encode(stream: Stream): void {}
+    override decode(stream: Stream): void {}
 }

@@ -257,8 +257,8 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
                 side_effects:[{type:SideEffectType.Heal,health:{amount:5}}],
                 use_delay:1,
             },
-            rank:ItemRank.B,
-            condition:[ConsumibleCondition.UnfullExtra],
+            rank:ItemRank.E,
+            condition:[ConsumibleCondition.UnfullHealth],
             assets:{
                 using_sound:"using_small_food",
             },
@@ -295,7 +295,7 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
                 use_delay:1,
                 boost_def:"adrenaline"
             },
-            rank:ItemRank.B,
+            rank:ItemRank.E,
             condition:[ConsumibleCondition.UnfullExtra],
             assets:{
                 using_sound:"using_small_food",
@@ -339,7 +339,7 @@ export function Consumibles_Default_Init():ConsumibleDef[]{
                 use_delay:1,
                 boost_def:"adrenaline"
             },
-            rank:ItemRank.B,
+            rank:ItemRank.E,
             condition:[ConsumibleCondition.UnfullExtra],
             assets:{
                 using_sound:"using_small_food",

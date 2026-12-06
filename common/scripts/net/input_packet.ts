@@ -1,5 +1,4 @@
-import { cloneDeep, Packet, PolarMovement, Stream, Vec2 } from "../../engine/core.ts";
-import { PacketType } from "../definitions/utils.ts";
+import { Packet, PolarMovement, Stream, Vec2 } from "../../engine/core.ts";
 
 export enum InputActionType{
     drop,
@@ -60,7 +59,7 @@ export interface InputData{
 }
 
 export class InputPacket extends Packet{
-    ID=PacketType.Input
+    ID=5
     Name="input"
 
     data!:InputData

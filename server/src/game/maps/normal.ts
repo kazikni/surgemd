@@ -64,6 +64,11 @@ export const map_spawns={
         {def:"oak_tree",weight:100},
         {def:"pine_tree",weight:5},
     ],
+    mushrooms:[
+        {def:"brown_mushroom",weight:10},
+        {def:"yellow_mushroom",weight:8},
+        {def:"blue_mushroom",weight:7},
+    ],
     containers:[
         {def:"blue_container_1",weight:20},
         {def:"blue_container_2",weight:20},

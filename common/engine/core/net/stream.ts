@@ -387,7 +387,7 @@ export abstract class Stream{
                 this.write_string(obj,bytes2)
                 return this
             case "object":
-                if (Array.isArray(obj)) {
+                if(Array.isArray(obj)){
                     this.write_uint8(4)
                     this.write_array(obj, (v) => this.write_any(v,bytes1,bytes2), bytes1)
                     return this
@@ -396,6 +396,10 @@ export abstract class Stream{
                     this.write_uint8(6)
                     this.write_collider(obj as Collider2D)
                     return this
+                }
+                if(obj instanceof Stream){
+                    this.write_uint8(7)
+                    this.write_stream_dynamic(obj)
                 }
                 this.write_uint8(5)
                 this.write_string_dict(obj, (v) => this.write_any(v,bytes1,bytes2), bytes1, bytes2)
@@ -420,6 +424,8 @@ export abstract class Stream{
                 return this.read_string_dict(_s => this.read_any(bytes1,bytes2),bytes1,bytes2)
             case 6:
                 return this.read_collider()
+            case 7:
+                return this.read_stream_dynamic()
         }
         throw new Error("Invalid type in readObject")
     }

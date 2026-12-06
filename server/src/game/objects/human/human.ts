@@ -627,15 +627,6 @@ export class Human extends MovingBody implements InventoryOwner{
             this.ui_colors_dirty=true
         }
     }
-    get self_dirty():boolean{
-        return this.ui_colors_dirty||this.inventory.self_dirty
-    }
-    encode_self(stream:Stream,full:boolean){
-        const colors=(full||this.ui_colors_dirty)&&this.ui_colors!==undefined
-        stream.write_boolean_group(full,colors)
-        if(colors)stream.write_string_dict(this.ui_colors!,(c)=>stream.write_uint32(c))
-        this.inventory.encode_self(stream,full)
-    }
 
     on_encode_checkpoint(stream:Stream,_ctx:CheckpointContext){
         stream.write_pos2(this.position)

@@ -138,15 +138,15 @@ export class Client{
             while(!(packet instanceof InvalidPacket)){
                 switch(packet.ID){
                     case 65530:
-                        this.signals.emit(packet.Name, (packet as MessagePacket).msg)
+                        this.signals.emit(packet.Name, (packet as MessagePacket).msg,stream)
                         break
                     case 65529:
                         if(this.manager.packets_name[(packet as SignalMessagePacket).signal]!==undefined)return
-                        this.signals.emit((packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg)
+                        this.signals.emit((packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg,stream)
                         break
                     default:
-                        this.signals.emit(packet.Name, packet)
-                        this.signals.emit("packet", packet)
+                        this.signals.emit(packet.Name, packet,stream)
+                        this.signals.emit("packet", packet,stream)
                         break
                 }
                 packet=this.manager.decode(stream)

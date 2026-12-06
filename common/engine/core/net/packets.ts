@@ -6,7 +6,7 @@ export type PacketID=number
 export abstract class Packet{
     abstract ID:PacketID // Identifier
     abstract Name:string //Name In Signal
-    _size:number=0
+    _stream!:Stream
     abstract encode(stream:Stream):void
     abstract decode(stream:Stream):void
     toString():string{return `{ID:${this.ID}}`}
@@ -29,6 +29,7 @@ export class PacketsManager{
         this.add_packet(SignalMessagePacket)
     }
     encode(packet:Packet,stream:Stream):Stream{
+        packet._stream=stream
         stream.write_uint16(packet.ID)
         packet.encode(stream)
         stream.write_uint16(2314) // Passcode
@@ -41,13 +42,13 @@ export class PacketsManager{
             if(this.packets.get(id)){
                 const pt:new () => Packet=this.packets.get(id)!
                 const p=new pt()
+                p._stream=stream
                 if(this.pre_packet)this.pre_packet(p)
                 p.decode(stream)
                 const passcode=stream.read_uint16()
                 if(passcode!=2314){
                     return new InvalidPacket()
                 }
-                p._size=stream.index
                 return p
             }
         }catch(e){

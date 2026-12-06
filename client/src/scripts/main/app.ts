@@ -9,7 +9,7 @@ import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
 import { OnlineGameOptions, PlayScene, ReplayGameOptions, WorkerGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
-import { JoinData } from "common/scripts/net/join_packet.ts";
+import { JoinData } from "common/scripts/net/main_packet.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()

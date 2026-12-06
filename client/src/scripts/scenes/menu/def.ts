@@ -1,10 +1,10 @@
 // deno-lint-ignore-file no-explicit-any
 import { Numeric, parseJSONC, Replay, TranslationManager } from "common/engine/core.ts";
-import { formatToHtml, Frame, SaveManager, ResourcesManager, is_mobile, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement } from "common/engine/web.ts";
+import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement } from "common/engine/web.ts";
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
 import { LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
-import { socials } from "../../main/config.ts";
+import { mobile, socials } from "../../main/config.ts";
 import { FinalCredits, GamePlayOption } from "common/scripts/config/config.ts";
 import { make_credits_markdown } from "common/scripts/others/functions.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
@@ -573,7 +573,6 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
     const campaign_path="scripts/campaign"
     const campaign=parseJSONC(await fs.read_file(campaign_path+"/main.jsonc"))
     const debug_mode=save.settings.get_var("debug_enabled")
-    const mobile=is_mobile()
     for(const c in campaign.charpters){
         for(const l in campaign.charpters[c].levels){
             const path=campaign_path+"/"+campaign.charpters[c].levels[l]

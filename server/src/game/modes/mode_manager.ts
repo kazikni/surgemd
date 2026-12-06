@@ -1,7 +1,7 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { cloneDeep, LootTableGetItemCallback, LootTablesManager, SignalManager, Stream, Vec2 } from "common/engine/core.ts";
 import { type LoadoutPreset } from "common/scripts/definitions/utils.ts";
-import { type JoinData } from "common/scripts/net/join_packet.ts";
+import { type JoinData } from "common/scripts/net/main_packet.ts";
 import { GameConstants, Layers, object_instance_type, Spawn, type SpawnMode, type LootAditional, type LootData, type LootSetting, type LootTable } from "common/scripts/others/constants.ts";
 import { loot_table_get_item } from "common/scripts/others/functions.ts";
 import { type SimObject, type SimApplication, type SimulatedScene } from "../main/base.ts";
@@ -268,7 +268,6 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         const p=this.connect(conn)
         if(!p||p.alive||!this.can_join())return undefined
         p.join=data
-        conn.join=data
         p.name=data.name.length>0?data.name:`${GameConstants.player.defaultName}#${this.players.count}`
         this.on_player_join(p)
         const h=this.spawn_player(p)

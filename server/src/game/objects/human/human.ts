@@ -9,7 +9,7 @@ import { type LoadoutAccessoryDef, type LoadoutBodyDef, type LoadoutEyesDef, typ
 import { HumanAnimations, type HumanoidMomentaryDef, type MomentaryPlayOptions } from "common/scripts/definitions/player/human_animations.ts";
 import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { type EffectInstance, type SideEffect, SideEffectType } from "common/scripts/definitions/player/effects.ts";
-import { GameItemType, GameObjectDefinitionType, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
+import { GameItemType, GameObjectDefinitionType, ScopeChange, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { InputActionType, type InputData } from "common/scripts/net/input_packet.ts";
 import { GameConstants, type HumanAnimation, HumanAnimationType, object_instance_type, ObjectType } from "common/scripts/others/constants.ts";
 import { apply_modifiers } from "common/scripts/others/functions.ts";
@@ -22,6 +22,8 @@ import { armor_damage, DefaultItemFactories, type EquipmentItem, GrenadeItem } f
 import { HumanInventoryLayout } from "../../inventory/layouts.ts";
 import { human_events } from "./events.ts";
 import { type HumanScript } from "./script.ts";
+import { ScopeDef } from "common/scripts/definitions/items/scopes.ts";
+import { type SyncedParticle } from "../synced_particle.ts";
 
 
 export interface HumanCreateArgs{
@@ -79,6 +81,7 @@ export class Human extends MovingBody implements InventoryOwner{
 
     inventory!:Inventory<Human>
     actions!:ActionsManager<Human,InventoryAction>
+    zoom:number=1
 
     input:InputData&{
         using_item_down:boolean
@@ -148,6 +151,19 @@ export class Human extends MovingBody implements InventoryOwner{
         return (this.modifiers[name]??1)*(this.scene.mode.rules.humans.modifiers[name]??1)
     }
 
+    apply_scope_change(change:ScopeChange){
+        let def:ScopeDef|undefined
+        if(change.def){
+            def=(typeof change.def==="string"?this.app.definitions.scopes.getFromStringSafe(change.def):this.app.definitions.scopes.getFromNumberSafe(change.def))
+        }else{
+            def=this.app.definitions.scopes.getFromStringSafe(this.inventory.get_group("scopes")?.def.default??"")
+        }
+
+        if(def)this.zoom=def.scope_view
+        if(change.zoom)this.zoom=change.zoom
+        if(change.zoom_mult)this.zoom*=change.zoom_mult
+    }
+
     on_tick(dt:number){
         if(this.dead)return
         this.script?.tick(dt)
@@ -156,6 +172,9 @@ export class Human extends MovingBody implements InventoryOwner{
         this.inventory.emit_event("tick",dt)
         this.inventory.update(dt)
         this.actions.update(dt)
+
+        this.zoom=(this.inventory.get_group("scopes")?.selected as ScopeDef|undefined)?.scope_view??1
+
         for(const e of this.effects.values()){
             e.tick_time-=dt
             e.time-=dt
@@ -224,6 +243,15 @@ export class Human extends MovingBody implements InventoryOwner{
         this.set_dirty_part()
     }
 
+    override on_collided(obj: SimObject, _dt: number): void {
+        super.on_collided(obj,_dt)
+        switch(obj.object_type){
+            case ObjectType.SyncedParticle:{
+                if((obj as SyncedParticle).def.scope_change&&obj.collider.colliding_with(this.collider))this.apply_scope_change((obj as SyncedParticle).def.scope_change!)
+                break
+            }
+        }
+    }
     tick_physics(dt:number){
         const floor=Floors[this.current_floor]
         const slow=this.downed||this.swimming

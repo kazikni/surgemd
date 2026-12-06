@@ -148,6 +148,7 @@ export const NormalMap:BRMapDef={
             {def:map_spawns.trees,count:700},
             {def:"river_rock",count:50},
             {def:map_spawns.rocks,count:500},
+            {def:map_spawns.mushrooms,count:10},
             {def:"bush",count:300},
             {def:"barrel",count:130},
 
@@ -165,6 +166,7 @@ export const NormalMap:BRMapDef={
                     points:10,
                     spawn:[
                         {def:map_spawns.trees,count:400,spawn:Spawn.grass_only},
+                        {def:map_spawns.mushrooms,count:50},
                     ],
                     region:{
                         name:"Soul Forest",

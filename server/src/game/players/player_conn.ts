@@ -50,6 +50,7 @@ export abstract class PlayerConn{
         if(!this.human)return
         const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
         stream.write_boolean_group(full,colors)
+        stream.write_float32(this.human.zoom)
         if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
         this.human.inventory.encode_self(stream,full)
     }

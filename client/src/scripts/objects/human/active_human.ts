@@ -44,7 +44,7 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.scene.active!==(this as unknown))return
             const cam=this.scene.camera
             cam.position=this.container?this.container.position:this.position
-            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
+            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
             if(this.dead)return
             const input=this.read_input()
 
@@ -101,6 +101,7 @@ export const active_human:GELComponent<ActiveHuman>={
         },
         decode_active(stream:Stream){
             const [full,has_colors]=stream.read_boolean_group()
+            this.active.zoom=stream.read_float32()
             if(has_colors){
                 this.app.theme_colors={}
                 for(const [k,c] of Object.entries(stream.read_string_dict(()=>stream.read_uint32())))this.app.theme_colors[k]=ColorM.number2hex(c)

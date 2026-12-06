@@ -66,7 +66,8 @@ export class NetPlayerConn extends PlayerConn{
         const center=this.human&&!this.human.destroyed?this.human.position:this.last_position
         this.last_position=v2.clone(center)
         const layer=this.human?.layer??sim.map.default_layer
-        const objs:SimObject[]=[...Object.values(sim.global_objects),...sim.cells.get_objects_layers(new RectCollider2D(v2.sub(center,PlayerViewSize),v2.add(center,PlayerViewSize)),[layer-1,layer,layer+1])]
+        const size=v2.dscale(PlayerViewSize,this.human?.zoom??1)
+        const objs:SimObject[]=[...Object.values(sim.global_objects),...sim.cells.get_objects_layers(new RectCollider2D(v2.sub(center,size),v2.add(center,size)),[layer-1,layer,layer+1])]
         this.view_objects=sim.objects.encode_list_net(objs,this.view_objects,this.full,this.full,undefined,this.update).last
         this.update.write_id(this.human?.id??0)
         if(this.human){

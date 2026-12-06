@@ -107,7 +107,7 @@ export class Human extends MovingBody implements InventoryOwner{
     effects=new Map<number,EffectInstance&{owner?:ProjectileOwner}>()
     effects_dirty:boolean=true
 
-    interaction={enabled:true,auto_pickup:false,radius:1.1}
+    interaction={enabled:true,auto_pickup:false,radius:1.1,interacted:false}
 
     animations:HumanAnimation[]=[]
 
@@ -228,6 +228,7 @@ export class Human extends MovingBody implements InventoryOwner{
             this.bleed_timer=0
         }
 
+        this.interaction.interacted=false
         this.tick_physics(dt)
         this.move(dt)
 
@@ -243,11 +244,16 @@ export class Human extends MovingBody implements InventoryOwner{
         this.set_dirty_part()
     }
 
-    override on_collided(obj: SimObject, _dt: number): void {
-        super.on_collided(obj,_dt)
-        switch(obj.object_type){
+    override on_collided(o: SimObject, _dt: number): void {
+        super.on_collided(o,_dt)
+        const can_interact=!this.interaction.interacted&&!this.downed&&o.id!==this.id&&!o.destroyed&&typeof (o as Interactable).can_interact==="function"&&(o as Interactable).can_interact(this)
+        if(can_interact&&(this.input.interact||(this.interaction.auto_pickup&&(o as Interactable).auto_interact?.(this)))){
+            (o as Interactable).on_interact(this)
+            this.interaction.interacted=true
+        }
+        switch(o.object_type){
             case ObjectType.SyncedParticle:{
-                if((obj as SyncedParticle).def.scope_change&&obj.collider.colliding_with(this.collider))this.apply_scope_change((obj as SyncedParticle).def.scope_change!)
+                if((o as SyncedParticle).def.scope_change&&o.collider.colliding_with(this.collider))this.apply_scope_change((o as SyncedParticle).def.scope_change!)
                 break
             }
         }
@@ -383,7 +389,6 @@ export class Human extends MovingBody implements InventoryOwner{
                 }
             }
         }
-        if(!this.knocked)this.interact(this.input.interact)
         this.input.swap_guns=false
         this.input.interact=false
         this.input.reload=false
@@ -391,18 +396,6 @@ export class Human extends MovingBody implements InventoryOwner{
         this.input.actions.length=0
     }
 
-    get_interactables():Interactable[]{
-        const area=new CircleCollider2D(this.position,this.interaction.radius)
-        const ret=(this.scene.cells.get_objects(area,this.layer) as Interactable[]).filter((o)=>o.id!==this.id&&!o.destroyed&&typeof o.can_interact==="function"&&o.can_interact(this))
-        return ret.sort((a,b)=>v2.distanceSquared(a.position,this.position)-v2.distanceSquared(b.position,this.position))
-    }
-    interact(manual:boolean):Interactable|undefined{
-        if(!this.interaction.enabled)return undefined
-        const list=this.get_interactables()
-        const target=manual?list[0]:this.interaction.auto_pickup?list.find((o)=>o.auto_interact?.(this)):undefined
-        target?.on_interact(this)
-        return target
-    }
     can_interact(_user:Human):boolean{
         return !this.dead&&!this.destroyed&&this.script?.interactable===true
     }

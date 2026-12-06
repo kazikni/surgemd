@@ -23,7 +23,6 @@ export enum GELONet{
     None,
     General,
     Start,
-    Joined,
     Local,
 }
 export type SimulatedGELO=SceneGELO&{

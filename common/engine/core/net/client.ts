@@ -1,7 +1,7 @@
 import { FetchFileManager, FileManager } from "../definition/file.ts";
 import { random } from "../math/random.ts";
 import { ID, SignalManager } from "../math/utils.ts";
-import { ConnectPacket, DisconnectPacket, InvalidPacket, MessagePacket, Packet, PacketsManager, PingPacket, PongPacket, SignalMessagePacket } from "./packets.ts";
+import { ConnectPacket, DisconnectPacket, InvalidPacket, MessagePacket, Packet, PacketsManager, PingPacket, PongPacket, SignalMessagePacket, StreamSignalPacket } from "./packets.ts";
 import { DynamicStream, StaticStream, Stream } from "./stream.ts";
 import { HandlerFunc } from "./server_base.ts"
 
@@ -144,9 +144,11 @@ export class Client{
                         if(this.manager.packets_name[(packet as SignalMessagePacket).signal]!==undefined)return
                         this.signals.emit((packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg,stream)
                         break
-                    case 65528:{
-                        const size=stream.read_uint32()
-                        this.signals.emit("packet", packet,stream)
+                    case StreamSignalPacket.PacketID:{
+                        const sp=packet as StreamSignalPacket
+                        if(this.manager.packets_name[sp.signal]!==undefined)break
+                        this.signals.emit(sp.signal,sp,sp.stream)
+                        this.signals.emit("packet",sp,sp.stream)
                         break
                     }
                     default:
@@ -179,6 +181,12 @@ export class Client{
     // deno-lint-ignore ban-types
     on(name:string,callback:Function){
         this.signals.on(name,callback)
+    }
+    start_emit_stream(signal:string,stream:Stream):number{
+        return this.manager.begin_emit_stream(signal,stream)
+    }
+    finish_emit_stream(id:number,stream:Stream){
+        this.manager.end_emit_stream(id,stream)
     }
     send_stream(stream:Stream){
         //this._send(stream.data.slice())
@@ -236,6 +244,12 @@ export class ClientsManager{
         client.emit_connect()
 
         return client.ID
+    }
+    start_emit_stream(signal:string,stream:Stream):number{
+        return this.packets_manager.begin_emit_stream(signal,stream)
+    }
+    finish_emit_stream(id:number,stream:Stream){
+        this.packets_manager.end_emit_stream(id,stream)
     }
     emit_packet(packet: Packet) {
         for (const client of this.clients.values()) {

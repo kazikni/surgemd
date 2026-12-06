@@ -24,7 +24,7 @@ export type ActiveHuman=Human&{
         fire_alt:boolean
     }
     scene:PlayScene
-    activate():void
+    append_active():void
     decode_self(stream:Stream):void
     read_input():InputData
     release_active():void
@@ -40,7 +40,28 @@ export const active_human:GELComponent<ActiveHuman>={
             this.release_active()
             HideElement(this.scene.ui.parent)
         },
-        [gel_events.create](){
+        [gel_events.tick](dt:number){
+            if(this.scene.active!==(this as unknown))return
+            const cam=this.scene.camera
+            cam.position=this.container?this.container.position:this.position
+            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
+            if(this.dead)return
+            const input=this.read_input()
+
+            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client
+            if(!this._rotation_set){
+                this.rotation=input.rotation
+                this.container.rotation=input.rotation
+            }
+            this.scene.client?.emit_packet(new InputPacket(input))
+        },
+        [gel_events.destroy](){
+            this.release_active()
+            HideElement(this.scene.ui.parent)
+        },
+    },
+    methods:{
+        append_active(){
             if(this.active.ui)return
             this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
                 if(e.element&&e.element!==this.app.renderer.canvas)return
@@ -78,27 +99,6 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
             ShowElement(this.scene.ui.parent)
         },
-        [gel_events.tick](dt:number){
-            if(this.scene.active_human!==this)return
-            const cam=this.scene.camera
-            cam.position=this.container?this.container.position:this.position
-            cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.clamp(dt*12,0,1))
-            if(this.dead)return
-            const input=this.read_input()
-
-            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client
-            if(!this._rotation_set){
-                this.rotation=input.rotation
-                this.container.rotation=input.rotation
-            }
-            this.scene.client?.emit_packet(new InputPacket(input))
-        },
-        [gel_events.destroy](){
-            this.release_active()
-            HideElement(this.scene.ui.parent)
-        },
-    },
-    methods:{
         decode_self(stream:Stream){
             const [full,has_colors]=stream.read_boolean_group()
             if(has_colors){

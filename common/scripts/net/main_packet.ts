@@ -33,34 +33,3 @@ export class JoinPacket extends Packet{
         if(has_loadout)this.data.loadout=stream.read_any(1,1) as LoadoutPreset
     }
 }
-
-export class JoinedPacket extends Packet{
-    ID=2
-    Name="joined"
-
-    id:number=0
-    ntps:number=32
-
-    encode(stream: Stream): void {
-        stream.write_id(this.id)
-        stream.write_uint8(this.ntps)
-    }
-    decode(stream: Stream): void {
-        this.id=stream.read_id()
-        this.ntps=stream.read_uint8()
-    }
-}
-export class SelfUpdatePacket extends Packet{
-    ID=3
-    Name="self"
-    override encode(stream: Stream): void {
-    }
-    override decode(stream: Stream): void {
-    }
-}
-export class StatePacket extends Packet{
-    ID=4
-    Name="state"
-    override encode(stream: Stream): void {}
-    override decode(stream: Stream): void {}
-}

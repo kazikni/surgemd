@@ -405,9 +405,14 @@ export interface GELOEncodeOptions{
     full?:boolean
     args?:any
 }
+export interface GELOEncodeEntry extends GELOEncodeOptions{
+    type:string|number
+}
 interface GELOEncoderCache<GELO extends BaseGELO>{
     data:Uint8Array
     count:number
+    deleted:Uint8Array
+    deleted_count:number
     gelos:GELO[]
     dirty:boolean[]
 }
@@ -442,43 +447,59 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         const members=this.members(type)
         return filter?members.filter((g)=>filter(g,args)):members
     }
-    encode(stream:Stream,type:string|number,options:GELOEncodeOptions={}):number{
-        const group=this.groups.get(type)
-        if(!group)throw new Error(`GELO group ${type} not defined`)
-        const full=options.full??false
-        const gelos=this.gelos(type,options.args)
-        const cache=group.config.cache===true&&options.args===undefined&&gelos.every((g)=>g.net_cache)
-        const dirty=full?[]:gelos.map((g)=>g.net_dirty||g.net_dirty_full)
+    encode(stream:Stream,entries:string|number|GELOEncodeEntry[],options:GELOEncodeOptions={}):number{
+        const list=Array.isArray(entries)?entries:[{type:entries,...options}]
+        const parts=list.map((e)=>this.encode_group(e))
+
+        let count=0
+        stream.write_uint16(parts.reduce((a,p)=>a+p.count,0))
+        for(const p of parts)stream.write_bytes(p.data)
+        stream.write_uint16(parts.reduce((a,p)=>a+p.deleted_count,0))
+        for(const p of parts){
+            stream.write_bytes(p.deleted)
+            count+=p.count+p.deleted_count
+        }
+        return count
+    }
+    private encode_group(entry:GELOEncodeEntry):GELOEncoderCache<GELO>{
+        const group=this.groups.get(entry.type)
+        if(!group)throw new Error(`GELO group ${entry.type} not defined`)
+        const full=entry.full??false
+        const gelos=this.gelos(entry.type,entry.args)
+        const cache=group.config.cache===true&&entry.args===undefined&&gelos.every((g)=>g.net_cache)
+        const dirty=full?[]:gelos.map((g)=>g.net_dirty||g.net_dirty_full||!group.known.has(g.id))
         if(cache){
             const cached=full?group.full:group.part
-            if(cached&&cached.gelos.length===gelos.length&&cached.gelos.every((g,i)=>g===gelos[i]&&(full||cached.dirty[i]===dirty[i]))){
-                stream.write_bytes(cached.data)
-                return cached.count
-            }
-        }
-
-        const list=full?gelos:gelos.filter((g)=>group.config.always||g.net_dirty||g.net_dirty_full)
-        const deleted:(string|number)[]=[]
-        if(!full){
-            const members=new Set(this.members(type).map((g)=>g.id))
-            for(const id of group.known)if(!members.has(id))deleted.push(id)
+            if(cached&&cached.gelos.length===gelos.length&&cached.gelos.every((g,i)=>g===gelos[i]&&(full||cached.dirty[i]===dirty[i])))return cached
         }
 
         const buf=this.buffer
         buf.clear()
-        buf.write_uint16(list.length)
-        for(const g of list)this.manager.net_encode_gelo(g,buf,full||g.net_dirty_full,options.args)
-        buf.write_uint16(deleted.length)
-        for(const id of deleted)buf.write_any(id)
-
-        const data=buf.data.slice(0,buf.length)
-        const count=list.length+deleted.length
-        stream.write_bytes(data)
-        if(cache){
-            if(full)group.full={data,count,gelos,dirty}
-            else group.part={data,count,gelos,dirty}
+        let count=0
+        for(let i=0;i<gelos.length;i++){
+            const g=gelos[i]
+            if(!full&&!group.config.always&&!dirty[i])continue
+            this.manager.net_encode_gelo(g,buf,full||g.net_dirty_full||!group.known.has(g.id),entry.args)
+            count++
         }
-        return count
+        const data=buf.data.slice(0,buf.length)
+
+        buf.clear()
+        let deleted_count=0
+        if(!full){
+            const members=new Set(this.members(entry.type).map((g)=>g.id))
+            for(const id of group.known){
+                if(members.has(id))continue
+                buf.write_any(id)
+                deleted_count++
+            }
+        }
+        const ret:GELOEncoderCache<GELO>={data,count,deleted:buf.data.slice(0,buf.length),deleted_count,gelos,dirty}
+        if(cache){
+            if(full)group.full=ret
+            else group.part=ret
+        }
+        return ret
     }
     net_update(type?:string|number,args?:any){
         for(const [t,group] of this.groups){
@@ -504,11 +525,9 @@ export class GELODecoder<GELO extends BaseGELO=BaseGELO>{
         this.manager=manager
     }
     decode(stream:Stream){
-        while(stream.index<stream.length){
-            const count=stream.read_uint16()
-            for(let i=0;i<count;i++)this.manager.net_proccess_gelo(stream)
-            const deleted=stream.read_uint16()
-            for(let i=0;i<deleted;i++)this.manager.unregistry(stream.read_any() as string|number)
-        }
+        const count=stream.read_uint16()
+        for(let i=0;i<count;i++)this.manager.net_proccess_gelo(stream)
+        const deleted=stream.read_uint16()
+        for(let i=0;i<deleted;i++)this.manager.unregistry(stream.read_any() as string|number)
     }
 }

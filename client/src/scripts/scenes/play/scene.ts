@@ -1,7 +1,7 @@
-import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, WorkerSocket } from "common/engine/core.ts";
+import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
-import { type JoinData, JoinedPacket, JoinPacket, SelfUpdatePacket } from "common/scripts/net/main_packet.ts";
+import { gelo_instance_type, object_instance_type } from "common/scripts/others/constants.ts";
+import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO, GameObject, GameScene } from "../../main/gel.ts";
 import { type Application } from "../../main/app.ts";
@@ -14,6 +14,7 @@ import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
 import { type ActiveObject } from "../../gelo/active_object.ts";
+import { active_human } from "../../objects/human/active_human.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -220,7 +221,7 @@ export class PlayScene extends GameScene {
             if(this.client===client)this.events.emit(play_events.disconnected)
         })
 
-        const started=client.wait("start")
+        const started=client.wait("state")
         const disconnected=new Promise<never>((_resolve,reject)=>{
             client.on(DefaultSignals.DISCONNECT,()=>reject(new Error("Disconnected")))
         })
@@ -230,15 +231,23 @@ export class PlayScene extends GameScene {
 
     async join(data:JoinData={name:""}):Promise<void>{
         if(!this.client)throw new Error("Not Connected")
-        const joined=this.client.wait("joined") as Promise<JoinedPacket>
-        const disconnected=new Promise<never>((_resolve,reject)=>{
-            this.client?.on?.(DefaultSignals.DISCONNECT,()=>reject(new Error("Join Failed")))
+        const client=this.client
+        const joined=new Promise<void>((resolve)=>{
+            const f=(p:StreamSignalPacket)=>{
+                const [full]=p.stream.read_boolean_group()
+                p.stream.index=0
+                if(!full)return
+                client.signals.off("update",f)
+                resolve()
+            }
+            client.on("update",f)
         })
-        this.client.emit_packet(new JoinPacket(data))
+        const disconnected=new Promise<never>((_resolve,reject)=>{
+            client.on(DefaultSignals.DISCONNECT,()=>reject(new Error("Join Failed")))
+        })
+        client.emit_packet(new JoinPacket(data))
 
-        const p=await Promise.race([joined,disconnected])
-        this.ntps=p.ntps
-        this.active_id=p.id
+        await Promise.race([joined,disconnected])
         this.events.emit(play_events.joined)
     }
     free_cam(){
@@ -249,9 +258,10 @@ export class PlayScene extends GameScene {
     }
 
     set_active(obj?:ActiveObject){
-        if(this.active===obj as unknown)return
+        if(this.active===obj)return
         this.active?.release_active?.()
         this.active=obj
+        if(obj&&!obj.append_active&&obj.instance_type===object_instance_type.human)obj.add_component(active_human)
         obj?.append_active?.()
     }
 
@@ -264,6 +274,7 @@ export class PlayScene extends GameScene {
             this.worker.terminate()
             this.worker=undefined
         }
+        this.set_active(undefined)
         this.active_id=undefined
 
         this.clear()
@@ -301,28 +312,22 @@ export class PlayScene extends GameScene {
     }
 
     process_packets(){
-        console.log(this.packets_queue)
         for(const p of this.packets_queue){
+            const stream=(p as StreamSignalPacket).stream
             switch(p.Name){
-                case "state":{
-                    const count=p._stream.read_uint8()
-                    for(let i=0;i<count;i++){
-                        this.gelo_decoder.decode(p._stream)
-                    }
+                case "state":
+                    this.gelo_decoder.decode(stream)
                     break
-                }
-                case "self":{
-                    this.gelo_decoder.decode(p._stream)
-                    this.objects.proccess_net(p._stream,true)
-                    if((p as SelfUpdatePacket).active){
-                        this.active_id=(p as SelfUpdatePacket).active
-                        this.set_active(this.objects.get_object(this.active_id))
-                    }else{
-                        this.set_active(undefined)
-                    }
+                case "update":{
+                    const [full]=stream.read_boolean_group()
+                    if(full)this.ntps=stream.read_uint8()
+                    this.active_id=stream.read_id()
+                    this.objects.proccess_net(stream,true)
+                    this.set_active(this.active_id?this.objects.get_object(this.active_id) as ActiveObject|undefined:undefined)
                     break
                 }
             }
+            if(stream)stream.index=0
         }
     }
     override update(dt: number): void {

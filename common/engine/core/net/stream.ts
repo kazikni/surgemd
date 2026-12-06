@@ -400,6 +400,7 @@ export abstract class Stream{
                 if(obj instanceof Stream){
                     this.write_uint8(7)
                     this.write_stream_dynamic(obj)
+                    return this
                 }
                 this.write_uint8(5)
                 this.write_string_dict(obj, (v) => this.write_any(v,bytes1,bytes2), bytes1, bytes2)

@@ -27,6 +27,7 @@ export class PacketsManager{
         this.add_packet(PongPacket)
         this.add_packet(MessagePacket)
         this.add_packet(SignalMessagePacket)
+        this.add_packet(StreamSignalPacket)
     }
     encode(packet:Packet,stream:Stream):Stream{
         packet._stream=stream
@@ -64,16 +65,17 @@ export class PacketsManager{
 
     begin_emit_stream(signal:string,stream:Stream):number{
         const ret=stream.index
-        stream.write_uint16(65528)
+        stream.write_uint16(StreamSignalPacket.PacketID)
         stream.write_uint32(0)
         stream.write_string(signal,1)
         return ret
     }
     end_emit_stream(id:number,stream:Stream){
-        const old_position=stream.index
+        const end=stream.index
         stream.index=id+2
-        stream.write_uint32(old_position-id)
-        stream.index=old_position
+        stream.write_uint32(end-id-6)
+        stream.index=end
+        stream.write_uint16(2314)
     }
 }
 
@@ -235,6 +237,36 @@ export class SignalMessagePacket extends Packet {
         this.bytes2 = (((header >> 2) & 0b11) + 1)
         this.signal=stream.read_string(1)
         this.msg=stream.read_any(this.bytes1 as 1|2|3|4,this.bytes2 as 1|2|3|4)
+    }
+}
+export class StreamSignalPacket extends Packet {
+    static readonly PacketID=65528
+    readonly ID=StreamSignalPacket.PacketID
+    Name="stream_signal"
+
+    signal:string=""
+    stream!:Stream
+
+    encode(stream: Stream): void {
+        const pos=stream.index
+        stream.write_uint32(0)
+        stream.write_string(this.signal,1)
+        stream.write_stream(this.stream,0,this.stream.length)
+        const end=stream.index
+        stream.index=pos
+        stream.write_uint32(end-pos-4)
+        stream.index=end
+    }
+    decode(stream: Stream): void {
+        const size=stream.read_uint32()
+        const end=stream.index+size
+        this.signal=stream.read_string(1)
+        this.Name=this.signal
+        const length=end-stream.index
+        const view=new StaticStream(stream.data.buffer as ArrayBuffer,stream.data.byteOffset+stream.index,length)
+        view.length=length
+        this.stream=view
+        stream.index=end
     }
 }
 export class InvalidPacket extends Packet {

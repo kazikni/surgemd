@@ -1,7 +1,6 @@
 import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type } from "common/engine/core.ts";
 import { InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
 import { game_version } from "common/scripts/config/config.ts";
-import { type JoinedPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO } from "../main/gel.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
@@ -161,10 +160,8 @@ export class ReplayWatcher extends GameGELO{
     }
     restart(){
         const s=this.scene
-        s.active_human?.release_active?.()
-        s.active_human=undefined
+        s.set_active(undefined)
         s.active_id=undefined
-        s.active_state=undefined
         s.objects.clear()
         s.particles.clear()
         for(const id of Object.keys(s.gelo.content)){
@@ -180,10 +177,6 @@ export class ReplayWatcher extends GameGELO{
         if(frame.type!==replay_frame_type.packets)return
         frame.packets.index=0
         for(let p=this.manager.decode(frame.packets);!(p instanceof InvalidPacket);p=this.manager.decode(frame.packets)){
-            if(p.Name==="joined"){
-                this.scene.ntps=(p as JoinedPacket).ntps
-                this.scene.active_id=(p as JoinedPacket).human_id
-            }
             this.scene.packets_queue.push(p)
         }
     }

@@ -6,6 +6,7 @@ import { InventoryDisplay } from "common/scripts/others/constants.ts";
 import { type Application } from "../main/app.ts";
 import { type ClientInventory, type ClientInventorySlot } from "../objects/human/inventory.ts";
 import { mobile_ui_enabled } from "./mobile.ts";
+import { type SelfStateUpdate } from "../objects/human/active_human.ts";
 
 export class InventoryUI extends UIModule<Application>{
     push_action:(action:InputAction)=>void
@@ -104,8 +105,8 @@ export class InventoryUI extends UIModule<Application>{
         this.tooltip.style.left=`${mouse.x-10}px`
         this.tooltip.style.top=`${mouse.y-10}px`
     }
-    on_signal(signal:string,content:{inventory:ClientInventory}){
-        if(signal==="active_update"){
+    on_signal(signal:string,content:SelfStateUpdate){
+        if(signal==="self_state"){
             this.inventory=content.inventory
             this.render()
         }

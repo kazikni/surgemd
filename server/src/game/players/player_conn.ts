@@ -49,8 +49,18 @@ export abstract class PlayerConn{
     on_encode_self(stream:Stream,full:boolean){
         if(!this.human)return
         const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
-        stream.write_boolean_group(full,colors)
+        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors)
         stream.write_float32(this.human.zoom)
+
+        stream.write_uint16(Math.round(this.human.health.value))
+        stream.write_uint16(Math.round(this.human.health.max))
+
+        stream.write_uint8(this.human.boost.def.id_number!)
+        stream.write_uint16(Math.round(this.human.boost.value))
+        stream.write_uint16(Math.round(this.human.boost.max))
+
+        if(this.human.actions.dirty&&this.human.actions.current_action!==undefined)stream.write_float32(this.human.actions.current_delay)
+
         if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
         this.human.inventory.encode_self(stream,full)
     }

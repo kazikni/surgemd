@@ -9,7 +9,22 @@ import { InventoryUI } from "../../ui/inventory.ts";
 import { apply_ui_theme } from "../../ui/theme.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { mobile } from "../../main/config.ts";
+import { BottomLeftModule } from "../../ui/bottom_left_container.ts";
 
+export interface SelfStateUpdate{
+    dirty:{
+        full:boolean
+        action:boolean
+    }
+    action?:number
+    health:number
+    max_health:number
+    boost_def:number
+    boost:number
+    max_boost:number
+    inventory:ClientInventory
+    human:ActiveHuman
+}
 export type ActiveHuman=Human&{
     active:{
         zoom:number
@@ -89,7 +104,7 @@ export const active_human:GELComponent<ActiveHuman>={
                 }
             })
             this.scene.camera.position=v2.clone(this.position)
-            this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a))]
+            this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a)),new BottomLeftModule()]
             if(mobile){
                 this.active.mobile=new MobileUI()
                 this.active.ui.push(this.active.mobile)
@@ -100,17 +115,51 @@ export const active_human:GELComponent<ActiveHuman>={
             ShowElement(this.scene.ui.parent)
         },
         decode_active(stream:Stream){
-            const [full,has_colors]=stream.read_boolean_group()
+            const self_state:SelfStateUpdate={
+                dirty:{
+                    full:false,
+                    action:false,
+                },
+                health:0,
+                max_health:0,
+                boost_def:0,
+                boost:0,
+                max_boost:0,
+                inventory:this.active.inventory,
+                human:this
+
+            }
+            const [
+                dirty_full,
+                dirty_action,has_action,
+                dirty_colors
+            ]=stream.read_boolean_group()
+            self_state.dirty.full=dirty_full
+            self_state.dirty.action=dirty_action||dirty_full
+
             this.active.zoom=stream.read_float32()
-            if(has_colors){
+
+            self_state.health=stream.read_uint16()
+            self_state.max_health=stream.read_uint16()
+
+            self_state.boost_def=stream.read_uint8()
+            self_state.boost=stream.read_uint16()
+            self_state.max_boost=stream.read_uint16()
+
+            if(dirty_action){
+                if(has_action)self_state.action=stream.read_float32()
+                else self_state.action=undefined
+            }
+
+            if(dirty_colors){
                 this.app.theme_colors={}
                 for(const [k,c] of Object.entries(stream.read_string_dict(()=>stream.read_uint32())))this.app.theme_colors[k]=ColorM.number2hex(c)
-            }else if(full){
+            }else if(dirty_full){
                 this.app.theme_colors={}
             }
-            if(has_colors||full)apply_ui_theme(this.app,this.scene.ui.parent)
+            if(dirty_colors||dirty_full)apply_ui_theme(this.app,this.scene.ui.parent)
             this.active.inventory.decode(stream)
-            this.scene.ui.signal("active_update",this.active)
+            this.scene.ui.signal("self_state",self_state)
         },
         read_input():InputData{
             const input=this.app.input

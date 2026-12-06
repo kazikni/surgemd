@@ -144,6 +144,11 @@ export class Client{
                         if(this.manager.packets_name[(packet as SignalMessagePacket).signal]!==undefined)return
                         this.signals.emit((packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg,stream)
                         break
+                    case 65528:{
+                        const size=stream.read_uint32()
+                        this.signals.emit("packet", packet,stream)
+                        break
+                    }
                     default:
                         this.signals.emit(packet.Name, packet,stream)
                         this.signals.emit("packet", packet,stream)

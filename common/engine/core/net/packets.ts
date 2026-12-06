@@ -61,6 +61,20 @@ export class PacketsManager{
         this.packets.set(p.ID,pack)
         this.packets_name[p.Name]=p.ID
     }
+
+    begin_emit_stream(signal:string,stream:Stream):number{
+        const ret=stream.index
+        stream.write_uint16(65528)
+        stream.write_uint32(0)
+        stream.write_string(signal,1)
+        return ret
+    }
+    end_emit_stream(id:number,stream:Stream){
+        const old_position=stream.index
+        stream.index=id+2
+        stream.write_uint32(old_position-id)
+        stream.index=old_position
+    }
 }
 
 export class ConnectPacket extends Packet{
@@ -72,10 +86,10 @@ export class ConnectPacket extends Packet{
         this.client_id=id
     }
     encode(stream: Stream): void {
-      stream.write_id(this.client_id)
+        stream.write_id(this.client_id)
     }
     decode(stream: Stream): void {
-      this.client_id=stream.read_id()
+        this.client_id=stream.read_id()
     }
 }
 export class DisconnectPacket extends Packet{

@@ -53,13 +53,9 @@ export class JoinedPacket extends Packet{
 export class SelfUpdatePacket extends Packet{
     ID=3
     Name="self"
-
-    active:number=0
     override encode(stream: Stream): void {
-        stream.write_id(this.active)
     }
     override decode(stream: Stream): void {
-        this.active=stream.read_id()
     }
 }
 export class StatePacket extends Packet{

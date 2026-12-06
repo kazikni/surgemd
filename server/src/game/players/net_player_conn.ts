@@ -55,8 +55,12 @@ export class NetPlayerConn extends PlayerConn{
 
 
         const update=new SelfUpdatePacket()
-        update.active=this.human?.id??0
         this.client.manager.encode(update,this.update)
+
+        this.update.write_id(this.human?.id??0)
+        if(this.human){
+            //this.on_encode_self(this.update,this.full)
+        }
 
         geloc.encode(this.update,GELONet.Local,{full:this.full,args:{player:this}})
 
@@ -67,10 +71,6 @@ export class NetPlayerConn extends PlayerConn{
         const objs:SimObject[]=[...Object.values(sim.global_objects),...sim.cells.get_objects_layers(new RectCollider2D(v2.sub(center,PlayerViewSize),v2.add(center,PlayerViewSize)),[layer-1,layer,layer+1])]
 
         this.view_objects=sim.objects.encode_list_net(objs,this.view_objects,this.full,this.full,undefined,this.update).last
-
-        if(this.human){
-            //this.on_encode_self(this.update,this.full)
-        }
 
         this.full=false
 

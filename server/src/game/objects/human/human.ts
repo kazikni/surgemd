@@ -24,6 +24,7 @@ import { type SyncedParticle } from "../synced_particle.ts";
 import { HumanInventoryLayout } from "./inventory/layouts.ts";
 import { Inventory, InventoryAction, type InventoryGroupDef, type InventoryOwner } from "./inventory/inventory.ts";
 import { armor_damage, DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
+import { type Building } from "../static_body/building.ts";
 
 
 export interface HumanCreateArgs{
@@ -255,6 +256,14 @@ export class Human extends MovingBody implements InventoryOwner{
         switch(o.object_type){
             case ObjectType.SyncedParticle:{
                 if((o as SyncedParticle).def.scope_change&&o.collider.colliding_with(this.collider))this.apply_scope_change((o as SyncedParticle).def.scope_change!)
+                break
+            }
+            case ObjectType.StaticBody:{
+                if(o.instance_type===object_instance_type.building){
+                    for(const c of (o as Building).ceilings){
+                        if(c.def.scope_change&&c.can_below(this.collider))this.apply_scope_change(c.def.scope_change)
+                    }
+                }
                 break
             }
         }

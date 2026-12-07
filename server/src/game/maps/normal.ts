@@ -12,7 +12,6 @@ export const NormalBiome:MapBiomeDef={
     textures:[
         "/assets/kspr/common"
     ],
-    particles:["leaf_1_particle_1"],
     particles_tint:0x2b7317,
     musics:[
         "/assets/sounds/musics/online/game_normal_music_1.mp3",
@@ -29,7 +28,6 @@ export const SnowBiome:MapBiomeDef={
     textures:["/assets/kspr/common","/assets/kspr/snow"],
     ambient_sound:"snowstorm_ambience",
     musics:[],
-    particles:[],
     particles_tint:0
 }
 export const DesertBiome:MapBiomeDef={
@@ -38,7 +36,6 @@ export const DesertBiome:MapBiomeDef={
     },
     textures:["/assets/kspr/common","/assets/kspr/desert"],
     musics:[],
-    particles:[],
 }
 export const FallBiome:MapBiomeDef={
     floors:{
@@ -57,7 +54,6 @@ export const FallBiome:MapBiomeDef={
         "/assets/sounds/musics/online/game_fall_music_1.mp3",
         "/assets/sounds/musics/online/game_fall_music_2.mp3",
     ],
-    particles:[],
 }
 export const map_spawns={
     trees:[

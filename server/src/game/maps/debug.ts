@@ -1,10 +1,15 @@
 import { v2 } from "common/engine/core.ts";
-import { Layers, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
+import { HumanAnimationType, Layers, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { FloorType } from "common/scripts/others/terrain.ts";
 import { BRMapDef } from "./base.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 import { NormalBiome, NormalMap } from "./normal.ts";
+import { DefaultHumanLoadout } from "../modes/mode_manager.ts";
+import { type Human } from "../objects/human/human.ts";
+import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
+import { human_events } from "../objects/human/events.ts";
+import { type DamageParams } from "../objects/projectile/projectile.ts";
 
 export const DebugMap:BRMapDef={
     biome:NormalBiome,
@@ -77,6 +82,107 @@ export const DebugMap:BRMapDef={
                 o.set_position(v2(x,y))
                 next(25,5,-5)
             }
+            
+
+        const respawn_time=5
+        for(let i=0;i<5;i++){
+            const position=v2(map.scene.map.size.x/2+6-i*3,map.scene.map.size.y/2-5)
+            const h=map.scene.add_object(map.scene.make_object(object_instance_type.human),map.default_layer,undefined,{
+                name:"Test Man-"+i,
+                loadout:DefaultHumanLoadout,
+                position
+            }) as Human
+            let gift:LootData[]=[]
+            h.drop_on_death_enabled=false
+            let boost_v:number=0
+            let boost_def:BoostDef=map.scene.app.definitions.boosts.getFromString("adrenaline")
+            h.on(human_events.die,(params:DamageParams,health_damage:number)=>{
+                const loots=h.inventory.drop_all()
+                for(let j=0;j<gift.length;j++){
+                    h.inventory.give_loot(gift[j],false)
+                }
+                h.animations.push({type:HumanAnimationType.Emote,id:map.scene.app.definitions.game_objects.keysString["skull"]})
+                h.position=position
+                map.scene.app.clock.add_timeout(()=>{
+                    h.revive()
+                    for(const l of loots){
+                        l.destroy()
+                    }
+                },respawn_time)
+                h.boost.def=boost_def
+                h.boost.value=boost_v
+            })
+            switch(i){
+                case 1:{
+                    h.self_revive=true
+                    h.on(human_events.knocked,()=>{
+                        h.animations.push({type:HumanAnimationType.Emote,id:map.scene.app.definitions.game_objects.keysString["heart"]})
+                    })
+                    break
+                }
+                case 2:{
+                    gift.push(
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["civil_vest"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["bike_helmet"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["basic_pack"]},
+                    )
+                    boost_v=100
+                    boost_def=map.scene.app.definitions.boosts.getFromString("adrenaline")
+                    break
+                }
+                case 3:{
+                    gift.push(
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["military_vest"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["military_helmet"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["military_pack"]},
+                    )
+                    boost_v=100
+                    boost_def=map.scene.app.definitions.boosts.getFromString("shield")
+                    break
+                }
+                case 4:{
+                    gift.push(
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["tactical_vest"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["tactical_helmet"]},
+                        {count:1,item:map.scene.app.definitions.game_items.valueString["tactical_pack"]},
+                    )
+                    boost_v=100
+                    boost_def=map.scene.app.definitions.boosts.getFromString("green_bless")
+                    break
+                }
+            }
+            if(i!==0){
+                gift.push(
+                    {count:80,item:map.scene.app.definitions.game_items.valueString["p76"]},
+                    {count:480,item:map.scene.app.definitions.game_items.valueString["l19"]},
+                    {count:600,item:map.scene.app.definitions.game_items.valueString["l15"]},
+                    {count:320,item:map.scene.app.definitions.game_items.valueString["c51"]},
+                    {count:320,item:map.scene.app.definitions.game_items.valueString["c45"]},
+                    {count:320,item:map.scene.app.definitions.game_items.valueString["c22"]},
+
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["medikit"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["bandage"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["yellow_soda"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["yellow_pills"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["blue_soda"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["blue_pills"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["red_beer"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["red_pills"]},
+
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["m870"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["ak47"]},
+
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["scope_2"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["scope_3"]},
+                    {count:1,item:map.scene.app.definitions.game_items.valueString["scope_4"]},
+                )
+                h.boost.def=boost_def
+                h.boost.value=boost_v
+            }
+            for(let j=0;j<gift.length;j++){
+                h.inventory.give_loot(gift[j],false)
+            }
+        }
         },
     },
 }
@@ -111,10 +217,9 @@ export const SingleBuildMap:BRMapDef={
         }],
         callback(map:SI_GameMap) {
             const center=v2.dscale(map.size,2)
-            const house=map.add_building(map.scene.app.definitions.buildings.getFromString("small_house_1"),undefined,0)
-            house.generate(center)
-            const container=map.add_building(map.scene.app.definitions.buildings.getFromString("blue_container_1"),undefined,1)
-            container.generate(v2.add(center,v2(12,0)))
+            const def=map.scene.app.definitions.buildings.getFromString("bunker_2")
+            const o=map.scene.add_object(map.scene.make_object(object_instance_type.building),map.default_layer,undefined,{def,side:0})
+            o.generate(v2.add(center,v2(12,0)))
 
             /*let pos=v2.dscale(map.size,2)
             for(let i=0;i<5;i++){

@@ -51,7 +51,6 @@ export type SI_GameMap=SimulatedGELO&{
     get_random_position(collider:Collider2D,id:number,layer:number,mode:SpawnMode,gp?:map_gen_position,valid?:map_gen_valid,maxAttempts?:number):Vec2|undefined
     
     generate_obstacle(def:ObstacleDef,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Obstacle|undefined
-    add_building(def:BuildingDef,layer?:number,side?:Orientation):Building
     generate_building(def:BuildingDef,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Building|undefined
     generate_object(name:string,layer?:Layers,spawn?:SpawnMode,gen_position?:map_gen_position,gen_valid?:map_gen_valid):SimulatedObject
     generate_objects(obj:MapObjectGeneration,gen_position?:map_gen_position,gen_valid?:map_gen_valid):void
@@ -274,11 +273,8 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             o.manager.cells.update_object(o)
             return o
         },
-        add_building(def:BuildingDef,layer?:number,side?:Orientation):Building{
-            return this.scene.add_object(this.scene.make_object(object_instance_type.building),layer??this.default_layer,undefined,{def,side}) as Building
-        },
         generate_building(def:BuildingDef,spawn?:SpawnMode,layer?:number,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Building|undefined{
-            const b=this.add_building(def,layer,this.random.int(0,3) as Orientation)
+            const b=this.scene.add_object(this.scene.make_object(object_instance_type.building),layer??this.default_layer,undefined,{def,side:this.random.int(0,3) as Orientation})
             const p=this.get_random_position(b.physical.spawn_collider??b.base_collider,b.id,b.layer,spawn??def.spawnMode??this.default_spawn_mode,gen_position,gen_valid)
             if(!p){
                 b.destroy()

@@ -61,10 +61,12 @@ export interface MapDef{
     players_spawn?:SpawnMode
     definitions?:GameADefinitions
     seed?:number
+    ambient?:AmbientSettings
     biome:MapBiomeDef
     deadzone_initial_size?:number
 }
-export interface BRMapDef extends MapDef{
+
+export interface AmbientSettings{
     rain?:{
         enabled:boolean
         thunderstorm_chance?:number
@@ -75,6 +77,9 @@ export interface BRMapDef extends MapDef{
         rain_chance?:number
         rain_stop_chance?:number
     }
+    particles:string[]
+}
+export interface BRMapDef extends MapDef{
 }
 export interface CounterMapDef extends MapDef{
     spawn:Collider2D[]

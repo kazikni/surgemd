@@ -141,18 +141,18 @@ export const LootTables={
     //Armors And Backpacks
     helmets:[
         {item:"bike_helmet",weight:10,all_skins:true},
-        {item:"military_helmet",weight:1},
-        {item:"tactical_helmet",weight:0.1},
+        {item:"military_helmet",weight:0.5},
+        {item:"tactical_helmet",weight:0.025},
     ],
     vests:[
         {item:"civil_vest",weight:10},
-        {item:"military_vest",weight:1},
-        {item:"tactical_vest",weight:0.1},
+        {item:"military_vest",weight:0.5},
+        {item:"tactical_vest",weight:0.025},
     ],
     backpacks:[
         {item:"basic_pack",weight:10},
-        {item:"military_pack",weight:1},
-        {item:"tactical_pack",weight:0.1},
+        {item:"military_pack",weight:0.5},
+        {item:"tactical_pack",weight:0.025},
     ],
     armors:[
         {table:"helmets",weight:1},

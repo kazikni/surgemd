@@ -99,8 +99,10 @@ export const NormalMap:BRMapDef={
     biome:mergeDeep(cloneDeep(NormalBiome),{
         textures:[...NormalBiome.textures,"/assets/kspr/maps/normal"]
     }),
-    rain:{
-        enabled:true
+    ambient:{
+        rain:{
+            enabled:true,
+        }
     },
     definitions:{
         objects:{

@@ -8,9 +8,11 @@ import { NormalBiome, NormalMap } from "./normal.ts";
 export const DebugMap:BRMapDef={
     biome:NormalBiome,
     loot_tables:NormalMap.loot_tables,
-    rain:{
-        enabled:true,
-        rain_chance:1,
+    ambient:{
+        rain:{
+            enabled:true,
+            rain_chance:1,
+        }
     },
     size:v2(550,550),
     generation:{

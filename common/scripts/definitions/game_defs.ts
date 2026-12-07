@@ -20,7 +20,7 @@ import { BuildingClientTD, BuildingDef,BuildingTD } from "./objects/buildings_ba
 import { CreatureDef } from "./objects/creatures.ts";
 import { DecalDef } from "./objects/decals.ts";
 import { ExplosionDef} from "./objects/explosions.ts";
-import { ObstacleDef, ObstacleTD } from "./objects/obstacles.ts";
+import { ObstacleDef } from "./objects/obstacles.ts";
 import { SyncedParticleDef } from "./objects/synced_particles.ts";
 import { VehicleDef} from "./objects/vehicles.ts";
 import { BoostDef } from "./player/boosts.ts";
@@ -83,7 +83,6 @@ export class GameDefinition{
         type: TDType.object,
         content: [
             {name: "objects",content: {type:TDType.onu,content:{type:TDType.object,content:[
-                {name:"obstacles",content:{type:TDType.array,content:ObstacleTD,len_bytes:2}},
                 {name:"buildings",content:{type:TDType.array,content:BuildingTD,len_bytes:2}},
             ]}}}
         ]
@@ -92,7 +91,6 @@ export class GameDefinition{
         type: TDType.object,
         content: [
             {name: "objects",content: {type:TDType.onu,content:{type:TDType.object,content:[
-                {name:"obstacles",content:{type:TDType.array,content:ObstacleTD,len_bytes:2}},
                 {name:"buildings",content:{type:TDType.array,content:BuildingClientTD,len_bytes:2}},
             ]}}}
         ]

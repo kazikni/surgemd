@@ -200,7 +200,6 @@ export interface MapBiomeDef{
     skin_chance?:number
     skins_replace?:Record<string,string|string[]>
     floors:Partial<Record<FloorType,number>>
-    particles:string[]
     particles_tint?:number
     ambient_sound?:string
     musics:string[]

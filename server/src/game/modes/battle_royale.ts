@@ -10,6 +10,7 @@ import { DefaultPlayerStatus, ModeManager, type Player, type PlayerStatus } from
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
 import { ServerGELO } from "../main/scene.ts";
 import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";
+import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
 
 export interface BattleRoyaleSettings{
     join_time?:number
@@ -217,11 +218,8 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         const def=get_map_def(this.settings.map?.def) as BRMapDef
         map.generate(def,this.settings.map?.seed)
 
-        if(def.rain?.enabled){
-            let rain:SI_Rain=new ServerGELO() as unknown as SI_Rain
-            rain.add_component(si_rain)
-            rain=this.scene.gelo.registry(rain) as SI_Rain
-            rain.config={...DefaultRain,rain_chance:1,rain_cycle:1}
-        }
+        const a=this.scene.gelo.registry(new ServerGELO() as unknown as SI_Ambient) as SI_Ambient
+        a.add_component(si_ambient)
+        a.set_config(def.ambient??{})
     }
 }

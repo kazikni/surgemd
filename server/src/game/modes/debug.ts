@@ -10,6 +10,7 @@ import { human_events } from "../objects/human/events.ts";
 import { BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { ServerGELO } from "../main/scene.ts";
 import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";
+import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
 
 export interface DebugModeSettings{
     respawn_time?:number
@@ -153,9 +154,8 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
         const def=get_map_def(this.settings.map?.def??"debug")
         map.generate(def,this.settings.map?.seed)
 
-        let rain:SI_Rain=new ServerGELO() as unknown as SI_Rain
-        rain.add_component(si_rain)
-        rain=this.scene.gelo.registry(rain) as SI_Rain
-        rain.config={...DefaultRain,rain_chance:0.8,rain_cycle:1}
+        const a=this.scene.gelo.registry(new ServerGELO() as unknown as SI_Ambient) as SI_Ambient
+        a.add_component(si_ambient)
+        a.set_config(def.ambient??{})
     }
 }

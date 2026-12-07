@@ -82,8 +82,9 @@ export const gelo_instance_type={
     map:1,
     deadzone:2,
     mode:3,
-    rain:4,
-    snow_rain:5,
+    ambient:4,
+    rain:5,
+    snow_rain:6,
 }
 export enum ObjectType{
     StaticBody,

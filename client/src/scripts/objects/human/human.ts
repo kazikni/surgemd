@@ -518,7 +518,7 @@ export class Human extends GameObject{
     tick_walk(dt:number,distance:number){
         const w=this.walk
         if(distance>0.001){
-            w.speed=distance/2
+            w.speed=distance*22
             w.idle=0
             if(w.cycle===0){
                 w.cycle=1
@@ -573,7 +573,7 @@ export class Human extends GameObject{
             this.sprites.right_leg.visible=false
             return
         }
-        w.time+=w.speed
+        w.time+=w.speed*dt
         const t=Math.min(w.time,1)
         this.sprites.left_leg.visible=true
         this.sprites.right_leg.visible=true

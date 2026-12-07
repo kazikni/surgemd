@@ -325,31 +325,36 @@ export class Clock {
     clear_interval(id:number){
         if(this.intervals.has(id))this.intervals.delete(id)
     }
-    tick(){
+
+    alt_tick(dt:number){
+        for(let i=0;i<this.timeouts.length;i++){
+            this.timeouts[i].delay-=dt
+            if(this.timeouts[i].delay<=0){
+                this.timeouts[i].c()
+                this.timeouts.splice(i,1) 
+                i--
+            }
+        }
+        for(const v of this.tweens){
+            v.update(dt)
+        }
+        for (const i of this.intervals.values()) {
+            i(dt)
+        }
+    }
+    tick(dt?:number){
         if(this.running){
             this.profiler.start(0)
             const currentTime = performance.now();
             const elapsedTime = currentTime - this.lastFrameTime;
             this.lastFrameTime = currentTime
 
-            const dt=(elapsedTime/1000)*this.time_scale
 
+            if(!dt)dt=(elapsedTime/1000)*this.time_scale
+
+            this.alt_tick(dt)
             if(this.time_scale>0){
-                for(let i=0;i<this.timeouts.length;i++){
-                    this.timeouts[i].delay-=dt
-                    if(this.timeouts[i].delay<=0){
-                        this.timeouts[i].c()
-                        this.timeouts.splice(i,1) 
-                        i--
-                    }
-                }
-                for(const v of this.tweens){
-                    v.update(dt)
-                }
                 this.callback(dt);
-                for (const i of this.intervals.values()) {
-                    i(dt)
-                }
             }
             this.profiler.end(0)
         }

@@ -82,6 +82,7 @@ export class Human extends MovingBody implements InventoryOwner{
     inventory!:Inventory<Human>
     actions!:ActionsManager<Human,InventoryAction>
     zoom:number=1
+    default_zoom:number=1
 
     input:InputData&{
         using_item_down:boolean
@@ -173,7 +174,7 @@ export class Human extends MovingBody implements InventoryOwner{
         this.inventory.update(dt)
         this.actions.update(dt)
 
-        this.zoom=(this.inventory.get_group("scopes")?.selected as ScopeDef|undefined)?.scope_view??1
+        this.zoom=(this.inventory.get_group("scopes")?.selected as ScopeDef|undefined)?.scope_view??this.default_zoom
 
         for(const e of this.effects.values()){
             e.tick_time-=dt

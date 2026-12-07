@@ -77,6 +77,7 @@ export function Backpacks_Default_Init():BackpackDef[]{
 
                 "brown_mushroom":5,
                 "yellow_mushroom":5,
+                "blue_mushroom":5,
             },
             rank:ItemRank.E,
             no_world_image:true,

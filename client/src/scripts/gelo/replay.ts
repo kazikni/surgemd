@@ -51,7 +51,7 @@ export class ReplayRecorder extends GameGELO{
     }
 }
 
-const speeds=[0.05,0.1,0.25,0.5,0.75,1,2,4,3,5,8,10]
+const speeds=[0.05,0.1,0.25,0.5,0.75,1,2,3,4,5,8,10]
 export class ReplayWatcher extends GameGELO{
     declare scene:PlayScene
     replay?:Replay
@@ -127,10 +127,12 @@ export class ReplayWatcher extends GameGELO{
                 }
                 break
             case Key.A:
+            case Key.Arrow_Left:
                 this.seek(this.time-1)
                 break
             case Key.D:
-                this.seek(this.time+2)
+            case Key.Arrow_Right:
+                this.seek(this.time+1)
                 break
             case Key.W:
                 this.set_speed(speeds[Math.min(speeds.indexOf(this.speed)+1,speeds.length-1)])
@@ -180,18 +182,19 @@ export class ReplayWatcher extends GameGELO{
             this.scene.packets_queue.push(p)
         }
     }
-    advance(time:number,silent:boolean){
+    advance(time:number,silent:boolean=true){
         const frames=this.replay!.frames
         while(this.index<frames.length&&this.next<=time){
             const frame=frames[this.index]
             this.push_frame(frame)
             this.index++
-            this.next+=frames[this.index]?.duration??0
+            const duration=frames[this.index]?.duration??0
+            this.next+=duration
             if(silent){
                 this.scene.global_interpolation=1
                 this.scene.process_packets()
                 this.scene.packets_queue.length=0
-                this.scene.objects.tick(frame.duration)
+                this.app.clock.tick(duration)
                 this.scene.objects.apply_destroy_queue()
             }
         }

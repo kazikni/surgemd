@@ -65,9 +65,9 @@ export const map_spawns={
         {def:"pine_tree",weight:5},
     ],
     mushrooms:[
-        {def:"brown_mushroom",weight:10},
-        {def:"yellow_mushroom",weight:8},
-        {def:"blue_mushroom",weight:7},
+        {def:"brown_mushroom_world",weight:10},
+        {def:"yellow_mushroom_world",weight:8},
+        {def:"blue_mushroom_world",weight:7},
     ],
     containers:[
         {def:"blue_container_1",weight:20},
@@ -166,7 +166,7 @@ export const NormalMap:BRMapDef={
                     points:10,
                     spawn:[
                         {def:map_spawns.trees,count:400,spawn:Spawn.grass_only},
-                        {def:map_spawns.mushrooms,count:50},
+                        {def:map_spawns.mushrooms,count:80,spawn:Spawn.grass_only},
                     ],
                     region:{
                         name:"Soul Forest",

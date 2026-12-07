@@ -77,7 +77,7 @@ export interface AmbientSettings{
         rain_chance?:number
         rain_stop_chance?:number
     }
-    particles:string[]
+    particles?:string[]
 }
 export interface BRMapDef extends MapDef{
 }

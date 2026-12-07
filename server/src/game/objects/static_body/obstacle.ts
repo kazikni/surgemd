@@ -2,7 +2,7 @@ import { type DamageParams } from "../projectile/projectile.ts";
 import { Angle, CircleCollider2D, Numeric, Orientation, random, RotationMode, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { LootData, object_instance_type } from "common/scripts/others/constants.ts";
-import { type Inventory } from "../../inventory/inventory.ts";
+import { type Inventory } from "../human/inventory/inventory.ts";
 import { type Human } from "../human/human.ts";
 import { type Loot } from "../loot.ts"
 import { StaticBody } from "./static_body.ts";

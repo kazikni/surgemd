@@ -44,28 +44,25 @@ export class InventoryUI extends UIModule<Application>{
                 <div id="ui-weapons"></div>
                 <div id="ui-items"></div>
             </div>
-            <div id="inventory-container">
-                <div id="ui-aitems"></div>
-                <div id="ui-iitems"></div>
-                <div id="ui-equipment">
-                    <div class="equipment-fixed"></div>
-                    <div class="equipment-accessories"></div>
-                </div>
+            <div id="ui-aitems"></div>
+            <div id="ui-iitems"></div>
+            <div id="ui-equipment">
+                <div class="equipment-fixed"></div>
+                <div class="equipment-accessories"></div>
             </div>
             <div id="item-tooltip">
                 <div id="item-tooltip-title"></div>
                 <div id="item-tooltip-description"></div>
             </div>
         `
-        const q=(s:string)=>this.element.querySelector(s) as HTMLDivElement
-        this.weapons=q("#ui-weapons")
-        this.items=q("#ui-items")
-        this.aitems=q("#ui-aitems")
-        this.iitems=q("#ui-iitems")
-        this.equipment=q("#ui-equipment")
-        this.equipment_fixed=q(".equipment-fixed")
-        this.equipment_accessories=q(".equipment-accessories")
-        this.tooltip=q("#item-tooltip")
+        this.weapons=this.element.querySelector("#ui-weapons") as HTMLDivElement
+        this.items=this.element.querySelector("#ui-items") as HTMLDivElement
+        this.aitems=this.element.querySelector("#ui-aitems") as HTMLDivElement
+        this.iitems=this.element.querySelector("#ui-iitems") as HTMLDivElement
+        this.equipment=this.element.querySelector("#ui-equipment") as HTMLDivElement
+        this.equipment_fixed=this.element.querySelector(".equipment-fixed") as HTMLDivElement
+        this.equipment_accessories=this.element.querySelector(".equipment-accessories") as HTMLDivElement
+        this.tooltip=this.element.querySelector("#item-tooltip") as HTMLDivElement
         HideElement(this.equipment)
         this.root.parent.appendChild(this.element)
     }

@@ -113,6 +113,7 @@ export enum ObjectType{
 export enum HumanAnimationType{
     Reloading,
     Consuming,
+    Pickup,
     Melee,
     Fire,
     Cook,
@@ -131,7 +132,7 @@ export type HumanAnimation={
     type:HumanAnimationType.Reloading
     alt_reload:boolean
 }|{
-    type:HumanAnimationType.Consuming
+    type:HumanAnimationType.Consuming|HumanAnimationType.Switch|HumanAnimationType.Pickup
     item:number
 }|{
     type:HumanAnimationType.Melee
@@ -140,9 +141,6 @@ export type HumanAnimation={
     last:boolean
     alt:boolean
     alt_func:boolean
-}|{
-    type:HumanAnimationType.Switch
-    item:number
 }|{
     type:HumanAnimationType.Emote
     id:number

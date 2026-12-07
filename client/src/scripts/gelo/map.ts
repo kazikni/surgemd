@@ -32,7 +32,7 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.regions=[]
             this.default_layer=Layers.Normal
             this.default_floor=FloorType.Void
-            this.biome={floors:{},particles:[],musics:[],textures:[]}
+            this.biome={floors:{},musics:[],textures:[]}
 
             this.terrain_gfx={}
 

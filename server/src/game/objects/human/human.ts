@@ -17,13 +17,13 @@ import { Floors, FloorType } from "common/scripts/others/terrain.ts";
 import { decode_visual, encode_visual, type HumanVisual } from "common/scripts/net/visual.ts";
 import { SimObject } from "../../main/base.ts";
 import { MovingBody } from "../moving_body.ts";
-import { type InventoryAction, Inventory, type InventoryOwner, InventoryGroupDef } from "../../inventory/inventory.ts";
-import { armor_damage, DefaultItemFactories, type EquipmentItem, GrenadeItem } from "../../inventory/items.ts";
-import { HumanInventoryLayout } from "../../inventory/layouts.ts";
 import { human_events } from "./events.ts";
 import { type HumanScript } from "./script.ts";
 import { ScopeDef } from "common/scripts/definitions/items/scopes.ts";
 import { type SyncedParticle } from "../synced_particle.ts";
+import { HumanInventoryLayout } from "./inventory/layouts.ts";
+import { Inventory, InventoryAction, type InventoryGroupDef, type InventoryOwner } from "./inventory/inventory.ts";
+import { armor_damage, DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
 
 
 export interface HumanCreateArgs{
@@ -753,6 +753,7 @@ export class Human extends MovingBody implements InventoryOwner{
                     break
                 case HumanAnimationType.Consuming:
                 case HumanAnimationType.Switch:
+                case HumanAnimationType.Pickup:
                     stream.write_uint16(a.item)
                     break
                 case HumanAnimationType.Emote:

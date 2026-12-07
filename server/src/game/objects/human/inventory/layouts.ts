@@ -1,8 +1,17 @@
 import { GameItemType } from "common/scripts/definitions/utils.ts";
-import { default_can_change, InventoryDisplay, type InventoryChangeContext, type InventoryGroupDef } from "./inventory.ts";
+import { InventoryDisplay, type InventoryChangeContext, type InventoryGroupDef } from "./inventory.ts";
 
 export function equipment_can_change(ctx:InventoryChangeContext):boolean{
-    return default_can_change(ctx)
+    if(ctx.slot.free)return true
+    if(ctx.group.def.hand)return true
+    const old=ctx.old?.def as {level?:number}|undefined
+    const level=(ctx.def as {level?:number}).level
+    if(old?.level===undefined||level===undefined)return ctx.old?.def!==ctx.def
+    return level>old.level
+}
+export function melee_can_change(ctx:InventoryChangeContext):boolean{
+    if(ctx.slot.free)return true
+    return ctx.inventory.hand_slots[ctx.inventory.hand_index]===ctx.slot
 }
 
 export function HumanInventoryLayout():InventoryGroupDef[]{
@@ -15,6 +24,7 @@ export function HumanInventoryLayout():InventoryGroupDef[]{
             hand:true,
             replace:"first",
             default:"fist",
+            can_change:melee_can_change
         },
         {
             id:"guns",

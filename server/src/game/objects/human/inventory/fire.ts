@@ -1,13 +1,13 @@
 import { Angle, Numeric, random, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { type Human } from "../objects/human/human.ts";
-import { type Bullet } from "../objects/projectile/bullet.ts";
-import { type Grenade } from "../objects/projectile/grenade.ts";
-import { type SyncedParticle } from "../objects/synced_particle.ts";
-import { type StaticBody } from "../objects/static_body/static_body.ts";
+import { type Human } from "../../../objects/human/human.ts";
+import { type Bullet } from "../../../objects/projectile/bullet.ts";
+import { type Grenade } from "../../../objects/projectile/grenade.ts";
+import { type SyncedParticle } from "../../../objects/synced_particle.ts";
+import { type StaticBody } from "../../../objects/static_body/static_body.ts";
 import { type InventoryItem } from "./inventory.ts";
 import { object_instance_type, ObjectType } from "common/scripts/others/constants.ts";
 import { ItemFireDefinition } from "common/scripts/definitions/utils.ts";
-import { SimObject } from "../main/base.ts";
+import { SimObject } from "../../../main/base.ts";
 
 export interface FireState{
     fire_sequence:number

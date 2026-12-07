@@ -951,6 +951,10 @@ export class Human extends GameObject{
                 this.container.callmode("consuming",this.app.definitions.consumibles.getFromNumberSafe(animation.item))
                 break
             }
+            case HumanAnimationType.Pickup:{
+                this.container.callmode("pickup",this.app.definitions.game_items.valueNumber[animation.item])
+                break
+            }
             case HumanAnimationType.Cook:
                 this.container.play_animation(cook_animation)
                 break
@@ -1160,6 +1164,7 @@ export class Human extends GameObject{
                         return {type,alt_reload:stream.read_boolean_group()[0]}
                     case HumanAnimationType.Consuming:
                     case HumanAnimationType.Switch:
+                    case HumanAnimationType.Pickup:
                         return {type,item:stream.read_uint16()}
                     case HumanAnimationType.Emote:
                         return {type,id:stream.read_uint16()}

@@ -1,6 +1,5 @@
 import { Angle, CircleCollider2D, ease, Stream, v2, v2m } from "common/engine/core.ts";
-import { Container2D, Sound, Sprite2D } from "common/engine/web.ts";
-import { type ConsumibleDef } from "common/scripts/definitions/items/consumibles.ts";
+import { Container2D, Sprite2D } from "common/engine/web.ts";
 import { type GunDef } from "common/scripts/definitions/items/guns.ts";
 import { type HelmetDef } from "common/scripts/definitions/items/equipaments.ts";
 import { type MeleeDef } from "common/scripts/definitions/items/melees.ts";
@@ -16,7 +15,6 @@ export class Loot extends GameObject{
     container:Container2D=new Container2D()
     sprite_main:Sprite2D=new Sprite2D()
     sprite_outline:Sprite2D=new Sprite2D()
-    pickup_sound?:Sound
 
     constructor(){
         super()
@@ -79,7 +77,6 @@ export class Loot extends GameObject{
                 }
                 this.sprite_outline.visible=true;
                 this.sprite_outline.scale=v2(2,2);
-                this.pickup_sound=this.app.resources.get_sound("gun_pickup")
 
                 this.container.add_child(this.sprite_outline)
                 break
@@ -88,7 +85,6 @@ export class Loot extends GameObject{
                 this.sprite_main.visible=true;
                 this.sprite_main.scale=v2(1.2,1.2)
                 this.sprite_outline.visible=false;
-                this.pickup_sound=this.app.resources.get_sound("ammo_pickup")
                 break
             case GameItemType.consumible:
                 this.sprite_main.frame=this.app.resources.get_frame(data.item.id_string)
@@ -97,7 +93,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.visible=true;
                 this.sprite_main.scale=v2(1.5,1.5)
                 this.sprite_outline.scale=v2(1.4,1.4);
-                this.pickup_sound=this.app.resources.get_sound((data.item as ConsumibleDef).assets?.pickup_sound??`${data.item.id_string}_pickup`)
                 this.container.add_child(this.sprite_outline)
                 break
             case GameItemType.helmet:
@@ -107,7 +102,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.visible=true
                 this.sprite_main.scale=v2(0.8,0.8)
                 this.sprite_outline.scale=v2(1.4,1.4)
-                this.pickup_sound=this.app.resources.get_sound(`helmet_pickup`)
                 this.container.add_child(this.sprite_outline)
                 break
             case GameItemType.vest:
@@ -117,7 +111,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.visible=true;
                 this.sprite_main.scale=v2(1,1);
                 this.sprite_outline.scale=v2(1.4,1.4);
-                this.pickup_sound=this.app.resources.get_sound(`vest_pickup`)
                 this.container.add_child(this.sprite_outline)
                 break
             case GameItemType.backpack:
@@ -127,7 +120,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.visible=true;
                 this.sprite_main.scale=v2(1,1);
                 this.sprite_outline.scale=v2(1.4,1.4);
-                this.pickup_sound=this.app.resources.get_sound(`backpack_pickup`)
                 this.container.add_child(this.sprite_outline)
                 break
             case GameItemType.scope:
@@ -137,7 +129,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.visible=true;
                 this.sprite_main.scale=v2(2,2);
                 this.sprite_outline.scale=v2(1.4,1.4);
-                this.pickup_sound=this.app.resources.get_sound(`scope_pickup`)
                 this.container.add_child(this.sprite_outline)
                 break
             case GameItemType.grenade:
@@ -167,7 +158,6 @@ export class Loot extends GameObject{
                 this.sprite_outline.frame=this.app.resources.get_frame(`accessory_outline`)
                 this.sprite_outline.visible=true
                 this.sprite_outline.scale=v2(2,2)
-                this.pickup_sound=this.app.resources.get_sound("accessory_pickup")
                 this.container.add_child(this.sprite_outline)
                 break
         }

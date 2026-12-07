@@ -1,4 +1,4 @@
-import { Collider2D, Color, ColorM, ease, gel_events, GELComponent, random, Vec2 } from "common/engine/core.ts";
+import { Collider2D, Color, ColorM, ease, random, Vec2 } from "common/engine/core.ts";
 import { ABParticle2D, Sound } from "common/engine/web.ts";
 import { HitParticlesDef, HitSoundsDef } from "common/scripts/definitions/utils.ts";
 import { ObjectType, zIndexes } from "common/scripts/others/constants.ts";

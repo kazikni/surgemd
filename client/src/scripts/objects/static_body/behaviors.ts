@@ -1,4 +1,4 @@
-import { Angle, ColorM, gel_events, GELComponent, Orientation, random, RotationMode, Stream, type Tween } from "common/engine/core.ts";
+import { ColorM, gel_events, GELComponent, random, Stream, type Tween } from "common/engine/core.ts";
 import { ABParticle2D } from "common/engine/web.ts";
 import { ObstacleBehaviorDoor, ObstacleBehaviorPlaySound, ObstacleBehaviorPress, ObstacleBehaviorTransformInto } from "common/scripts/definitions/objects/obstacles.ts";
 import { zIndexes } from "common/scripts/others/constants.ts";

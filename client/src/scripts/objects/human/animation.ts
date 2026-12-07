@@ -490,5 +490,18 @@ export const DefaultHumanModes={
         s.emote_sprite.frame=h.app.resources.get_frame(frame)
         h.action.emote_is_message=false
         h.play_speak_animation()
+    },
+    pickup(h:Human,item:GameItem){
+        const sound=h.app.resources.get_sound((item as ConsumibleDef).assets?.pickup_sound??({
+            [GameItemType.gun]:"gun_pickup",
+            [GameItemType.ammo]:"ammo_pickup",
+            [GameItemType.consumible]:`${item.id_string}_pickup`,
+            [GameItemType.helmet]:"helmet_pickup",
+            [GameItemType.vest]:"vest_pickup",
+            [GameItemType.backpack]:"backpack_pickup",
+            [GameItemType.scope]:"scope_pickup",
+            [GameItemType.accessory]:"accessory_pickup",
+        } as Partial<Record<number,string>>)[item.item_type!]??"")
+        if(sound)h.app.sounds.play(sound,{bus:"humans",position:h.position,max_distance:9})
     }
 }

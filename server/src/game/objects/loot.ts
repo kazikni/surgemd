@@ -1,5 +1,5 @@
-import { CircleCollider2D, Collider2D, OverlapCollision2D, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { GameConstants, ObjectType, LootData, object_instance_type } from "common/scripts/others/constants.ts";
+import { CircleCollider2D, Collider2D, OverlapCollision2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { GameConstants, ObjectType, LootData, object_instance_type, HumanAnimationType } from "common/scripts/others/constants.ts";
 import { decode_loot_data, encode_loot_data } from "common/scripts/others/functions.ts";
 import { Floors, FloorType } from "common/scripts/others/terrain.ts";
 import { SimObject } from "../main/base.ts";
@@ -82,15 +82,24 @@ export class Loot extends SimObject{
     }
     on_interact(user:Human){
         const data=this.loot_data
+        
         const remaining=user.inventory.give_item(data.item,data.count,false,{ammo:data.ammo,skin:data.skin},this.position,this.layer)
-        for(const l of data.aditional??[])user.inventory.give_loot(l,true,this.position,this.layer)
+        for(const l of data.aditional??[]){
+            const remaining=user.inventory.give_loot(l,true,this.position,this.layer)
+            if(l.count!==remaining||l.count===Infinity)user.animations.push({type:HumanAnimationType.Pickup,item:this.app.definitions.game_items.keysString[l.item.id_string]})
+        }
+        
         data.aditional=undefined
-        if(remaining===data.count)return
-        if(remaining<=0){
-            this.destroy()
-        }else if(data.count!==Infinity){
-            data.count=remaining
-            this.set_dirty_full()
+
+        if(data.count!==remaining){
+            user.animations.push({type:HumanAnimationType.Pickup,item:this.app.definitions.game_items.keysString[data.item.id_string]})
+            if(remaining>0){
+                this.push(random.float(0.5,1),random.rad())
+                data.count=remaining
+                this.set_dirty_full()
+            }else {
+                this.destroy()
+            }
         }
     }
 

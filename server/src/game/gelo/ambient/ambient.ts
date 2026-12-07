@@ -15,12 +15,12 @@ export const si_ambient:GELComponent<SI_Ambient>={
     events:{
         [gel_events.bind](){
             this.instance_type=gelo_instance_type.ambient
-            this.net=GELONet.General
+            this.net=GELONet.None
         },
         [gel_events.tick](dt:number){
         },
         [gel_events.net_encode](stream:Stream){
-            stream.write_array(this.settings.particles,(v)=>stream.write_string(v,1))
+            //stream.write_array(this.settings.particles,(v)=>stream.write_string(v,1))
         },
         [gel_events.checkpoint_encode](stream:Stream){
         },

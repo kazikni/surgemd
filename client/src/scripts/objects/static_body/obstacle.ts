@@ -1,4 +1,4 @@
-import { v2, RotationMode, Angle, Orientation, ColorM, Numeric, Stream, random } from "common/engine/core.ts";
+import { v2, RotationMode, Angle, Orientation, ColorM, Numeric, Stream, random, Collider2D, Color, Tween } from "common/engine/core.ts";
 import { Container2D, Shadow2D, Sprite2D } from "common/engine/web.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { object_instance_type, zIndexes } from "common/scripts/others/constants.ts";
@@ -30,6 +30,10 @@ export class Obstacle extends StaticBody{
     shadow?:Shadow2D
     aditional_sprite:Sprite2D[]
 
+    below:boolean=false
+    below_collider?:Collider2D
+    alpha_tween?:Tween<Color>
+
     constructor(){
         super()
 
@@ -59,8 +63,25 @@ export class Obstacle extends StaticBody{
         this.container.layer=this.layer
     }
 
+    can_below(col:Collider2D):boolean{
+        return this.def.below!==undefined&&!this.health?.dead&&col.colliding_with(this.below_collider??this.collider)
+    }
+    set_below(below:boolean){
+        if(this.below===below||!this.def.below)return
+        this.alpha_tween?.kill()
+        this.below=below
+        this.alpha_tween=this.app.clock.add_tween({
+            duration:this.def.below.duration??0.25,
+            target:this.container.tint,
+            to:{
+                a:below?this.def.below.alpha:255
+            }
+        })
+        if(this.shadow)this.shadow.visible=!below&&!this.health?.dead
+    }
     set_definition(def:ObstacleDef):void{
         this.def=def
+        this.below_targets=def.below?[this]:undefined
         if(this.def.health!==undefined&&!this.def.imortal){
             this.health={
                 value:0,
@@ -172,6 +193,7 @@ export class Obstacle extends StaticBody{
             this.scale=stream.read_float32()
             this.container.scale=v2(this.scale,this.scale)
             this.base_collider=this.physical.collider.transform(undefined,this.scale)
+            if(this.def.below?.collider)this.below_collider=this.def.below.collider.transform(this.position,this.scale)
         }
 
         if(this.health){

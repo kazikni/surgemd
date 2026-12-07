@@ -125,7 +125,12 @@ export const cc_static_body:GELComponent<CC_StaticBody>={
     }
 }*/
 
+export interface BelowTarget{
+    can_below(col:Collider2D):boolean
+    set_below(below:boolean):void
+}
 export class StaticBody extends GameObject{
+    below_targets?:BelowTarget[]
     physical:{
         no_collision?:boolean
         no_projectiles_collision?:boolean

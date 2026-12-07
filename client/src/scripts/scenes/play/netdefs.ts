@@ -16,6 +16,8 @@ import { DamageSplash } from "../../objects/damage_splash.ts";
 import { Plane } from "../../objects/air/plane.ts";
 import { Parachute } from "../../objects/parachute.ts";
 import { Obstacle } from "../../objects/static_body/obstacle.ts";
+import { Walls } from "../../objects/static_body/walls.ts";
+import { Building } from "../../objects/static_body/building.ts";
 
 function gelo(component:GELComponent<any>){
     const merged=gel_component.merge_deep(component)
@@ -44,5 +46,7 @@ export const net_scene_defs:PlaySceneDefs={
         [object_instance_type.synced_particle]:()=>new SyncedParticle(),
         [object_instance_type.plane]:()=>new Plane(),
         [object_instance_type.parachute]:()=>new Parachute(),
+        [object_instance_type.wall]:()=>new Walls(),
+        [object_instance_type.building]:()=>new Building(),
     }
 }

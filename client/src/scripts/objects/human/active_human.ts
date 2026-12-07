@@ -10,6 +10,7 @@ import { apply_ui_theme } from "../../ui/theme.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { mobile } from "../../main/config.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
+import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -34,6 +35,7 @@ export type ActiveHuman=Human&{
         actions:InputAction[]
         ui?:UIModule<Application>[]
         mobile?:MobileUI
+        below:Set<BelowTarget>
 
         fire:boolean
         fire_alt:boolean
@@ -43,13 +45,14 @@ export type ActiveHuman=Human&{
     decode_self(stream:Stream):void
     read_input():InputData
     release_active():void
+    update_below():void
 }
 
 export const active_human:GELComponent<ActiveHuman>={
     id_string:"active_human",
     events:{
         [gel_events.bind](){
-            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],fire:false,fire_alt:false}
+            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],below:new Set(),fire:false,fire_alt:false}
         },
         [gel_events.unbind](){
             this.release_active()
@@ -60,6 +63,7 @@ export const active_human:GELComponent<ActiveHuman>={
             const cam=this.scene.camera
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
+            this.update_below()
             if(this.dead)return
             const input=this.read_input()
 
@@ -76,6 +80,23 @@ export const active_human:GELComponent<ActiveHuman>={
         },
     },
     methods:{
+        update_below(){
+            const col=this.collider
+            for(const t of this.active.below){
+                if(!t.can_below(col)){
+                    t.set_below(false)
+                    this.active.below.delete(t)
+                }
+            }
+            for(const o of this.manager.cells.get_objects(col,this.layer) as StaticBody[]){
+                if(!o.below_targets)continue
+                for(const t of o.below_targets){
+                    if(this.active.below.has(t)||!t.can_below(col))continue
+                    t.set_below(true)
+                    this.active.below.add(t)
+                }
+            }
+        },
         _append_active(){
             if(this.active.ui)return
             this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
@@ -197,6 +218,10 @@ export const active_human:GELComponent<ActiveHuman>={
             return data
         },
         release_active(){
+            if(this.active?.below){
+                for(const t of this.active.below)t.set_below(false)
+                this.active.below.clear()
+            }
             if(this.active?.ui){
                 for(const m of this.active.ui)this.scene.ui.remove(m)
                 this.active.ui=undefined

@@ -87,6 +87,7 @@ export class Obstacle extends StaticBody{
         }
         this.reset_scale()
         this.set_dirty_part()
+        this.emit_event(obstacle_events.die,params)
     }
     damage(params:DamageParams):void{
         if(!this.health||this.health.dead||this.def.imortal)return

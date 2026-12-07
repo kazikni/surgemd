@@ -8,6 +8,7 @@ import { obstacle_rad, type Obstacle } from "./obstacle.ts";
 export const obstacle_events={
     init:"obstacle_init",
     interact:"obstacle_interact",
+    die:"obstacle_die",
 }
 
 export type DoorObstacle=Obstacle&{
@@ -19,7 +20,7 @@ export type DoorObstacle=Obstacle&{
         only_side?:-1|1
     }
 }
-function door_set(o:DoorObstacle,val:-1|0|1){
+export function door_set(o:DoorObstacle,val:-1|0|1){
     o.door.open=val
     o.door.opening=false
     o.physical.collider=o.door.colliders[val]

@@ -3,6 +3,7 @@ import { Layers, type LootData, object_instance_type } from "common/scripts/othe
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { FloorType } from "common/scripts/others/terrain.ts";
 import { BRMapDef } from "./base.ts";
+import { type SI_GameMap } from "../gelo/map.ts";
 import { NormalBiome, NormalMap } from "./normal.ts";
 
 export const DebugMap:BRMapDef={
@@ -108,21 +109,12 @@ export const SingleBuildMap:BRMapDef={
                 ]
             },
         }],
-        callback(map:any) {
-            //const def=map.scene.game.definitions.buildings.getFromString("shed")
-            //const def=map.scene.game.definitions.buildings.getFromString("puzzle_test")
-            //const def=map.scene.game.definitions.buildings.getFromString("storehouse_1")
-            //const def=map.scene.game.definitions.buildings.getFromString("bunker_1")
-            const def=map.scene.app.definitions.buildings.getFromString("bunker_2")
-            //const def=map.scene.game.definitions.buildings.getFromString("watchtower")
-
-            //const def=map.scene.game.definitions.buildings.getFromString("blue_container_1")
-            //const def=map.scene.game.definitions.buildings.getFromString(`${random.choose(["yellow","blue","red","green"])}_container_${random.int(1,2)}`)
-            //const def=map.scene.game.definitions.buildings.getFromString("black_container")
-
-            const b=map.add_building(def)
-            b.init(0)
-            b.generate(v2.dscale(map.size,2))
+        callback(map:SI_GameMap) {
+            const center=v2.dscale(map.size,2)
+            const house=map.add_building(map.scene.app.definitions.buildings.getFromString("small_house_1"),undefined,0)
+            house.generate(center)
+            const container=map.add_building(map.scene.app.definitions.buildings.getFromString("blue_container_1"),undefined,1)
+            container.generate(v2.add(center,v2(12,0)))
 
             /*let pos=v2.dscale(map.size,2)
             for(let i=0;i<5;i++){

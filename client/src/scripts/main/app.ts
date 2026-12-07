@@ -103,10 +103,11 @@ export class Application extends ClientApplication{
         const kind=(params.get("play")??"none")
         if(kind!=="none"){
             const mode=params.get("mode")??undefined
+            const map=params.get("map")
             await this.play(kind as PlaySceneKind,{
                 url:params.get("server")??undefined,
                 mode,
-                settings:{},
+                settings:map?{map:{def:map}}:{},
             },undefined,params.get("record")==="true")
         }else{
             this.scene=this.menu_scene

@@ -1,4 +1,4 @@
-import { CircleCollider2D, Collider2D, gel_events, GELComponent, Polygon2D, PolygonCollider2D, random, Rect, RectCollider2D, SeededRandom, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { CircleCollider2D, Collider2D, gel_events, GELComponent, Orientation, Polygon2D, PolygonCollider2D, random, Rect, RectCollider2D, SeededRandom, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { MapDef, MapObjectGeneration, MapStructureDef } from "../maps/base.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { gelo_instance_type, Layers, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
@@ -6,6 +6,8 @@ import { FloorType, generate_terrain_shape, type MapBiomeDef, type MapRegion, Ri
 import { GELONet, SimulatedGELO, SimulatedObject, SimulatedScene } from "../main/base.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { type StaticBody } from "../objects/static_body/static_body.ts";
+import { type Building } from "../objects/static_body/building.ts";
+import { BuildingDef } from "common/scripts/definitions/objects/buildings_base.ts";
 
 export type map_gen_position=(collider:Collider2D,map:SI_GameMap)=>Vec2
 export type map_gen_valid=(collider:Collider2D,id:number,layer:number,mode:SpawnMode,map:SI_GameMap)=>boolean
@@ -49,6 +51,8 @@ export type SI_GameMap=SimulatedGELO&{
     get_random_position(collider:Collider2D,id:number,layer:number,mode:SpawnMode,gp?:map_gen_position,valid?:map_gen_valid,maxAttempts?:number):Vec2|undefined
     
     generate_obstacle(def:ObstacleDef,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Obstacle|undefined
+    add_building(def:BuildingDef,layer?:number,side?:Orientation):Building
+    generate_building(def:BuildingDef,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Building|undefined
     generate_object(name:string,layer?:Layers,spawn?:SpawnMode,gen_position?:map_gen_position,gen_valid?:map_gen_valid):SimulatedObject
     generate_objects(obj:MapObjectGeneration,gen_position?:map_gen_position,gen_valid?:map_gen_valid):void
 
@@ -270,6 +274,19 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             o.manager.cells.update_object(o)
             return o
         },
+        add_building(def:BuildingDef,layer?:number,side?:Orientation):Building{
+            return this.scene.add_object(this.scene.make_object(object_instance_type.building),layer??this.default_layer,undefined,{def,side}) as Building
+        },
+        generate_building(def:BuildingDef,spawn?:SpawnMode,layer?:number,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Building|undefined{
+            const b=this.add_building(def,layer,this.random.int(0,3) as Orientation)
+            const p=this.get_random_position(b.physical.spawn_collider??b.base_collider,b.id,b.layer,spawn??def.spawnMode??this.default_spawn_mode,gen_position,gen_valid)
+            if(!p){
+                b.destroy()
+                return undefined
+            }
+            b.generate(p)
+            return b
+        },
         generate_object(name:string,layer?:Layers,spawn?:SpawnMode,gen_position?:map_gen_position,gen_valid?:map_gen_valid):SimulatedObject|undefined{
             let obj:SimulatedObject|undefined
 
@@ -287,7 +304,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 obj.position=pos*/
             }else if(this.scene.app.definitions.buildings.exist(name)){
                 const def=this.scene.app.definitions.buildings.getFromString(name)
-                //obj=this.generate_building(def,random,spawn,layer,gen_position,gen_valid)
+                obj=this.generate_building(def,spawn,layer,gen_position,gen_valid)
             }else if(this.scene.app.definitions.obstacles.exist(name)){
                 const def=this.scene.app.definitions.obstacles.getFromString(name)
                 obj=this.generate_obstacle(def,spawn,layer,gen_position,gen_valid)

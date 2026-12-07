@@ -16,6 +16,8 @@ import { DamageSplash } from "../objects/damage_splash.ts";
 import { Plane } from "../objects/global/plane.ts";
 import { Parachute } from "../objects/parachute.ts";
 import { Obstacle } from "../objects/static_body/obstacle.ts";
+import { Walls } from "../objects/static_body/walls.ts";
+import { Building } from "../objects/static_body/building.ts";
 
 export type ServerObject=SimObject
 export class ServerGELO extends BaseGELO{
@@ -51,6 +53,8 @@ export const simulation_defs:SimulationDefs={
         [object_instance_type.damage_splash]:()=>new DamageSplash(),
         [object_instance_type.plane]:()=>new Plane(),
         [object_instance_type.parachute]:()=>new Parachute(),
+        [object_instance_type.wall]:()=>new Walls(),
+        [object_instance_type.building]:()=>new Building(),
     },
     gelo:{
         [gelo_instance_type.map]:gelo(si_gamemap),

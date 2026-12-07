@@ -62,6 +62,7 @@ export const object_instance_type={
     synced_particle:10,
     plane:11,
     parachute:12,
+    building:13,
 }
 export enum InventoryDisplay{
     None,

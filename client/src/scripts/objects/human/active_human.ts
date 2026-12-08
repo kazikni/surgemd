@@ -61,6 +61,7 @@ export const active_human:GELComponent<ActiveHuman>={
         [gel_events.tick](dt:number){
             if(this.scene.active!==(this as unknown))return
             const cam=this.scene.camera
+            cam.layer=this.layer
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
             this.update_below()

@@ -297,12 +297,22 @@ export class Building extends StaticBody{
         this.physical.spawn_collider=(this.def.spawnCollider??this.physical.collider).transform(undefined,undefined,undefined,side)
         this.base_collider=this.physical.collider.transform(undefined,undefined,undefined,side)
         this.physical.dirty=true
+        if(this.def.generate.stair_data){
+            if(!this.physical.stairs)this.physical.stairs=[]
+            this.physical.stairs.length=0
+            for(const s of this.def.generate.stair_data){
+                this.physical.stairs.push({base_collider:s.collider.transform(undefined,undefined,undefined,side),collider:s.collider,dest_layer:s.dest})
+            }
+        }
     }
     place(position:Vec2){
         this.position=position
         for(const p of this.def.generate.puzzles??[]){
             const puzzle=new BuildingPuzzle(this,p)
             this.puzzles[puzzle.id]=puzzle
+        }
+        if(this.physical.stairs)for(const s of this.physical.stairs){
+            s.collider=s.base_collider.transform(this.position)
         }
     }
     after_generate(){

@@ -90,7 +90,9 @@ export class PlayScene extends GameScene {
 
     override on_init(){
         super.on_init()
+        this.camera.visible_callback=(o)=>(o.propertys?.["all_layers"]||o.layer<=this.camera.layer)
         this.camera.aspect_lock=true
+
         this.gelo.make_gelo_net_cb=(tp)=>this.make_gelo(tp)
         this.ui=new UIRoot(this.app,document.querySelector("#game-ui") as HTMLDivElement)
         this.ui.init()

@@ -167,15 +167,16 @@ export class Obstacle extends StaticBody{
     on_decode_net(stream:Stream,full:boolean){
         const [dead,physical_dirty_part,physical_dirty]=stream.read_boolean_group()
 
+        let frame_change=false
         if(full){
             this.set_definition(this.app.definitions.obstacles.getFromNumber(stream.read_uint16()))
-            this.update_frame()
+            frame_change=true
         }
         if(dead){
             if(!this.def.keep_collision_on_die){
                 this.physical.no_collision=true
-                this.physical.no_projectiles_collision=true
             }
+            this.physical.no_projectiles_collision=true
         }
         if(physical_dirty||full){
             this.variation=stream.read_uint8()
@@ -188,6 +189,7 @@ export class Obstacle extends StaticBody{
                 this.container.rotation=Angle.side2rad(this.rotation as Orientation)
             }
             if(this.def.collider)this.physical.collider=this.def.collider.transform(undefined,undefined,undefined,this.rotation)
+            frame_change=true
         }
         if(physical_dirty||physical_dirty_part||full){
             this.scale=stream.read_float32()
@@ -201,11 +203,12 @@ export class Obstacle extends StaticBody{
                 this.die()
             }else if(!dead&&this.health.dead){
                 this.health.dead=false
-                this.update_frame()
                 this.physical.no_collision=this.def.no_collision
                 this.physical.no_projectiles_collision=this.def.no_projectiles_collision
+                frame_change=true
             }
             this.health.value=stream.read_float(0,1,1)
         }
+        if(frame_change)this.update_frame()
     }
 }

@@ -211,7 +211,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 const size=def.size??this.size
                 const rect=RectCollider2D.centered(position,size)
                 if(def.terrain){
-                    const base=generate_terrain_shape(def.terrain,this.terrain,random,0,position)
+                    const base=generate_terrain_shape(def.terrain,this.terrain,random,this.default_layer,position)
                     if(def.terrain.rivers){
                         const rivers=River.generate_rivers(base,def.terrain.rivers.defs,random)
                         this.rivers.push(...rivers)
@@ -374,57 +374,5 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 )
             }
         }
-        /*generate_obstacle(def:ObstacleDef,random:SeededRandom,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Obstacle|undefined{
-            const o=this.add_obstacle(def,layer)
-            o.initialize()
-
-            const p=this.getRandomPosition(o.physical_data.spawn_hitbox??o.base_hitbox,o.id,layer??o.layer,spawn??o.def.spawnMode??Spawn.grass,random,gen_position,gen_valid)
-            if(!p){
-                o.destroy()
-                return undefined
-            }
-            o.set_position(p,true)
-
-            const floor=this.terrain.get_floor_type(p,o.layer,FloorType.Void)
-            const skin_apply=Floors[floor as FloorType]?.skin_apply
-            if(skin_apply){
-                const idx=(def.assets?.frame?.biome_skins??[]).indexOf(skin_apply)
-                if(idx!==-1){
-                    o.visual_data.skin=idx+1
-                }
-            }
-            o.manager.cells.update_object(o)
-
-            return o
-        }
-        generate_vehicle(def:VehicleDef,random:SeededRandom,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Vehicle|undefined{
-            const o=this.scene.add_vehicle(v2(0,0),def,layer)
-            const p=this.getRandomPosition(o.base_hitbox,o.id,layer??o.layer,spawn??def.spawn??Spawn.grass,random,gen_position,gen_valid)
-            if(!p){
-                o.destroy()
-                return undefined
-            }
-            o.position=p
-            o.physical_data.dirty=true
-            o.manager.cells.update_object(o)
-            return o
-        }
-        generate_building(def:BuildingDef,random:SeededRandom,spawn?:SpawnMode,layer?:Layers,gen_position?:map_gen_position,gen_valid?:map_gen_valid):Building|undefined{
-            const b=new Building()
-            b.set_definition(def)
-            b.layer=layer??this.default_layer
-            b.init()
-            const p=this.getRandomPosition(b.physical_data.spawn_hitbox??b.base_hitbox,b.id,layer??b.layer,spawn??b.def.spawnMode??Spawn.grass,random,gen_position,gen_valid)
-            if(!p){
-                b.destroy()
-                return undefined
-            }
-            this.scene.objects.add_object(b,b.layer,undefined,{
-                def:def
-            })
-            b.generate(p)
-            return b
-        }
-        */
     }
 }

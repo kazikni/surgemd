@@ -155,9 +155,9 @@ export type HumanAnimation={
     type:HumanAnimationType.Cook|HumanAnimationType.Throw|HumanAnimationType.Reset|HumanAnimationType.Die
 })
 export enum Layers{
-    Underground=-1,
-    Normal=0,
-    Top=1
+    Underground=9,
+    Normal=10,
+    Top=11
 }
 export const LayersL=[
     Layers.Normal

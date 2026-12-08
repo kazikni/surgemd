@@ -1,6 +1,6 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { Stream, v2, Vec2 } from "common/engine/core.ts";
-import { BRMapDef, MapDef } from "../maps/base.ts";
+import { BRMapDef } from "../maps/base.ts";
 import { get_map_def } from "../maps/maps.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type DeadzoneConfig, DefaultDeadzone, type SI_Deadzone } from "../gelo/deadzone.ts";
@@ -9,7 +9,6 @@ import { type Human } from "../objects/human/human.ts";
 import { DefaultPlayerStatus, ModeManager, type Player, type PlayerStatus } from "./mode_manager.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
 import { ServerGELO } from "../main/scene.ts";
-import { DefaultRain, SI_Rain, si_rain } from "../gelo/ambient/rain.ts";
 import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
 
 export interface BattleRoyaleSettings{

@@ -219,7 +219,7 @@ export const SingleBuildMap:BRMapDef={
             const center=v2.dscale(map.size,2)
             const def=map.scene.app.definitions.buildings.getFromString("bunker_2")
             const o=map.scene.add_object(map.scene.make_object(object_instance_type.building),map.default_layer,undefined,{def,side:0})
-            o.generate(v2.add(center,v2(12,0)))
+            o.generate(center)
 
             /*let pos=v2.dscale(map.size,2)
             for(let i=0;i<5;i++){

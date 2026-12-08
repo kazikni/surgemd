@@ -11,7 +11,16 @@ export abstract class MovingBody extends SimObject{
         v2m.add(this.velocity,this.velocity,v2.from_RadAngle(direction,speed))
     }
     on_collided(obj:SimObject,_dt:number){
-        if(obj.object_type!==ObjectType.StaticBody||(obj as unknown as StaticBody).physical.no_collision)return
+        if(obj.object_type!==ObjectType.StaticBody)return
+        if((obj as StaticBody).physical.stairs){
+            for(const s of (obj as StaticBody).physical.stairs!){
+                if(s.collider.colliding_with(this.collider)){
+                    this.manager.set_layer(this,obj.layer+s.dest_layer)
+                    return
+                }
+            }
+        }
+        if((obj as unknown as StaticBody).physical.no_collision)return
         const collisions:OverlapCollision2D[]=this.collider.overlap_collisions(obj.collider)
         for(const col of collisions)v2m.sub(this.position,this.position,v2.scale(col.dir,col.pen))
     }

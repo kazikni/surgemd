@@ -268,9 +268,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
                 const def=this.owner.app.definitions.game_items.valueString[id]
                 const limit=this.item_limit(def,g)
                 if(g.amounts[id]>limit){
-                    this.drop_loot([{item:def,count:g.amounts[id]-limit}])
-                    g.amounts[id]=limit
-                    this.dirty.groups.add(g.index)
+                    this.drop_amount(def.id_string,g.amounts[id]-limit)
                 }
             }
         }
@@ -581,12 +579,12 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         this.slots[this.hand_index]?.item?.reload()
     }
 
-    drop_loot(loots:LootData[],position:Vec2=this.owner.position,layer?:number):Loot[]{
+    drop_loot(loots:LootData[],position?:Vec2,layer?:number):Loot[]{
         const scene=this.owner.scene
         const ret:Loot[]=[]
         for(const l of loots){
             if(l.count<=0)continue
-            ret.push(scene.add_object(scene.make_object(object_instance_type.loot),layer??this.owner.layer,undefined,{data:l,position}))
+            ret.push(scene.add_object(scene.make_object(object_instance_type.loot),layer??this.owner.layer,undefined,{data:l,position:position??this.owner.collider.random_point()}))
         }
         return ret
     }
@@ -602,9 +600,17 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
     drop_amount(id:string,count?:number):Loot[]{
         const def=this.owner.app.definitions.game_items.valueString[id]
         if(!def)return []
-        const c=this.consume_amount(id,count??Math.ceil(this.amount(id)/2))
-        if(c>0)return this.drop_loot([{item:def,count:c}])
-        return []
+        let c=this.consume_amount(id,count??Math.ceil(this.amount(id)/2))
+        const dir=random.rad()
+        const r=(this.owner.collider as CircleCollider2D).radius
+        const pos=v2.add(this.owner.position,v2((Math.cos(dir)*r),(Math.sin(dir)*r)))
+        const ret:Loot[]=[]
+        while(c>0){
+            const rc=Math.min(c,100)
+            ret.push(...this.drop_loot([{item:def,count:rc}],pos))
+            c-=rc
+        }
+        return ret
     }
     drop_include(group:InventoryGroup,def:GameItem):Loot[]{
         const idx=group.includes.indexOf(def)
@@ -621,17 +627,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
             if(g.def.droppable===false)continue
             if(g.def.type==="amount"){
                 for(const id in g.amounts){
-                    const def=this.owner.app.definitions.game_items.valueString[id]
-                    let c=g.amounts[id]
-
-                    const dir=random.rad()
-                    const r=(this.owner.collider as CircleCollider2D).radius
-                    const pos=v2.add(this.owner.position,v2((Math.cos(dir)*r),(Math.sin(dir)*r)))
-                    while(c>0){
-                        const rc=Math.min(c,100)
-                        ret.push(...this.drop_loot([{item:def,count:rc}],pos))
-                        c-=rc
-                    }
+                    this.drop_amount(id,g.amounts[id])
                 }
                 g.amounts={}
             }else if(g.def.type==="include"){

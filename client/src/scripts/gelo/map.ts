@@ -128,6 +128,7 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
                     gfx.initialize(this.scene.camera.ctx)
                     this.scene.camera.add_object(gfx)
 
+                    gfx.layer=f.layer
                     this.terrain_gfx[f.layer]=gfx
                 }
 

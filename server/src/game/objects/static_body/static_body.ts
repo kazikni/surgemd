@@ -2,6 +2,11 @@ import { Collider2D } from "common/engine/core.ts";
 import { ObjectType } from "common/scripts/others/constants.ts";
 import { SimObject } from "../../main/base.ts";
 
+export interface StaticBodyStair{
+    collider:Collider2D
+    base_collider:Collider2D
+    dest_layer:number
+}
 export class StaticBody extends SimObject{
     physical:{
         no_collision?:boolean
@@ -13,6 +18,8 @@ export class StaticBody extends SimObject{
         spawn_collider?:Collider2D
 
         collider:Collider2D
+
+        stairs?:StaticBodyStair[]
     }
     spawn_collider?:Collider2D
     constructor(){

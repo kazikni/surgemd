@@ -37,6 +37,14 @@ export class Loot extends SimObject{
 
     on_collided(obj:SimObject,dt:number){
         if(obj.object_type===ObjectType.StaticBody){
+            if((obj as StaticBody).physical.stairs){
+                for(const s of (obj as StaticBody).physical.stairs!){
+                    if(s.collider.colliding_with(this.collider)){
+                        this.manager.set_layer(this,obj.layer+s.dest_layer)
+                        return
+                    }
+                }
+            }
             if((obj as unknown as StaticBody).physical.no_collision)return
             const collisions:OverlapCollision2D[]=this.collision_collider.overlap_collisions(obj.collider)
             for(const col of collisions)v2m.sub(this.position,this.position,v2.scale(col.dir,col.pen))

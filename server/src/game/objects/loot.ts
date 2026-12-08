@@ -37,12 +37,10 @@ export class Loot extends SimObject{
 
     on_collided(obj:SimObject,dt:number){
         if(obj.object_type===ObjectType.StaticBody){
-            if((obj as StaticBody).physical.stairs){
-                for(const s of (obj as StaticBody).physical.stairs!){
-                    if(s.collider.colliding_with(this.collider)){
-                        this.manager.set_layer(this,obj.layer+s.dest_layer)
-                        return
-                    }
+            if((obj as StaticBody).physical.stairs)for(const s of (obj as StaticBody).physical.stairs!){
+                if(s.collider.colliding_with(this.collider)){
+                    this.manager.set_layer(this,obj.layer+s.dest_layer)
+                    return
                 }
             }
             if((obj as unknown as StaticBody).physical.no_collision)return
@@ -109,6 +107,7 @@ export class Loot extends SimObject{
                 this.destroy()
             }
         }
+        return false
     }
 
     on_encode_net(stream:Stream,full:boolean){

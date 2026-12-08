@@ -36,7 +36,7 @@ export interface HumanCreateArgs{
 
 export type Interactable=SimObject&{
     can_interact(user:Human):boolean
-    on_interact(user:Human):void
+    on_interact(user:Human):boolean|void|undefined
     auto_interact?(user:Human):boolean
 }
 
@@ -250,8 +250,8 @@ export class Human extends MovingBody implements InventoryOwner{
         super.on_collided(o,_dt)
         const can_interact=!this.interaction.interacted&&!this.downed&&o.id!==this.id&&!o.destroyed&&typeof (o as Interactable).can_interact==="function"&&(o as Interactable).can_interact(this)
         if(can_interact&&(this.input.interact||(this.interaction.auto_pickup&&(o as Interactable).auto_interact?.(this)))){
-            (o as Interactable).on_interact(this)
-            this.interaction.interacted=true
+            
+            this.interaction.interacted=(o as Interactable).on_interact(this)??true
         }
         switch(o.object_type){
             case ObjectType.SyncedParticle:{

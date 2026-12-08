@@ -74,6 +74,12 @@ export class Grenade extends Projectile{
 
     on_collided(obj:SimObject){
         if(obj.object_type===ObjectType.StaticBody){
+            if((obj as StaticBody).physical.stairs)for(const s of (obj as StaticBody).physical.stairs!){
+                if(s.collider.colliding_with(this.collider)){
+                    this.manager.set_layer(this,obj.layer+s.dest_layer)
+                    return
+                }
+            }
             if((obj as StaticBody).physical.no_collision)return
             const height=(obj as unknown as {def?:ObstacleDef}).def?.height
             if(height===2||(height===1&&this.zpos>=0.5))return

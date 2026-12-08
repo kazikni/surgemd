@@ -135,7 +135,7 @@ export const NormalMap:BRMapDef={
             {def:"small_house_1",count:4},
             {def:"storehouse_1",count:4},
             {def:"watchtower",count:4},
-            {def:"bunker_1",count:2},
+            {def:"bunker_1",count:200},
             {def:"shed",count:20},
             {def:map_spawns.containers,count:20},
 

@@ -395,5 +395,29 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
                 zIndex:9 
             }
         },
+        {
+            item:LoadoutItemKind.Accessory,
+            id_string:"white_hair_clip",
+            rank:ItemRank.E,
+            frame:{
+                image:"hair_clip",
+                position:v2(0,-0.2),
+                rotation:-1.1,
+                zIndex:9,
+                scale:1.7
+            }
+        },
+        {
+            item:LoadoutItemKind.Accessory,
+            id_string:"white_hair_clip_2",
+            rank:ItemRank.E,
+            frame:{
+                image:"hair_clip_2",
+                position:v2(0,-0.2),
+                rotation:-1.1,
+                zIndex:9,
+                scale:1.7
+            }
+        },
     ]
 }

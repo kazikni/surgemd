@@ -3,7 +3,7 @@ import { api, api_server, ConfigCasters, ConfigDefaultActions, ConfigDefaultValu
 import { LoadingScreenScene } from "../scenes/loading_screen.ts";
 import { MenuScene } from "../scenes/menu/scene.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts"
-import { Color, ColorM, FileManager, Language, Matrix, matrix4, Numeric, Path, StaticStream, TranslationManager, v2, Vec2 } from "common/engine/core.ts";
+import { Color, ColorM, FileManager, Language, Matrix, matrix4, Numeric, Path, random, StaticStream, TranslationManager, v2, Vec2 } from "common/engine/core.ts";
 import { ApiSettings, game_version } from "common/scripts/config/config.ts";
 import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
@@ -143,6 +143,7 @@ export class Application extends ClientApplication{
                 eyes:female?"eyes_2":"eyes_1",
                 hair:this.save.settings.get_var("loadout_hair"),
                 hair_tint:ColorM.hex2number(this.save.settings.get_var("loadout_hair_tint")),
+                accessorys:female?[random.choose(["white_hair_clip","white_hair_clip_2","white_hair_bow"])]:undefined,
                 shirt:this.save.settings.get_var("loadout_shirt"),
                 legs:this.save.settings.get_var("loadout_legs"),
                 foot:this.save.settings.get_var("loadout_foot"),
@@ -216,21 +217,7 @@ export class Application extends ClientApplication{
 
     get_theme_color(name:string):string{
         if(this.theme_colors[name])return this.theme_colors[name]
-        switch(name){
-            case "primary":
-                return this.save.settings.get_var("ui_primary_color")
-            case "secondary":
-                return this.save.settings.get_var("ui_secondary_color")
-            case "tertiary":
-                return this.save.settings.get_var("ui_tertiary_color")
-            case "positive":
-                return this.save.settings.get_var("ui_positive_color")
-            case "negative":
-                return this.save.settings.get_var("ui_negative_color")
-            case "special":
-                return this.save.settings.get_var("ui_special_color")
-        }
-        return "#ffffff"
+        return this.save.settings.get_var(`ui_${name}_color`)??"#ffffff"
     }
     show_error(error:string){
 

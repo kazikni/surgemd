@@ -43,12 +43,6 @@ export class SyncedParticle extends MovingBody{
         const effects=this.def.side_effect
         const ready=effects!==undefined&&this.action_tick>=this.action_time
         if(obj.object_type===ObjectType.StaticBody){
-            if((obj as StaticBody).physical.stairs)for(const s of (obj as StaticBody).physical.stairs!){
-                if(s.collider.colliding_with(this.collider)){
-                    this.manager.set_layer(this,obj.layer+s.dest_layer)
-                    return
-                }
-            }
             const body=obj as StaticBody&{damage?(params:DamageParams):void}
             if(ready&&body.damage&&this.collider.colliding_with(obj.collider)){
                 for(const sf of effects){

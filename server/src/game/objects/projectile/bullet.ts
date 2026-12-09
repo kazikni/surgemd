@@ -54,7 +54,7 @@ export class Bullet extends Projectile{
         this.allow_checkpoint=false
         this.net_sync_deletion=false
         this.net_sync_can_unsee=false
-        this.base_collider=new CircleCollider2D(v2(0,0),0.2)
+        this.base_collider=new CircleCollider2D(v2(0,0),0.07)
     }
 
     override on_create(args:{def?:BulletDef,ammo?:AmmoDef,critical?:boolean,angle?:number}={}){
@@ -126,16 +126,25 @@ export class Bullet extends Projectile{
 
     collide_human(obj:Human,distance_t:number){
         if(obj.dead||this.collided_with.has(obj.id)||(obj===this.owner&&!this.hit_owner))return
-        const col_body=obj.collider.overlap_line(this.old_position,this.position)
-        const col_reflect=obj.get_reflect_collider()?.overlap_line(this.old_position,this.position)
-        if(!col_body&&!col_reflect)return
-        const dist_body=col_body?v2.distance(this.old_position,col_body.point):Infinity
-        const dist_reflect=col_reflect?v2.distance(this.old_position,col_reflect.point):Infinity
-        const is_reflect=dist_reflect<dist_body
-        const chosen=(is_reflect?col_reflect:col_body)!
+        const reflect=obj.get_reflect_collider()
+        const line_body=obj.collider.overlap_line(this.old_position,this.position)
+        const line_reflect=reflect?.overlap_line(this.old_position,this.position)
+        let chosen:{
+            point:Vec2
+            dir:Vec2
+            reflect:boolean
+        }|undefined
+        if(line_body||line_reflect){
+            const dist_body=line_body?v2.distance(this.old_position,line_body.point):Infinity
+            const dist_reflect=line_reflect?v2.distance(this.old_position,line_reflect.point):Infinity
+            chosen=line_reflect&&dist_reflect<dist_body?{point:line_reflect.point,dir:line_reflect.dir,reflect:true}:{point:line_body!.point,dir:line_body!.dir,reflect:false}
+        }else if(this.collider.colliding_with(obj.collider)||(reflect&&this.collider.colliding_with(reflect))){
+            chosen={point:v2.clone(this.position),dir:v2.normalizeSafe(v2.sub(this.position,obj.position)),reflect:false}
+        }
+        if(!chosen)return
 
         this.collided_with.add(obj.id)
-        if(is_reflect){
+        if(chosen.reflect){
             this.on_hit()
             const b=this.reflect(chosen.dir,chosen.point)
             if(b){

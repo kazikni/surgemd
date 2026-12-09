@@ -140,7 +140,7 @@ export class BottomLeftModule extends UIModule<Application>{
         if(slot?.item&&slot.item.item_type!==GameItemType.melee){
             this.hand_info_container.style.visibility=""
             this.hand_info_container.style.display=""
-            this.hand_info_count.innerText=`${slot.ammo}/${(this.inventory.extended_capacity?(slot.item as GunDef).reload?.extended_capacity:(slot.item as GunDef).reload?.capacity)}`
+            this.hand_info_count.innerText=`${slot.ammo}/${(this.inventory.extended_capacity?(slot.item as GunDef).reload?.extended_capacity??(slot.item as GunDef).reload?.capacity??1:(slot.item as GunDef).reload?.capacity)}`
 
             const consume=(slot.item as GunDef).ammo_type
             if(this.last_consume_type!==consume&&consume){

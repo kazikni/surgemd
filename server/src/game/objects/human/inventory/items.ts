@@ -10,7 +10,7 @@ import { HumanAnimationType, type LootData, object_instance_type, ObjectType } f
 import { FireMode } from "common/scripts/others/item.ts";
 import { type SimObject } from "../../../main/base.ts";
 import { type Human } from "../../../objects/human/human.ts";
-import { clip_muzzle, fire_item } from "./fire.ts";
+import { fire_item } from "./fire.ts";
 import { InventoryAction, InventoryItem, type InventoryOwner, type InventorySlot, type ItemFactories, type ItemGiveExtra } from "./inventory.ts";
 import { SimObjectDamageable, type DamageParams } from "../../../objects/projectile/projectile.ts";
 
@@ -153,9 +153,8 @@ export class GunItem extends InventoryItem{
         user.actions.cancel()
         this.reloading=false
         if(consume&&this.def.reload)this.ammo=Math.max(this.ammo-(this.def.reload.ammo_consume??1),0)
-        const position=clip_muzzle(user,this.muzzle_position())
         if(this.def.dual_from)this.dual_d=!this.dual_d
-        fire_item(user,this,position,this.def)
+        fire_item(user,this,this.muzzle_position(),this.def)
         if(this.burst){
             if(this.burst.c<=0||this.ammo<=0){
                 this.burst=undefined

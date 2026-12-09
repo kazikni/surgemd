@@ -4,6 +4,7 @@ ___
 ### Mains
 * Game Code Rework
 * Spectator Record!
+* Gun Mount Pickup
 ___
 ### Menu
 * Menu Improvements

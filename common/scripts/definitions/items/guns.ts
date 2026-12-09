@@ -1638,7 +1638,7 @@ export function Guns_Default_Init():GunDef[]{
             bullet:{
                 def:{
                     damage:15,
-                    range:70,
+                    range:64,
                     falloff:0.5,
                     on_hit_explosion:"rocket_explosion",
                     speed:20,

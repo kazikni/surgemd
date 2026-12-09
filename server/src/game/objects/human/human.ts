@@ -36,7 +36,7 @@ export interface HumanCreateArgs{
 
 export type Interactable=SimObject&{
     can_interact(user:Human):boolean
-    on_interact(user:Human):boolean|void|undefined
+    on_interact(user:Human):void
     auto_interact?(user:Human):boolean
 }
 
@@ -109,7 +109,7 @@ export class Human extends MovingBody implements InventoryOwner{
     effects=new Map<number,EffectInstance&{owner?:ProjectileOwner}>()
     effects_dirty:boolean=true
 
-    interaction={enabled:true,auto_pickup:false,radius:1.1,interacted:false}
+    interaction={enabled:true,auto_pickup:false,radius:1.1,simple_interacted:false}
 
     animations:HumanAnimation[]=[]
 
@@ -230,7 +230,7 @@ export class Human extends MovingBody implements InventoryOwner{
             this.bleed_timer=0
         }
 
-        this.interaction.interacted=false
+        this.interaction.simple_interacted=false
         this.tick_physics(dt)
         this.move(dt)
 
@@ -248,10 +248,12 @@ export class Human extends MovingBody implements InventoryOwner{
 
     override on_collided(o: SimObject, _dt: number): void {
         super.on_collided(o,_dt)
-        const can_interact=!this.interaction.interacted&&!this.downed&&o.id!==this.id&&!o.destroyed&&typeof (o as Interactable).can_interact==="function"&&(o as Interactable).can_interact(this)
+        const simple_interacted=o.instance_type===object_instance_type.loot
+        let can_interact=!this.downed&&o.id!==this.id&&!o.destroyed&&typeof (o as Interactable).can_interact==="function"&&(o as Interactable).can_interact(this)
+        if(simple_interacted)can_interact=can_interact&&!this.interaction.simple_interacted
         if(can_interact&&(this.input.interact||(this.interaction.auto_pickup&&(o as Interactable).auto_interact?.(this)))){
-            
-            this.interaction.interacted=(o as Interactable).on_interact(this)??true
+            (o as Interactable).on_interact(this)
+            if(simple_interacted)this.interaction.simple_interacted=true
         }
         switch(o.object_type){
             case ObjectType.SyncedParticle:{

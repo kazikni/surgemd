@@ -107,7 +107,6 @@ export class Loot extends SimObject{
                 this.destroy()
             }
         }
-        return false
     }
 
     on_encode_net(stream:Stream,full:boolean){

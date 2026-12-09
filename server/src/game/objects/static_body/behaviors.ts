@@ -148,8 +148,8 @@ export const si_transform_into:GELComponent<TransformIntoObstacle>={
             this.transform_into=b.obstacles.indexOf(random.weight2(b.obstacles)!)
             this.interactable=false
             this.set_dirty_part()
-            if(b.give_item){
-                for(const l of this.scene.mode.get_loot(b.give_item))user.inventory.give_loot(l,true,user.position,user.layer)
+            if(b.give_item===true){
+                for(const l of this.loot)user.inventory.give_loot(l,true)
             }
             if(b.delay)this.app.clock.add_timeout(()=>transform_into(this),b.delay)
             else transform_into(this)

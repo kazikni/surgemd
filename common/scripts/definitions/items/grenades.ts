@@ -460,7 +460,7 @@ export function Grenades_Default_Init():GrenadeDef[]{
         },
         {
             id_string:"mini_nuke",
-            gravity:1.1,
+            gravity:1.3,
             radius:0.6,
             zBaseScale:2,
             zScaleAdd:1,

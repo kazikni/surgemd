@@ -627,7 +627,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
             if(g.def.droppable===false)continue
             if(g.def.type==="amount"){
                 for(const id in g.amounts){
-                    this.drop_amount(id,g.amounts[id])
+                    ret.push(...this.drop_amount(id,g.amounts[id]))
                 }
                 g.amounts={}
             }else if(g.def.type==="include"){

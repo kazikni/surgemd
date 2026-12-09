@@ -29,7 +29,7 @@ export interface ObstacleBehaviorScalable{
 export interface ObstacleBehaviorTransformInto{
     type:3,
     obstacles:(WeightDefinition&{id:string})[]
-    give_item?:LootTable
+    give_item?:LootTable|true
     sprites?:Record<number,FrameDef>
     first_particles?:{
         frame:FrameDef
@@ -176,14 +176,11 @@ export const obstacles_factory={
                     position:v2.zero()
                 }],
             },
-            /*expanded_behavior:{
+            expanded_behavior:{
                 type:3,
                 obstacles:[{id:settings.empty??"",weight:1}],
-                give_item:[{
-                    weight:1,
-                    item:weapon.id_string
-                }],
-            },*/
+                give_item:true
+            },
             loot_table:[{
                 weight:1,
                 item:weapon.id_string
@@ -357,7 +354,6 @@ export const obstacles_factory={
                 sounds:hit_sounds.heavy_metal
             },
             rotation_mode:RotationMode.limited,
-            loot_table:id,
             height:1,
             parallax:PerspetiveSizes.medium,
         },settings.o??{})

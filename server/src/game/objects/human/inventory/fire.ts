@@ -55,8 +55,9 @@ export function fire_item(user:Human,item:InventoryItem&FireState,position:Vec2,
                 const a=random.rad()
                 v2m.add(pos,pos,v2(Math.cos(a)*def.jitter_radius*0.5,Math.sin(a)*def.jitter_radius))
             }
+            
             const b:Bullet=user.scene.add_object(user.scene.make_object(object_instance_type.bullet),user.layer,undefined,{
-                position:pos,
+                position:clip_muzzle(user,pos),
                 owner:user,
                 source:item.def,
                 ammo,

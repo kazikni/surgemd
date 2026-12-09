@@ -8,6 +8,7 @@ ___
 ___
 ### Menu
 * Menu Improvements
+* Accessorys UI
 ___
 ### Items
 * Chainsaw
@@ -21,6 +22,7 @@ ___
 * Brown, Yellow And Blue Mushroom
 ___
 ### Others
+* Backpack drop
 ___
 ## Changes
 ___

@@ -18,8 +18,6 @@ export class InventoryUI extends UIModule<Application>{
     aitems!:HTMLDivElement
     iitems!:HTMLDivElement
     equipment!:HTMLDivElement
-    equipment_fixed!:HTMLDivElement
-    equipment_accessories!:HTMLDivElement
     tooltip!:HTMLDivElement
     tooltip_element?:HTMLElement
     tooltip_press_timer?:number
@@ -47,8 +45,6 @@ export class InventoryUI extends UIModule<Application>{
             <div id="ui-aitems"></div>
             <div id="ui-iitems"></div>
             <div id="ui-equipment">
-                <div class="equipment-fixed"></div>
-                <div class="equipment-accessories"></div>
             </div>
             <div id="item-tooltip">
                 <div id="item-tooltip-title"></div>
@@ -60,8 +56,6 @@ export class InventoryUI extends UIModule<Application>{
         this.aitems=this.element.querySelector("#ui-aitems") as HTMLDivElement
         this.iitems=this.element.querySelector("#ui-iitems") as HTMLDivElement
         this.equipment=this.element.querySelector("#ui-equipment") as HTMLDivElement
-        this.equipment_fixed=this.element.querySelector(".equipment-fixed") as HTMLDivElement
-        this.equipment_accessories=this.element.querySelector(".equipment-accessories") as HTMLDivElement
         this.tooltip=this.element.querySelector("#item-tooltip") as HTMLDivElement
         HideElement(this.equipment)
         this.root.parent.appendChild(this.element)
@@ -76,8 +70,7 @@ export class InventoryUI extends UIModule<Application>{
         this.items.innerHTML=""
         this.aitems.innerHTML=""
         this.iitems.innerHTML=""
-        this.equipment_fixed.innerHTML=""
-        this.equipment_accessories.innerHTML=""
+        this.equipment.innerHTML=""
         this.weapon_elements.length=0
         this.item_elements.length=0
         this.aitem_elements.clear()
@@ -369,7 +362,7 @@ export class InventoryUI extends UIModule<Application>{
         for(let i=0;i<slots.length;i++){
             const s=slots[i]
             const el=this.equipment_elements[i]
-            const parent=s.group.display===InventoryDisplay.Accessory?this.equipment_accessories:this.equipment_fixed
+            const parent=this.equipment
             if(el.parentElement!==parent)parent.appendChild(el)
             if(!this.render_equipment_slot(el,s))continue
             any=true

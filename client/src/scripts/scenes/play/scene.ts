@@ -83,6 +83,8 @@ export class PlayScene extends GameScene {
     packets_queue:Packet[]=[]
     timeout:number=10000
 
+    can_act:boolean=true
+
     constructor(app?:Application){
         super()
         if(app)this.init(app)
@@ -98,17 +100,19 @@ export class PlayScene extends GameScene {
         this.ui.init()
         this.gelo_decoder=new GELODecoder(this.gelo)
         this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
-            if(this.app.scene!==this||!this.client)return
+            if(this.app.scene!==this||!this.client||!this.can_act)return
             if(e.action==="replay_startnstop")this.toggle_record()
 
             switch(e.action){
                 case "replay_startnstop":this.toggle_record();break
                 case "escape":{
+                    this.can_act=false
                     this.app.menu_scene.popup.popup(yes_no_popup("Exit?")).then(async(v)=>{
                         if(v){
                             this.app.scene=this.app.menu_scene
                             await this.close()
                         }
+                        this.can_act=true
                     })
                     break
                 }

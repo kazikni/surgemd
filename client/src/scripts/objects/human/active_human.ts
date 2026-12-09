@@ -11,6 +11,7 @@ import { MobileUI } from "../../ui/mobile.ts";
 import { mobile } from "../../main/config.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
+import { input_popup } from "../../scenes/menu/def.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -100,8 +101,8 @@ export const active_human:GELComponent<ActiveHuman>={
         },
         _append_active(){
             if(this.active.ui)return
-            this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
-                if(e.element&&e.element!==this.app.renderer.canvas)return
+            this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,async(e:InputActionEvent)=>{
+                if((e.element&&e.element!==this.app.renderer.canvas)||!this.scene.can_act)return
                 switch(e.action){
                     case "fire":{
                         this.active.fire=true
@@ -109,6 +110,14 @@ export const active_human:GELComponent<ActiveHuman>={
                     }
                     case "fire_alt":{
                         this.active.fire_alt=true
+                        break
+                    }
+                    case "message":{
+                        if(this.app.menu_scene.popup.active.size>0)return
+                        this.scene.can_act=false
+                        const val:string=await this.app.menu_scene.popup.popup(input_popup("Exit?",undefined,undefined,50))
+                        this.scene.can_act=true
+                        if(val.length>0)this.active.actions.push({type:InputActionType.message,value:val})
                         break
                     }
                 }
@@ -185,38 +194,56 @@ export const active_human:GELComponent<ActiveHuman>={
         },
         read_input():InputData{
             const input=this.app.input
-            const actions:InputAction[]=this.active.actions.splice(0)
-            for(let i=0;i<3;i++){
-                if(input.adown.has(`weapon${i+1}`))actions.push({type:InputActionType.set_hand,hand:i})
-            }
-            for(let i=0;i<7;i++){
-                if(input.adown.has(`use_item${i+1}`)){
-                    actions.push({type:InputActionType.use_item,slot:i})
-                    break
+            if(this.scene.can_act){
+                const actions:InputAction[]=this.active.actions.splice(0)
+                for(let i=0;i<3;i++){
+                    if(input.adown.has(`weapon${i+1}`))actions.push({type:InputActionType.set_hand,hand:i})
                 }
+                for(let i=0;i<7;i++){
+                    if(input.adown.has(`use_item${i+1}`)){
+                        actions.push({type:InputActionType.use_item,slot:i})
+                        break
+                    }
+                }
+                const axis=input.axis["movement"]?.old??v2.zero()
+                const len=Numeric.clamp(v2.len(axis),0,1)
+                const canvas_rect=this.app.renderer.canvas.getBoundingClientRect()
+                const cam_s=v2(canvas_rect.width/2,canvas_rect.height/2)
+                const data:InputData={
+                    actions,
+                    movement:{
+                        dir:len>0?Math.atan2(axis.y,axis.x):0,
+                        scale:len,
+                    },
+                    rotation:v2.lookTo(cam_s,input.real_mouse_position),
+                    distance_to_aim:Numeric.clamp(v2.distance(cam_s,input.real_mouse_position)/Math.min(cam_s.x,cam_s.y),0,1),
+                    use_weapon:this.active.fire,
+                    alt_use_weapon:this.active.fire_alt,
+                    interact:input.adown.has("interact"),
+                    reload:input.adown.has("reload"),
+                    cancel:input.adown.has("cancel"),
+                    swap_guns:input.adown.has("swap_guns"),
+                    auto_fire:false,
+                }
+                this.active.mobile?.apply(data)
+                return data
             }
-            const axis=input.axis["movement"]?.old??v2.zero()
-            const len=Numeric.clamp(v2.len(axis),0,1)
-            const canvas_rect=this.app.renderer.canvas.getBoundingClientRect()
-            const cam_s=v2(canvas_rect.width/2,canvas_rect.height/2)
             const data:InputData={
-                actions,
-                movement:{
-                    dir:len>0?Math.atan2(axis.y,axis.x):0,
-                    scale:len,
-                },
-                rotation:v2.lookTo(cam_s,input.real_mouse_position),
-                distance_to_aim:Numeric.clamp(v2.distance(cam_s,input.real_mouse_position)/Math.min(cam_s.x,cam_s.y),0,1),
-                use_weapon:this.active.fire,
-                alt_use_weapon:this.active.fire_alt,
-                interact:input.adown.has("interact"),
-                reload:input.adown.has("reload"),
-                cancel:input.adown.has("cancel"),
-                swap_guns:input.adown.has("swap_guns"),
+                actions:[],
+                alt_use_weapon:false,
+                use_weapon:false,
                 auto_fire:false,
+                cancel:false,
+                distance_to_aim:0,
+                interact:false,
+                movement:{dir:0,scale:0},
+                reload:false,
+                rotation:this.rotation,
+                swap_guns:false,
             }
             this.active.mobile?.apply(data)
             return data
+            
         },
         release_active(){
             if(this.active?.below){
@@ -232,7 +259,7 @@ export const active_human:GELComponent<ActiveHuman>={
 
             if(this.active?.f1)this.app.input.listener.off(InputEventType.ActionDown,this.active.f1)
             this.active.f1=undefined
-            if(this.active?.f2)this.app.input.listener.off(InputEventType.ActionDown,this.active.f2)
+            if(this.active?.f2)this.app.input.listener.off(InputEventType.ActionUp,this.active.f2)
             this.active.f2=undefined
         },
     },

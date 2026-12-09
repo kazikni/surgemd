@@ -186,15 +186,8 @@
     bottom: 0.5vh;
     font-size: 0.75vw;
     color: var(--ui-theme-tertiary);
-    .equipment-fixed {
-        display: flex;
-        gap: 0.4vw;
-    }
-    .equipment-accessories {
-        display: flex;
-        gap: 0.4vw;
-        flex-wrap: wrap;
-    }
+    display: flex;
+    gap: 0.4vw;
     .equipment-slot {
         background: var(--ui-panel-background);
         box-shadow: var(--ui-panel-box-shadow);

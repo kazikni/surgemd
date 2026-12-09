@@ -409,7 +409,7 @@ export class CVersion extends DynamicGELComponent<MenuScene>{
 
 export class CPopup extends DynamicGELComponent<MenuScene> {
     private scene?: MenuScene;
-    private active = new Set<ActivePopup>();
+    active = new Set<ActivePopup>();
 
     constructor() {
         super();

@@ -11,7 +11,7 @@ import { Explosion } from "../objects/projectile/explosion.ts";
 import { Grenade } from "../objects/projectile/grenade.ts";
 import { Decal } from "../objects/decal.ts";
 import { SyncedParticle } from "../objects/synced_particle.ts";
-import { gelo_instance_type, Layers, object_instance_type } from "common/scripts/others/constants.ts";
+import { gelo_instance_type, object_instance_type } from "common/scripts/others/constants.ts";
 import { DamageSplash } from "../objects/damage_splash.ts";
 import { Plane } from "../objects/global/plane.ts";
 import { Parachute } from "../objects/parachute.ts";

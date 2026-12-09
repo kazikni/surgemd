@@ -47,7 +47,7 @@ export interface InputData{
     rotation:number
     distance_to_aim:number
 
-    auto_fire:boolean
+    automatic:boolean
     use_weapon:boolean
     alt_use_weapon:boolean
     interact:boolean
@@ -73,7 +73,7 @@ export class InputPacket extends Packet{
         stream.write_polar_mov2(d.movement)
             .write_rad(d.rotation)
             .write_float(d.distance_to_aim,0,1,1)
-            .write_boolean_group(d.auto_fire,d.use_weapon,d.alt_use_weapon,d.interact,d.cancel,d.reload,d.swap_guns)
+            .write_boolean_group(d.automatic,d.use_weapon,d.alt_use_weapon,d.interact,d.cancel,d.reload,d.swap_guns)
             .write_array(d.actions,(i)=>{
                 stream.write_uint8(i.type)
                 switch(i.type){
@@ -146,7 +146,7 @@ export class InputPacket extends Packet{
             movement,
             rotation,
             distance_to_aim,
-            auto_fire:bg[0],
+            automatic:bg[0],
             use_weapon:bg[1],
             alt_use_weapon:bg[2],
             interact:bg[3],

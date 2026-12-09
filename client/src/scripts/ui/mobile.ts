@@ -4,6 +4,7 @@ import { type InputData } from "common/scripts/net/input_packet.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { type Application } from "../main/app.ts";
 import { type ClientInventory } from "../objects/human/inventory.ts";
+import { SelfStateUpdate } from "../objects/human/active_human.ts";
 
 interface JoystickElement extends HTMLElement{
     active:boolean
@@ -114,9 +115,9 @@ export class MobileUI extends UIModule<Application>{
     on_update(dt:number){
         if(this.aim_timer>0)this.aim_timer-=dt
     }
-    on_signal(signal:string,content:unknown){
-        if(signal!=="inventory")return
-        const inv=content as ClientInventory
+    on_signal(signal:string,content:SelfStateUpdate){
+        if(signal!=="self_state")return
+        const inv=content.inventory as ClientInventory
         this.hand_type=inv.hand_slots.find((s)=>s.index===inv.hand_index&&s.count>0)?.item?.item_type
         if(this.hand_type===GameItemType.gun)ShowElement(this.btn_reload)
         else HideElement(this.btn_reload)
@@ -130,7 +131,7 @@ export class MobileUI extends UIModule<Application>{
         input.alt_use_weapon=false
         input.interact||=this.interact
         input.reload||=this.reload
-        input.auto_fire=true
+        input.automatic=true
         this.interact=false
         this.reload=false
     }

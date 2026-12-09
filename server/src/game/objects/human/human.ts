@@ -91,7 +91,7 @@ export class Human extends MovingBody implements InventoryOwner{
         movement:{dir:0,scale:0},
         rotation:0,
         distance_to_aim:0,
-        auto_fire:false,
+        automatic:false,
         use_weapon:false,
         alt_use_weapon:false,
         interact:false,
@@ -313,9 +313,10 @@ export class Human extends MovingBody implements InventoryOwner{
     process_input(data:InputData){
         if(this.controlled)return
         this.input.movement=data.movement
-        this.input.auto_fire=data.auto_fire
-        if(data.auto_fire||(!this.input.use_weapon&&data.use_weapon))this.input.using_item_down=true
+        this.input.automatic=data.automatic
+        if(data.automatic||(!this.input.use_weapon&&data.use_weapon))this.input.using_item_down=true
         this.input.rotation=data.rotation
+        this.interaction.auto_pickup=data.automatic
         this.input.use_weapon=data.use_weapon
         this.input.alt_use_weapon=data.alt_use_weapon
         this.input.distance_to_aim=data.distance_to_aim

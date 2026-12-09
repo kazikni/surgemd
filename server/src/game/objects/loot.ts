@@ -97,11 +97,12 @@ export class Loot extends SimObject{
         
         data.aditional=undefined
 
-        if(data.count!==remaining){
+        if(data.count!==remaining||remaining===Infinity){
             user.animations.push({type:HumanAnimationType.Pickup,item:this.app.definitions.game_items.keysString[data.item.id_string]})
             if(remaining>0){
                 this.push(random.float(0.5,1),random.rad())
                 data.count=remaining
+                this.is_new=true
                 this.set_dirty_full()
             }else {
                 this.destroy()

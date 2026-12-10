@@ -91,6 +91,7 @@ export const cc_transform_into:GELComponent<TransformIntoObstacle>={
         },
         [gel_events.net_decode](stream:Stream){
             const val=stream.read_int8()
+            this.interactable=val===-1
             if(val===-1||this.transform_into!==-1){
                 this.transform_into=val
                 return

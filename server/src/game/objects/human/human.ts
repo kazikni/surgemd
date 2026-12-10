@@ -654,7 +654,7 @@ export class Human extends MovingBody implements InventoryOwner{
         }
         if(preset.body)v.body={def:loadout.getFromString(preset.body) as LoadoutBodyDef,tint:0}
         if(preset.body_tint!==undefined)v.body.tint=preset.body_tint
-        if(preset.accessorys!==undefined)v.accessorys=preset.accessorys.map((a)=>loadout.getFromString(a) as LoadoutAccessoryDef)
+        if(preset.accessorys)v.accessorys=preset.accessorys.map((a)=>loadout.getFromString(a) as LoadoutAccessoryDef)
         if(preset.colors!==undefined){
             this.ui_colors={}
             for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)

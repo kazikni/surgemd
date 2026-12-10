@@ -1,4 +1,4 @@
-import { ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
+import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
 import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
@@ -12,6 +12,7 @@ import { mobile } from "../../main/config.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
 import { input_popup } from "../../scenes/menu/def.ts";
+import { type GameObject } from "../../main/gel.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -37,6 +38,7 @@ export type ActiveHuman=Human&{
         ui?:UIModule<Application>[]
         mobile?:MobileUI
         below:Set<BelowTarget>
+        interaction?:GameObject
 
         fire:boolean
         fire_alt:boolean
@@ -47,6 +49,7 @@ export type ActiveHuman=Human&{
     read_input():InputData
     release_active():void
     update_below():void
+    update_interaction():void
 }
 
 export const active_human:GELComponent<ActiveHuman>={
@@ -66,6 +69,7 @@ export const active_human:GELComponent<ActiveHuman>={
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
             this.update_below()
+            this.update_interaction()
             if(this.dead)return
             const input=this.read_input()
 
@@ -98,6 +102,20 @@ export const active_human:GELComponent<ActiveHuman>={
                     this.active.below.add(t)
                 }
             }
+        },
+        update_interaction(){
+            let found:GameObject|undefined
+            if(!this.dead&&!this.downed){
+                const col=new CircleCollider2D(this.position,this.interaction_radius)
+                for(const o of this.manager.cells.get_objects(col,this.layer) as GameObject[]){
+                    if(o.id===this.id||o.destroyed||!o.can_interact(this))continue
+                    found=o
+                    break
+                }
+            }
+            if(found===this.active.interaction)return
+            this.active.interaction=found
+            this.scene.ui.signal("interaction",found)
         },
         _append_active(){
             if(this.active.ui)return
@@ -241,6 +259,7 @@ export const active_human:GELComponent<ActiveHuman>={
             
         },
         release_active(){
+            if(this.active)this.active.interaction=undefined
             if(this.active?.below){
                 for(const t of this.active.below)t.set_below(false)
                 this.active.below.clear()

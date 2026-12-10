@@ -1,10 +1,12 @@
-import { v2 } from "common/engine/core.ts";
-import { HideElement, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { ColorM, v2 } from "common/engine/core.ts";
+import { Graphics2D, HideElement, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { type InputData } from "common/scripts/net/input_packet.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
+import { GameConstants, zIndexes } from "common/scripts/others/constants.ts";
 import { type Application } from "../main/app.ts";
+import { type GameObject } from "../main/gel.ts";
 import { type ClientInventory } from "../objects/human/inventory.ts";
-import { SelfStateUpdate } from "../objects/human/active_human.ts";
+import { type ActiveHuman, type SelfStateUpdate } from "../objects/human/active_human.ts";
 
 interface JoystickElement extends HTMLElement{
     active:boolean
@@ -25,10 +27,15 @@ export class MobileUI extends UIModule<Application>{
     movement={dir:0,scale:0}
     aim={angle:0,distance:0}
     aim_timer:number=0
+    aiming:boolean=false
     use_weapon:boolean=false
     interact:boolean=false
     reload:boolean=false
     hand_type?:GameItemType
+
+    human?:ActiveHuman
+    aim_line?:Graphics2D
+    aim_line_count:number=-1
 
     back_listener=()=>{
         this.app.input.emit({type:InputEventType.ActionDown,action:"escape"})
@@ -61,7 +68,7 @@ export class MobileUI extends UIModule<Application>{
             const d=(e as JoystickEvent).detail
             this.movement.dir=Math.atan2(d.y,d.x)
             this.movement.scale=Math.min(v2.len(d),1)
-            if(this.aim_timer<=0&&!this.right_joystick.active){
+            if(this.aim_timer<=0&&!this.aiming){
                 this.aim.angle=this.movement.dir
                 this.aim.distance=1
             }
@@ -73,12 +80,14 @@ export class MobileUI extends UIModule<Application>{
             const d=(e as JoystickEvent).detail
             const dist=Math.min(v2.len(d),1)
             this.aim_timer=1
+            this.aiming=true
             this.aim.angle=Math.atan2(d.y,d.x)
             this.aim.distance=dist
             this.use_weapon=this.hand_type===GameItemType.grenade||dist>0.97
         })
         this.right_joystick.addEventListener("joystickend",()=>{
             this.aim_timer=1
+            this.aiming=false
             this.use_weapon=false
         })
 
@@ -86,6 +95,7 @@ export class MobileUI extends UIModule<Application>{
         this.btn_reload.addEventListener("pointerdown",()=>{this.reload=true})
         this.load_icon(this.btn_interact,"/assets/img/menu/gui/buttons/interaction_button.svg")
         this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
+        HideElement(this.btn_interact)
         HideElement(this.btn_reload)
 
         self.addEventListener("mobile-back",this.back_listener)
@@ -101,26 +111,77 @@ export class MobileUI extends UIModule<Application>{
     on_destroy(){
         self.removeEventListener("mobile-back",this.back_listener)
         this.element.remove()
+        this.aim_line?.destroy()
+        this.aim_line=undefined
+        this.human=undefined
         document.body.classList.toggle("game-mobile-version",false)
         document.body.style.removeProperty("--ui-panel-backdrop-filter")
     }
     on_clear(){
         this.movement.scale=0
+        this.aiming=false
         this.use_weapon=false
         this.interact=false
         this.reload=false
         this.hand_type=undefined
+        if(this.aim_line)this.aim_line.visible=false
+        HideElement(this.btn_interact)
         HideElement(this.btn_reload)
     }
     on_update(dt:number){
         if(this.aim_timer>0)this.aim_timer-=dt
+        this.update_aim_line()
     }
-    on_signal(signal:string,content:SelfStateUpdate){
-        if(signal!=="self_state")return
-        const inv=content.inventory as ClientInventory
-        this.hand_type=inv.hand_slots.find((s)=>s.index===inv.hand_index&&s.count>0)?.item?.item_type
-        if(this.hand_type===GameItemType.gun)ShowElement(this.btn_reload)
-        else HideElement(this.btn_reload)
+    update_aim_line(){
+        const h=this.human
+        if(!h||h.destroyed||h.dead||!this.aiming){
+            if(this.aim_line)this.aim_line.visible=false
+            return
+        }
+        if(!this.aim_line){
+            this.aim_line=new Graphics2D()
+            this.aim_line.initialize(h.scene.camera.ctx)
+            this.aim_line.zIndex=zIndexes.UI
+            h.scene.camera.add_object(this.aim_line)
+        }
+        const count=Math.ceil(11.5/Math.max(h.active.zoom,0.1))
+        if(count!==this.aim_line_count){
+            this.aim_line_count=count
+            const ctx=this.aim_line.ctx
+            ctx.clear()
+            ctx.stroke_color=ColorM.rgba(255,255,255,140)
+            ctx.line_width=0.1
+            ctx.begin_path()
+            let x=GameConstants.humanoid.radius+0.3
+            for(let i=0;i<count;i++){
+                ctx.move_to(x,0)
+                ctx.line_to(x+0.5,0)
+                x+=1
+            }
+            ctx.stroke()
+        }
+        this.aim_line.visible=true
+        this.aim_line.layer=h.layer
+        this.aim_line.position=h.container.position
+        this.aim_line.rotation=this.aim.angle
+    }
+    on_signal(signal:string,content:unknown){
+        switch(signal){
+            case "self_state":{
+                const state=content as SelfStateUpdate
+                this.human=state.human
+                const inv=state.inventory as ClientInventory
+                this.hand_type=inv.hand_slots.find((s)=>s.index===inv.hand_index&&s.count>0)?.item?.item_type
+                if(this.hand_type===GameItemType.gun)ShowElement(this.btn_reload)
+                else HideElement(this.btn_reload)
+                break
+            }
+            case "interaction":{
+                if(content as GameObject|undefined)ShowElement(this.btn_interact)
+                else HideElement(this.btn_interact)
+                break
+            }
+        }
     }
     apply(input:InputData){
         input.movement.dir=this.movement.dir

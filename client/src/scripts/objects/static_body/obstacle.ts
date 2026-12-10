@@ -1,9 +1,10 @@
-import { v2, RotationMode, Angle, Orientation, ColorM, Numeric, Stream, random, Collider2D, Color, Tween } from "common/engine/core.ts";
+import { v2, RotationMode, Angle, Orientation, ColorM, Numeric, Stream, random, Collider2D, Color, Tween, CircleCollider2D } from "common/engine/core.ts";
 import { Container2D, Shadow2D, Sprite2D } from "common/engine/web.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { object_instance_type, zIndexes } from "common/scripts/others/constants.ts";
 import { StaticBody } from "./static_body.ts";
 import { obstacle_behaviors } from "./behaviors.ts";
+import { type Human } from "../human/human.ts";
 
 export function obstacle_rad(o:Obstacle){
     return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
@@ -32,6 +33,7 @@ export class Obstacle extends StaticBody{
 
     below:boolean=false
     below_collider?:Collider2D
+    interactable:boolean=false
     alpha_tween?:Tween<Color>
 
     constructor(){
@@ -63,6 +65,11 @@ export class Obstacle extends StaticBody{
         this.container.layer=this.layer
     }
 
+    override can_interact(user:Human):boolean{
+        if(this.destroyed||this.health?.dead)return false
+        if(!this.interactable&&!(this.def.interactDestroy&&this.health))return false
+        return new CircleCollider2D(user.position,user.interaction_radius).colliding_with(this.collider)
+    }
     can_below(col:Collider2D):boolean{
         return this.def.below!==undefined&&!this.health?.dead&&col.colliding_with(this.below_collider??this.collider)
     }
@@ -93,6 +100,7 @@ export class Obstacle extends StaticBody{
         this.physical.reflect_projectiles=this.def.reflect_bullets??false
         this.physical.passable_by_projectiles=this.def.passable_by_bullets??false
 
+        this.interactable=this.def.expanded_behavior!==undefined
         const behavior=this.def.expanded_behavior&&obstacle_behaviors[this.def.expanded_behavior.type]
         if(behavior)this.add_component(behavior)
         this.assets={

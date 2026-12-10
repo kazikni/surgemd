@@ -67,6 +67,7 @@ export class Human extends GameObject{
     dead:boolean=true
     dead_timer:number=0
     downed:boolean=false
+    interaction_radius:number=1.1
     swimming:boolean=false
     knocked:boolean=false
     controlled:boolean=false

@@ -9,6 +9,7 @@ import { GameConstants, type LootData, object_instance_type, ObjectType, zIndexe
 import { GameObject } from "../main/gel.ts";
 import { Debug_Colliders } from "../main/config.ts";
 import { c_draw_collider } from "../components/draw.ts";
+import { type Human } from "./human/human.ts";
 
 export class Loot extends GameObject{
     loot_data!:LootData
@@ -58,6 +59,9 @@ export class Loot extends GameObject{
         }
     }
 
+    override can_interact(user:Human):boolean{
+        return !this.destroyed&&this.loot_data!==undefined&&this.loot_data.count>0&&user.collider.colliding_with(this.collider)
+    }
     set_loot_data(data:LootData){
         this.loot_data=data
         this.base_collider=new CircleCollider2D(v2(0,0),GameConstants.loot.main_radius[data.item.item_type!]??0.5)

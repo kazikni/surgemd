@@ -55,6 +55,7 @@ export interface InventoryGroupDef{
     get_count?(inventory:Inventory<any>):number
     get_limit?(inventory:Inventory<any>,def:GameItem):number
     can_change?(ctx:InventoryChangeContext):boolean
+    can_auto_change?(ctx:InventoryChangeContext):boolean
     on_change?(ctx:InventoryChangeContext):void
 }
 
@@ -483,7 +484,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
                     if(g.slots.some((s)=>s.free))return true
                     if(!g.def.hand&&g.slots[0]){
                         const ctx:InventoryChangeContext={inventory:this,group:g,slot:g.slots[0],def,old:g.slots[0].item}
-                        if(g.def.can_change?g.def.can_change(ctx):default_can_change(ctx))return true
+                        if(g.def.can_change?g.def.can_change(ctx):default_can_change(ctx))return g.def.can_auto_change?.(ctx)??true
                     }
                     break
                 }

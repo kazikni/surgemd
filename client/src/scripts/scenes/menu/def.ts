@@ -4,7 +4,7 @@ import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, Sett
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
 import { LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
-import { mobile, socials } from "../../main/config.ts";
+import { is_mobile, socials } from "../../main/config.ts";
 import { FinalCredits, GamePlayOption } from "common/scripts/config/config.ts";
 import { make_credits_markdown } from "common/scripts/others/functions.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
@@ -769,7 +769,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
         },
     )
 //#if defined(is_desktop_port)
-    if(!mobile){
+    if(!is_mobile){
         play_options.push(
             {
                 type:"label",
@@ -981,7 +981,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                 },
 
 //#if defined(is_desktop_port)
-                mobile?undefined:{
+                is_mobile?undefined:{
                     id:"keybinds",
                     type:"button",
                     name:"menu.settings.keybinds",
@@ -1090,7 +1090,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                             }
                         },
 //#if defined(is_desktop_port)
-                        (mobile)?undefined:{
+                        (is_mobile)?undefined:{
                             type:"toggle",
                             tname:"settings.graphics.fullscreen",
                             var:"graphics_fullscreen",
@@ -1188,7 +1188,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                             ],
                         },
 //#if defined(is_desktop_port)
-                        (mobile)?undefined:{
+                        (is_mobile)?undefined:{
                             type:"toggle",
                             tname:"settings.ui.interactive",
                             var:"ui_interactive",

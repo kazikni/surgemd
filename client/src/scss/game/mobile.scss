@@ -23,6 +23,7 @@
     left: 65%;
 }
 #mobile-action-buttons{
+    pointer-events: auto;
     button{
         position: absolute;
         width: 12vh;

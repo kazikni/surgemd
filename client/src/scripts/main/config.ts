@@ -1,4 +1,4 @@
-import { Casters, GamepadButtonID, is_mobile, Key } from "common/engine/web.ts";
+import { Casters, GamepadButtonID,is_mobile as is_mobile_test, Key } from "common/engine/web.ts";
 import { IPLocation } from "common/engine/core.ts";
 
 export const api_server=new IPLocation("localhost",8000,false,false,"api")
@@ -40,8 +40,8 @@ export const sources={
 force_mobile=false
 block_mobile=false
 
-export const mobile=is_mobile()
-const low_graphics=mobile
+export const is_mobile=is_mobile_test()
+const low_graphics=is_mobile
 
 export const ConfigCasters=Object.freeze({
     loadout_name:Casters.toString,
@@ -128,7 +128,7 @@ export const ConfigDefaultValues={
     game_region:"na",
     game_friendly_fire:false,
     game_interpolation:true,
-    game_tank_vehicle_control:!mobile,
+    game_tank_vehicle_control:!is_mobile,
     game_client_rot:true,
     game_ammo_outline:true,
     game_ping:5,

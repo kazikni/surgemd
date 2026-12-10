@@ -149,10 +149,10 @@ export class MobileUI extends UIModule<Application>{
             this.aim_line_count=count
             const ctx=this.aim_line.ctx
             ctx.clear()
-            ctx.stroke_color=ColorM.rgba(255,255,255,140)
+            ctx.stroke_color=ColorM.mult_hsv(ColorM.hex(this.app.get_theme_color("primary")),0.95,0.6,0.95,0.9)
             ctx.line_width=0.1
             ctx.begin_path()
-            let x=GameConstants.humanoid.radius+0.3
+            let x=GameConstants.humanoid.radius+0.9
             for(let i=0;i<count;i++){
                 ctx.move_to(x,0)
                 ctx.line_to(x+0.5,0)

@@ -84,6 +84,9 @@ export function HumanInventoryLayout():InventoryGroupDef[]{
             type:"change",
             display:InventoryDisplay.Accessory,
             accept:[GameItemType.accessory],
+            can_auto_change(ctx){
+                return false
+            }
         },
     ]
 }

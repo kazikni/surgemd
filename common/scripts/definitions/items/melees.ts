@@ -12,7 +12,8 @@ export interface MeleeDef extends Definition{
     offset:Vec2
     radius:number
     damage:number
-    obstacle_multiplier?:number
+    critical_mult?:number
+    obstacle_mult?:number
     resistence_damage?:number
     fire_mode?:FireMode
 
@@ -928,7 +929,7 @@ export function Melees_Default_Init():MeleeDef[]{
             offset:v2(1,0.15),
             radius:0.4,
             damage:5,
-            obstacle_multiplier:2,
+            obstacle_mult:2,
 
             speed_mod:0.9,
             attack_delay:0.075,

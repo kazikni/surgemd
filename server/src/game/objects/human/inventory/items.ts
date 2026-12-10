@@ -264,14 +264,18 @@ export class MeleeItem extends InventoryItem{
             const d=o as SimObjectDamageable
             if(typeof d.damage!=="function"||!hb.colliding_with(o.collider))continue
             let damage=this.def.damage
-            if(o.object_type===ObjectType.StaticBody&&this.def.obstacle_multiplier!==undefined)damage*=this.def.obstacle_multiplier
+            let critical=false
+            if(o.object_type===ObjectType.StaticBody&&this.def.obstacle_mult!==undefined)damage*=this.def.obstacle_mult
+            if(o.object_type===ObjectType.Human){
+                critical=Math.random()<=user.scene.mode.rules.humans.critical_chance
+            }
             d.damage({
-                amount:damage,
+                amount:damage*(critical?this.def.critical_mult??1.25:1),
                 owner:user,
                 source:this.def,
                 position:hb.position,
                 direction:v2.lookTo(o.position,user.position),
-                critical:false,
+                critical,
                 penetration:1,
             })
         }

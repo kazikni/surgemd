@@ -15,6 +15,7 @@ ___
 * Brown Mushroom
 * Yellow Mushroom
 * Blue Mushroom
+* Melees Critical Damage
 ___
 ### Loadout
 * Small Shirts

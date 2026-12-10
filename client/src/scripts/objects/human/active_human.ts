@@ -8,11 +8,11 @@ import { ClientInventory } from "./inventory.ts";
 import { InventoryUI } from "../../ui/player/inventory.ts";
 import { apply_ui_theme } from "../../ui/theme.ts";
 import { MobileUI } from "../../ui/mobile.ts";
-import { mobile } from "../../main/config.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
 import { input_popup } from "../../scenes/menu/def.ts";
 import { type GameObject } from "../../main/gel.ts";
+import { is_mobile } from "../../main/config.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -154,7 +154,7 @@ export const active_human:GELComponent<ActiveHuman>={
             })
             this.scene.camera.position=v2.clone(this.position)
             this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a)),new BottomLeftModule()]
-            if(mobile){
+            if(is_mobile){
                 this.active.mobile=new MobileUI()
                 this.active.ui.push(this.active.mobile)
             }

@@ -1,9 +1,16 @@
-import { BaseSceneObject2D, type AbstractApplication, Scene2D, SceneGELO } from "common/engine/core.ts";
+import { BaseSceneObject2D, type AbstractApplication, Scene2D, SceneGELO, Vec2 } from "common/engine/core.ts";
 import { type GameDefinition } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 import { ModeManager } from "../modes/mode_manager.ts";
 import { type DamageSplash } from "../objects/damage_splash.ts";
 
+export interface AmbientManager{
+    get_river_force():number
+    /*get_wind?(position:Vec2):Vec2
+    get_acceleration?(position:Vec2):number
+    get_traction?(position:Vec2):number
+    get_speed?(position:Vec2):number*/
+}
 export type SimApplication={
     definitions:GameDefinition
 }&AbstractApplication
@@ -12,6 +19,7 @@ export type SimulatedScene={
     app:SimApplication
     map:SI_GameMap
     mode:ModeManager<any,any>
+    ambient?:AmbientManager
     damage_splashes:Record<number,DamageSplash[]>
     global_objects:Record<number,SimObject>
 }&Scene2D<any,any>

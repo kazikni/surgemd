@@ -113,10 +113,9 @@ export class Grenade extends Projectile{
             this.zpos_speed=Numeric.clamp(this.zpos_speed-this.def.gravity*dt,-3,3)
             this.zpos=Numeric.clamp(this.zpos+this.zpos_speed*dt,0,1)
         }else{
-            const floor=Floors[this.current_floor]
-            const drag=floor.acceleration*floor.drag
-            v2m.scale(this.velocity,this.velocity,1/(1+dt*(this.def.decays.ground_speed/drag)))
-            this.angular_velocity*=1/(1+dt*(this.def.decays.ground_rotation/drag))
+            const acc=Floors[this.current_floor].acceleration
+            v2m.scale(this.velocity,this.velocity,1/(1+dt*this.def.decays.ground_speed*acc))
+            this.angular_velocity*=1/(1+dt*this.def.decays.ground_rotation*acc)
             if(this.def.fuse?.ground){
                 this.kill()
                 return

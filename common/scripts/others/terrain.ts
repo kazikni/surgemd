@@ -504,6 +504,18 @@ export class River{
 
         return out
     }
+    static apply_width_simple(points: Vec2[],def: RiverDef): RiverPoint[] {
+        const out: RiverPoint[] = []
+        for (let i = 0; i < points.length; i++) {
+            out.push({
+                position: points[i],
+                width:def.width,
+                direction:points[i+1]?v2.from_RadAngle(v2.lookTo(points[i],points[i+1])):v2.zero(),
+                push_force:def.push_force??5
+            })
+        }
+        return out
+    }
     static apply_flow(points: RiverPoint[]) {
         for(let i = 0; i < points.length; i++){
             const prev = points[Math.max(0, i - 1)].position

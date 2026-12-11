@@ -1,13 +1,14 @@
 import { ColorM, matrix4, Numeric, random, Stream, v2, v2m } from "common/engine/core.ts";
-import { ABParticle2D, Sprite2D } from "common/engine/web.ts";
+import { ABParticle2D, AudioInstance, Sprite2D } from "common/engine/web.ts";
 import { object_instance_type, ObjectType, zIndexes } from "common/scripts/others/constants.ts";
 import { FloorKind, Floors, FloorType } from "common/scripts/others/terrain.ts";
-import { GameObject } from "../main/gel.ts";
+import { GameObject } from "../../main/gel.ts";
 
 export class Parachute extends GameObject{
     time:number=0
     lifetime:number=10
     sprite:Sprite2D=new Sprite2D()
+    fall_sound?:AudioInstance
 
     constructor(){
         super()
@@ -52,6 +53,7 @@ export class Parachute extends GameObject{
                 max_distance:30,
             })
         }
+        this.fall_sound?.stop?.()
     }
     on_tick(dt:number){
         this.time+=dt
@@ -75,6 +77,16 @@ export class Parachute extends GameObject{
         if(full){
             this.position=stream.read_pos2()
             this.lifetime=stream.read_float(0,30,2)
+            this.fall_sound=this.app.sounds.play(this.app.resources.get_sound("airdrop_fall"),{
+                on_complete:()=>{this.fall_sound=undefined},
+                position:this.position,
+                bus:"objects",
+                max_distance:20,
+                offset:this.time
+            })
+        }
+        if(this.is_new){
+            this.app.sounds.play(this.app.resources.get_sound("airdrop_chute"),{position:this.position,bus:"objects",max_distance:25})
         }
     }
 }

@@ -61,17 +61,17 @@ export class Loot extends SimObject{
             for(const river of this.scene.map.rivers){
                 if(!river.get_point_inside(this.position)?.push)continue
                 const point=river.get_closest_point(this.position)
-                if(point)v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*dt))
+                if(point)v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*(this.scene.ambient?.get_river_force?.()??1)*dt))
                 break
             }
         }
         for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as SimObject[]){
             if(obj.id!==this.id)this.on_collided(obj,dt)
         }
-        const speed=Floors[this.current_floor].speed_mult??1
-        const pos=v2.add(this.position,v2.scale(this.velocity,speed*dt))
+        const floor=Floors[this.current_floor]
+        const pos=v2.add(this.position,v2.scale(this.velocity,floor.speed_mult*dt))
         this.collision_collider.position=pos
-        v2m.scale(this.velocity,this.velocity,1/(1+dt*2.5))
+        v2m.scale(this.velocity,this.velocity,1/(1+dt*2.5*floor.traction))
         this.position=this.scene.map.clamp_collider(pos,this.base_collider)
         if(!v2.is(this.position,this.old_position)){
             this.old_position=v2.clone(this.position)

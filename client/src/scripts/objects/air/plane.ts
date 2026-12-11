@@ -21,7 +21,7 @@ export class Plane extends AirBody {
                     hotspot: v2.half_one
                 },this.app.resources)
                 this.sound = this.app.sounds.play(this.app.resources.get_sound("airdrop_plane_sfx"),{
-                    max_distance: 400,
+                    max_distance: 300,
                     position: this.position,
                     loop: true,
                     volume: 0.7
@@ -34,7 +34,7 @@ export class Plane extends AirBody {
                     hotspot: v2.half_one
                 }, this.app.resources)
                 this.sound = this.app.sounds.play(this.app.resources.get_sound("airstrike_plane_sfx"),{
-                    max_distance: 400,
+                    max_distance: 300,
                     position: this.position,
                     loop: false,
                     volume: 0.7

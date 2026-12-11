@@ -279,7 +279,9 @@ export class Human extends MovingBody implements InventoryOwner{
         if(this.movement_enabled&&this.momentary?.def.lock_movement!==true){
             const hand=this.inventory.slots[this.inventory.hand_index]?.item
             const grenade_holding=hand instanceof GrenadeItem&&hand.holding!==undefined
-            let speed=5.7*floor.speed_mult*this.get_modifier("speed")
+            let speed=5.7
+                *floor.speed_mult
+                *this.get_modifier("speed")
                 *(this.inventory.recoil?.speed??1)
                 *(this.actions.current_action?.action_speed??1)
                 *((this.inventory.slots[this.inventory.hand_index]?.item?.def as {speed_mod?:number}|undefined)?.speed_mod??1)

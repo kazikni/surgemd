@@ -14,7 +14,7 @@ import { type PlaySceneDefs } from "./scene.ts";
 import { cc_gamemap } from "../../gelo/map.ts";
 import { DamageSplash } from "../../objects/damage_splash.ts";
 import { Plane } from "../../objects/air/plane.ts";
-import { Parachute } from "../../objects/parachute.ts";
+import { Parachute } from "../../objects/air/parachute.ts";
 import { Obstacle } from "../../objects/static_body/obstacle.ts";
 import { Walls } from "../../objects/static_body/walls.ts";
 import { Building } from "../../objects/static_body/building.ts";

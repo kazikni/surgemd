@@ -1,6 +1,7 @@
 import { gel_events, GELComponent, Numeric, random, Stream } from "common/engine/core.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { GELONet, SimulatedGELO } from "../../main/base.ts";
+import { type SI_Ambient } from "./ambient.ts";
 
 export interface RainConfig{
     thunderstorm_chance:number
@@ -32,6 +33,7 @@ export type SI_Rain=SimulatedGELO&{
     rain_timer:number
     rain_state:number
 
+    ambient:SI_Ambient
     config:RainConfig
 
     set_rain(rain:number):void
@@ -56,15 +58,15 @@ export const si_rain:GELComponent<SI_Rain>={
             this.rain_timer-=dt*rules.rain_cycle
             if(this.rain_timer<=0){
                 if(this.rain===0&&this.target_rain===0){
-                    if(Math.random()<rules.rain_chance){
+                    if(Math.random()<=rules.rain_chance){
                         this.target_rain=random.float(0.1,1)
                         this.rain_state=1
                         this.thunder_storm=0
-                        if(Math.random()<rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
+                        if(Math.random()<=rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
                     }
                     this.rain_timer+=10
                 }else if(this.rain_state===2){
-                    if(Math.random()<rules.rain_stop_chance){
+                    if(Math.random()<=rules.rain_stop_chance){
                         this.target_rain=0
                     }else{
                         this.target_rain=random.float(0.1,1)
@@ -72,9 +74,9 @@ export const si_rain:GELComponent<SI_Rain>={
                     this.rain_state=1
                     this.rain_timer=random.float(5,15)
                     if(this.thunder_storm===0){
-                        if(Math.random()<rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
+                        if(Math.random()<=rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
                     }else{
-                        if(Math.random()<rules.thunderstorm_stop_chance)this.thunder_storm=0
+                        if(Math.random()<=rules.thunderstorm_stop_chance)this.thunder_storm=0
                     }
                 }
             }
@@ -91,8 +93,8 @@ export const si_rain:GELComponent<SI_Rain>={
             }
         },
         [gel_events.net_encode](stream:Stream){
-            stream.write_float(this.rain,0,1,1)
-            stream.write_float(this.thunder_storm,0,1,1)
+            stream.write_float(this.rain,0,1,2)
+            stream.write_float(this.thunder_storm,0,1,2)
         },
         [gel_events.checkpoint_encode](stream:Stream){
             stream.write_float32(this.rain)

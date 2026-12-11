@@ -61,6 +61,8 @@ export type SI_GameMap=SimulatedGELO&{
 
     generate(definition:MapDef,seed?:number,minimap_enabled?:boolean):void
 
+    add_river(river:River):River
+
 }
 export const si_gamemap:GELComponent<SI_GameMap>={
     id_string:"si_gamemap",
@@ -373,6 +375,20 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                     }
                 )
             }
+        },
+        add_river(river:River):River{
+            this.rivers.push(river)
+            for(const layer of river.layers){
+                this.terrain.add_floor({
+                    type:layer.floor,
+                    hb:layer.hb,
+                    visible:true,
+                    smooth:true,
+                    tint:layer.floor_tint,
+                    layer:layer.layer??this.default_layer,
+                })
+            }
+            return river
         }
     }
 }

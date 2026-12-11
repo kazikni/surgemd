@@ -11,6 +11,7 @@ export interface BulletDef{
     falloff?:number
     effective_range?:number
     range:number
+    range_variation?:number
     speed:number
     effect?:{id:string,time:number}[]
     tracer:{

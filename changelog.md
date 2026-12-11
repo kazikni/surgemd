@@ -24,6 +24,7 @@ ___
 * Brown, Yellow And Blue Mushroom
 ___
 ### Others
+* Bullets Range Variation - Used Into Explosions
 * Backpack drop
 * Parachute Fall And Chute Sounds
 ___

@@ -134,8 +134,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:7,
-                    speed:20,
-                    range:10,
+                    speed:12,
+                    range:7,
+                    range_variation:5,
                     tracer:tracers.black_projectile
                 },
                 count:10
@@ -175,8 +176,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:7,
-                    speed:20,
-                    range:10,
+                    speed:12,
+                    range:7,
+                    range_variation:5,
                     tracer:tracers.black_projectile
                 },
                 count:10
@@ -256,7 +258,8 @@ export function Explosions_Default_Init():ExplosionDef[]{
                 def:{
                     damage:7,
                     speed:12,
-                    range:10,
+                    range:7,
+                    range_variation:5,
                     tracer:tracers.mirv
                 },
                 count:10
@@ -304,8 +307,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:7,
-                    speed:18,
-                    range:10,
+                    speed:12,
+                    range:6,
+                    range_variation:5,
                     tracer:tracers.mirv
                 },
                 count:7
@@ -349,8 +353,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:4,
-                    speed:20,
-                    range:10,
+                    speed:12,
+                    range:7,
+                    range_variation:5,
                     tracer:tracers.black_projectile
                 },
                 count:10
@@ -391,8 +396,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:4,
-                    speed:20,
-                    range:10,
+                    speed:15,
+                    range:7,
+                    range_variation:5,
                     tracer:tracers.black_projectile
                 },
                 count:10
@@ -433,8 +439,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:30,
-                    speed:20,
+                    speed:15,
                     range:25,
+                    range_variation:10,
                     tracer:tracers.black_projectile
                 },
                 count:40
@@ -459,8 +466,9 @@ export function Explosions_Default_Init():ExplosionDef[]{
             bullet:{
                 def:{
                     damage:7,
-                    speed:20,
+                    speed:12,
                     range:25,
+                    range_variation:10,
                     tracer:tracers.black_projectile
                 },
                 count:10

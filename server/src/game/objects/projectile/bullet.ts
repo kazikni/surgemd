@@ -1,4 +1,4 @@
-import { CircleCollider2D, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { CircleCollider2D, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type AmmoDef } from "common/scripts/definitions/items/ammo.ts";
 import { type VestDef } from "common/scripts/definitions/items/equipaments.ts";
 import { type ExplosionDef } from "common/scripts/definitions/objects/explosions.ts";
@@ -63,7 +63,10 @@ export class Bullet extends Projectile{
         this.old_position=v2.clone(this.position)
         this.critical=args.critical??false
         this.ammo=args.ammo
-        if(args.def)this.set_definition(args.def)
+        if(args.def){
+            this.set_definition(args.def)
+            if(args.def.range_variation)this.max_distance+=random.float(0,args.def.range_variation)/2.5
+        }
         if(args.angle!==undefined)this.set_direction(args.angle)
     }
 

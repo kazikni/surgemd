@@ -259,7 +259,7 @@ export class BaseGELO extends BaseGEL{
     id!:string|number
     instance_type:number=0
 
-    net:string|number=0
+    net_type:string|number=0
     net_dirty:boolean=false
     net_dirty_full:boolean=false
     net_cache:boolean=true
@@ -438,7 +438,7 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         const ret:GELO[]=[]
         for(const k in this.manager.content){
             const g=this.manager.content[k]
-            if(g.net===type)ret.push(g)
+            if(g.net_type===type)ret.push(g)
         }
         return ret
     }

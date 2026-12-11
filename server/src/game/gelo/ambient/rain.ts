@@ -17,9 +17,9 @@ export const DefaultRain:RainConfig={
     thunderstorm_stop_chance:0.1,
 
     rain_cycle:1,
-    rain_lerp_speed:1,
+    rain_lerp_speed:0.1,
     rain_stop_chance:0.2,
-    rain_chance:0.01,
+    rain_chance:1,
 }
 export const DefaultSnowRain:RainConfig={
     ...DefaultRain,
@@ -43,7 +43,7 @@ export const si_rain:GELComponent<SI_Rain>={
     events:{
         [gel_events.bind](){
             this.instance_type=gelo_instance_type.rain
-            this.net=GELONet.General
+            this.net_type=GELONet.General
             this.rain=0
             this.thunder_storm=0
             this.target_rain=0
@@ -59,8 +59,8 @@ export const si_rain:GELComponent<SI_Rain>={
             if(this.rain_timer<=0){
                 if(this.rain===0&&this.target_rain===0){
                     if(Math.random()<=rules.rain_chance){
-                        this.target_rain=random.float(0.1,1)
-                        this.rain_state=1
+                        this.target_rain=1
+                        this.rain_state=random.float(0.2,1)
                         this.thunder_storm=0
                         if(Math.random()<=rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
                     }
@@ -69,7 +69,7 @@ export const si_rain:GELComponent<SI_Rain>={
                     if(Math.random()<=rules.rain_stop_chance){
                         this.target_rain=0
                     }else{
-                        this.target_rain=random.float(0.1,1)
+                        this.target_rain=random.float(0.2,1)
                     }
                     this.rain_state=1
                     this.rain_timer=random.float(5,15)
@@ -84,6 +84,7 @@ export const si_rain:GELComponent<SI_Rain>={
             const dist=Math.abs(this.target_rain-this.rain)
             if(dist>0.01){
                 this.rain=Numeric.lerp(this.rain,this.target_rain,Numeric.dt_expo_inter(rules.rain_lerp_speed*0.1,dt*rules.rain_cycle))
+                this.net_dirty=true
             }else{
                 this.rain=this.target_rain
                 if(this.rain_state===1&&this.target_rain!==0){

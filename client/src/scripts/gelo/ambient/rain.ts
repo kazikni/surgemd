@@ -183,8 +183,10 @@ export const cc_rain:GELComponent<CC_Rain>={
             this.fog_emitter.enabled=this.active
             if(this.active){
                 const len=v2.len(this.scene.camera.size)
-                this.rain_emitter.limit=this.rain*2500*len
-                this.fog_emitter.limit=this.rain*150*len
+                this.rain_emitter.limit=this.rain*11*len
+                this.fog_emitter.limit=this.rain*1.5*len
+
+                console.log(this.rain)
 
                 const sound=this.active?this.ambience_sound(this.thunder_storm):""
                 if(sound!==this.sound){

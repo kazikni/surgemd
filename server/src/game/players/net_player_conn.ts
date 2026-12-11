@@ -95,7 +95,7 @@ export class NetPlayerManager{
     get geloc():GELOEncoder<ServerGELO>{
         return this._geloc??=new GELOEncoder(this.game.sim.gelo)
             .define_group(GELONet.Start,{cache:true})
-            .define_group(GELONet.General,{cache:true,always:true})
+            .define_group(GELONet.General,{})
             .define_group(GELONet.Local,{filter:(g,args:{player:NetPlayerConn})=>(g as ServerGELO&{visible_to?:(player:NetPlayerConn)=>boolean}).visible_to?.(args.player)??true})
     }
 
@@ -160,7 +160,8 @@ export class NetPlayerManager{
         this.game.clients.finish_emit_stream(id,this.general_stream)
     }
     net_update(){
-        for(const conn of this.conns.values())conn.net_update(this.geloc)
+        this.general_encode()
+        for(const conn of this.conns.values())conn.net_update(this.geloc,this.general_stream)
         this.geloc.net_update()
     }
 

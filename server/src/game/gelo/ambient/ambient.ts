@@ -20,7 +20,7 @@ export const si_ambient:GELComponent<SI_Ambient>={
     events:{
         [gel_events.bind](){
             this.instance_type=gelo_instance_type.ambient
-            this.net=GELONet.None
+            this.net_type=GELONet.None
             if(this.scene)this.scene.ambient=this
         },
         [gel_events.tick](dt:number){

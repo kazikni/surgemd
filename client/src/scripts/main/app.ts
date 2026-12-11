@@ -18,7 +18,6 @@ export class Application extends ClientApplication{
     play_scene!:PlayScene
 
     loaded:boolean=false
-    intro?:Promise<void>
 
     definitions:GameDefinition=new GameDefinition()
     fs:FileManager
@@ -80,13 +79,14 @@ export class Application extends ClientApplication{
 
         await this.loading_scene.preload_loading_screens(sources.loading_screens)
 
+        let intro:Promise<void>|undefined
         if(this.save.settings.get_var("ui_show_intro")){
             const initial_screen=new InitialScreenScene(sources.intro)
             await initial_screen.init(this)
             this.scene=initial_screen
             await initial_screen.show()
-            this.intro=initial_screen.finish().then(()=>{
-                this.intro=undefined
+            intro=initial_screen.finish().then(()=>{
+                intro=undefined
                 if(this.scene===initial_screen)this.scene=this.loading_scene
             })
         }else{
@@ -109,6 +109,7 @@ export class Application extends ClientApplication{
         await this.play_scene.init(this)
         this.loaded=true
 
+        await intro
         const params=new URLSearchParams(location.search)
         const kind=(params.get("play")??"none")
         if(kind!=="none"){
@@ -120,7 +121,6 @@ export class Application extends ClientApplication{
                 settings:map?{map:{def:map}}:{},
             },undefined,params.get("record")==="true")
         }else{
-            await this.intro
             this.scene=this.menu_scene
         }
     }
@@ -134,7 +134,6 @@ export class Application extends ClientApplication{
         switch(kind){
             case "replay":
                 await game.replay_initialize(options as ReplayGameOptions)
-                await this.intro
                 this.scene=game
                 return
             case "worker":
@@ -161,7 +160,6 @@ export class Application extends ClientApplication{
                 foot:this.save.settings.get_var("loadout_foot"),
             }
         })
-        await this.intro
         this.scene=game
     }
 

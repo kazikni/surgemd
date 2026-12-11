@@ -36,7 +36,7 @@ export enum GELONet{
 export type SimulatedGELO=SceneGELO&{
     app:SimApplication
     scene:SimulatedScene
-    net:GELONet
+    net_type:GELONet
     net_dirty:boolean
 }
 

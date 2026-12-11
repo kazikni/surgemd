@@ -69,7 +69,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
     events:{
         [gel_events.bind]:function(){
             this.instance_type=gelo_instance_type.map
-            this.net=GELONet.Start
+            this.net_type=GELONet.Start
             this.terrain=new TerrainManager()
             this.seed=0
             this.size=v2.zero()

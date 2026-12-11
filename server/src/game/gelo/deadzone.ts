@@ -154,7 +154,7 @@ export const si_deadzone: GELComponent<SI_Deadzone> = {
     events: {
         [gel_events.bind]: function () {
             this.instance_type=gelo_instance_type.deadzone
-            this.net=GELONet.General
+            this.net_type=GELONet.General
             this.state=DeadzoneState.Deenabled
             this.position=v2.zero()
             this.radius=100

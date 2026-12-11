@@ -124,7 +124,7 @@ export class Obstacle extends StaticBody{
             this.app.sounds.play(this.assets.sounds.break,{
                 position:this.position,
                 max_distance:15,
-                bus:"obstacles",
+                bus:"objects",
             })
         }
         const ac=random.int(8,10)

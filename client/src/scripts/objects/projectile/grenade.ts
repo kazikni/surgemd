@@ -108,7 +108,7 @@ export class Grenade extends GameObject{
                 position:this.position,
                 max_distance:15,
                 volume:0.4,
-                bus:"explosions",
+                bus:"objects",
             })
         }
         if(floor?.floor_kind===FloorKind.Liquid){

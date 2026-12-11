@@ -69,9 +69,9 @@ export class Explosion extends GameObject{
         const floor=Floors[map.terrain.get_floor_type(this.position,this.layer,FloorType.Void) as FloorType]
         const liquid=floor?.floor_kind===FloorKind.Liquid
         this.app.sounds.play(this.app.resources.get_sound(this.def.assets.liquid_sound&&liquid?this.def.assets.liquid_sound:this.def.assets.sound),{
-            position:v2.clone(this.position),
+            position:this.position,
             max_distance:150,
-            bus:"explosions",
+            bus:"objects",
         })
         if(liquid){
             for(let i=0;i<5;i++){

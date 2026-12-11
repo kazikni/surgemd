@@ -36,6 +36,7 @@ export class Parachute extends GameObject{
             this.app.sounds.play(this.app.resources.get_sound("airdrop_landed_liquid"),{
                 position:v2.clone(this.position),
                 max_distance:30,
+                bus:"objects"
             })
             for(let i=0;i<7;i++){
                 this.scene.particles.add_particle(new ABParticle2D({
@@ -51,6 +52,7 @@ export class Parachute extends GameObject{
             this.app.sounds.play(this.app.resources.get_sound("airdrop_landed"),{
                 position:v2.clone(this.position),
                 max_distance:30,
+                bus:"objects"
             })
         }
         this.fall_sound?.stop?.()

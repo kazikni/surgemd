@@ -147,7 +147,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:15,
                 volume:0.7,
-                bus:"humans",
+                bus:"objects",
             })
         }
         if(h.weapon_assets.cycle)a.cycle_sound_time=cycle_time
@@ -186,7 +186,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:12,
                 volume:0.7,
-                bus:"humans",
+                bus:"objects",
             })
         }
     },
@@ -201,7 +201,7 @@ export const DefaultHumanModes={
             h.action.sound=h.app.sounds.play(sound,{
                 position:h.position,
                 max_distance:10,
-                bus:"humans",
+                bus:"objects",
                 on_complete:()=>{
                     h.action.sound=undefined
                 },
@@ -229,7 +229,7 @@ export const DefaultHumanModes={
             h.action.sound=h.app.sounds.play(sound,{
                 position:h.position,
                 max_distance:10,
-                bus:"humans",
+                bus:"objects",
                 on_complete:()=>{
                     h.action.sound=undefined
                 },
@@ -296,7 +296,7 @@ export const DefaultHumanModes={
         h.app.sounds.play(h.app.resources.get_sound("shield_break"),{
             position:v2.clone(h.position),
             max_distance:30,
-            bus:"humans",
+            bus:"objects",
         })
         const shield=h.particles.find((p)=>p.sprite instanceof Sprite2D&&p.sprite.frame?.id==="human_shield")
         if(shield)shield.lifetime=0
@@ -306,7 +306,7 @@ export const DefaultHumanModes={
             h.app.sounds.play(h.app.resources.get_sound(sound??"human_metal_hit"),{
                 position:h.position,
                 max_distance:20,
-                bus:"humans",
+                bus:"objects",
             })
         }else if(h.shield){
             let shield=h.particles.find((p)=>p.sprite instanceof Sprite2D&&p.sprite.frame?.id==="human_shield")
@@ -322,7 +322,7 @@ export const DefaultHumanModes={
             h.app.sounds.play(h.app.resources.get_sound("human_hit_shield"),{
                 position:h.position,
                 max_distance:17,
-                bus:"humans",
+                bus:"objects",
             })
         }else{
             const tint=random.choose([ColorM.rgba(170,10,40),ColorM.rgba(255,10,40)])
@@ -361,7 +361,7 @@ export const DefaultHumanModes={
             h.app.sounds.play(h.app.resources.get_sound(sound??(critical?"human_headshot":`human_hit_${random.int(1,2)}`)),{
                 position:h.position,
                 max_distance:17,
-                bus:"humans",
+                bus:"objects",
             })
         }
     },
@@ -429,7 +429,7 @@ export const DefaultHumanModes={
             position:h.position,
             max_distance:50,
             volume:0.7,
-            bus:"humans",
+            bus:"objects",
         })
         h.action.emote_time=5
         h.sprites.emote_container.visible=true
@@ -455,7 +455,7 @@ export const DefaultHumanModes={
             position:h.position,
             max_distance:50,
             volume:0.7,
-            bus:"humans",
+            bus:"objects",
             on_complete:()=>{
                 if(h.action.emote_sound===sound)h.action.emote_sound=undefined
             },
@@ -502,6 +502,6 @@ export const DefaultHumanModes={
             [GameItemType.scope]:"scope_pickup",
             [GameItemType.accessory]:"accessory_pickup",
         } as Partial<Record<number,string>>)[item.item_type!]??"")
-        if(sound)h.app.sounds.play(sound,{bus:"humans",position:h.position,max_distance:9})
+        if(sound)h.app.sounds.play(sound,{bus:"objects",position:h.position,max_distance:9})
     }
 }

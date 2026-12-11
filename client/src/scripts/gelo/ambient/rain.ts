@@ -147,7 +147,7 @@ export const cc_rain:GELComponent<CC_Rain>={
                             alpha:random.float(20,30),
                             hotspot:v2.half_one,
                             layer:Layers.Normal,
-                            zIndex:zIndexes.SyncedParticle,
+                            zIndex:zIndexes.Rain1,
                             scale:20,
                             tint:0xaaaacc,
                             position
@@ -185,8 +185,6 @@ export const cc_rain:GELComponent<CC_Rain>={
                 const len=v2.len(this.scene.camera.size)
                 this.rain_emitter.limit=this.rain*11*len
                 this.fog_emitter.limit=this.rain*1.5*len
-
-                console.log(this.rain)
 
                 const sound=this.active?this.ambience_sound(this.thunder_storm):""
                 if(sound!==this.sound){

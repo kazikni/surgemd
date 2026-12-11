@@ -42,13 +42,6 @@ export class Application extends ClientApplication{
         this.sounds.create_bus("music")
         this.sounds.create_bus("ambient")
         this.sounds.create_bus("objects")
-        this.sounds.create_bus("humans")
-        this.sounds.create_bus("obstacles")
-        this.sounds.create_bus("explosions")
-
-        this.sounds.register_reverb("underground",this.sounds.create_impulse(1.8,3),{volume:0.6})
-        this.sounds.set_reverb_level("underground",0,0)
-        for(const b of ["objects","humans","obstacles","explosions"])this.sounds.get_bus(b).reverbs.push("underground")
 
         this.sounds.create_controller("music","music")
         this.sounds.create_controller("ambient","ambient")

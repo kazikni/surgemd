@@ -24,7 +24,8 @@ export class Plane extends AirBody {
                     max_distance: 300,
                     position: this.position,
                     loop: true,
-                    volume: 0.7
+                    volume: 0.7,
+                    bus:"objects",
                 })
                 break
             case 1:
@@ -37,7 +38,8 @@ export class Plane extends AirBody {
                     max_distance: 300,
                     position: this.position,
                     loop: false,
-                    volume: 0.7
+                    volume: 0.7,
+                    bus:"objects",
                 })
                 break
         }

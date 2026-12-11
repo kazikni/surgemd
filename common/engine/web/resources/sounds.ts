@@ -2,15 +2,15 @@ import { SignalManager } from "../../core/math/utils.ts"
 import { v2, Vec2 } from "../../core/math/vec2.ts"
 import { type Sound } from "./resources.ts";
 
-export interface ReverbDef{
+export interface ReverbOptions{
+    sound:Sound
     volume?:number
     echo_volume?:number
     echo_delay?:number
     echo_lowpass?:number
     stereo_spread?:number
 }
-export type ReverbRef=Sound|string
-export type ReverbSend=ReverbRef|{reverb:ReverbRef,volume?:number}
+export type ReverbSend=Sound|ReverbOptions
 
 export interface SoundPlaybackOptions{
     volume?: number
@@ -34,10 +34,6 @@ export interface SoundPlaybackOptions{
     on_complete?:()=>void
     on_stop?:()=>void
 }
-export function reverb_name(send:ReverbSend):string{
-    const ref=typeof send==="object"&&"reverb" in send?send.reverb:send as ReverbRef
-    return typeof ref==="string"?ref:ref.id
-}
 export enum VoiceState{
     free,
     playing,
@@ -47,12 +43,19 @@ const SMOOTH_TIME=0.015
 const STOP_FADE=0.05
 const CULL_MAX_DURATION=3
 
+interface ReverbChain{
+    nodes:AudioNode[]
+    echo?:GainNode
+    ir_duration:number
+    echo_delay:number
+    stereo_spread:number
+}
+
 export class AudioBus {
     name:string
     gain:GainNode
     compressor?:DynamicsCompressorNode
     volume=1
-    reverbs:ReverbSend[]=[]
 
     constructor(public ctx: AudioContext, public destination: AudioNode,name: string) {
         this.name = name
@@ -89,66 +92,6 @@ export class AudioBus {
     }
 }
 
-export class Reverb{
-    input:GainNode
-    output:GainNode
-    convolver:ConvolverNode
-    echo_gain?:GainNode
-    echo_lowpass?:BiquadFilterNode
-    echo_delay?:DelayNode
-    stereo_delay?:DelayNode
-    merger?:ChannelMergerNode
-    level:number=1
-
-    constructor(public ctx:AudioContext,public name:string,impulse:AudioBuffer,public def:ReverbDef,destination:AudioNode){
-        this.input=ctx.createGain()
-        this.output=ctx.createGain()
-        this.output.gain.value=def.volume??1
-        this.convolver=ctx.createConvolver()
-        this.convolver.buffer=impulse
-        this.input.connect(this.convolver)
-
-        if(def.echo_volume){
-            this.echo_gain=ctx.createGain()
-            this.echo_gain.gain.value=def.echo_volume
-            this.echo_lowpass=ctx.createBiquadFilter()
-            this.echo_lowpass.type="lowpass"
-            this.echo_lowpass.frequency.value=def.echo_lowpass??3000
-            this.echo_delay=ctx.createDelay(Math.max(def.echo_delay??0.01,0.01))
-            this.echo_delay.delayTime.value=def.echo_delay??0.01
-            this.convolver.connect(this.echo_gain)
-            this.echo_gain.connect(this.echo_lowpass)
-            this.echo_lowpass.connect(this.echo_delay)
-            this.echo_delay.connect(this.convolver)
-        }
-        if(def.stereo_spread&&impulse.numberOfChannels===1){
-            this.stereo_delay=ctx.createDelay(def.stereo_spread)
-            this.stereo_delay.delayTime.value=def.stereo_spread
-            this.merger=ctx.createChannelMerger(2)
-            this.convolver.connect(this.merger,0,0)
-            this.convolver.connect(this.stereo_delay)
-            this.stereo_delay.connect(this.merger,0,1)
-            this.merger.connect(this.output)
-        }else{
-            this.convolver.connect(this.output)
-        }
-        this.output.connect(destination)
-    }
-    set_level(level:number,fade:number=0.1){
-        level=Math.max(0,level)
-        if(level===this.level)return
-        this.level=level
-        const now=this.ctx.currentTime
-        this.output.gain.cancelScheduledValues(now)
-        this.output.gain.setTargetAtTime((this.def.volume??1)*level,now,Math.max(fade,0.001)/3)
-    }
-    destroy(){
-        for(const n of [this.input,this.convolver,this.echo_gain,this.echo_lowpass,this.echo_delay,this.stereo_delay,this.merger,this.output]){
-            try{n?.disconnect()}catch{}
-        }
-    }
-}
-
 export class SpatialAudioSystem {
     listener_position:Vec2=v2(0,0)
     compute_pan(source:Vec2,maxDistance:number):number{
@@ -174,7 +117,7 @@ export class AudioInstance {
     source?: AudioBufferSourceNode
     gain: GainNode
     pan: StereoPannerNode
-    sends: GainNode[]=[]
+    reverbs: ReverbChain[]=[]
 
     id:number=0
 
@@ -234,22 +177,13 @@ export class AudioInstance {
         }
 
         this.pan.connect(bus.gain)
-        const sends=[...(options.reverbs??[])]
-        for(const s of bus.reverbs){
-            if((this.engine.reverb_levels[reverb_name(s)]??1)>0)sends.push(s)
-        }
-        const used=new Set<string>()
-        for(const s of sends){
-            const name=reverb_name(s)
-            if(used.has(name))continue
-            used.add(name)
-            const reverb=this.engine.get_reverb(typeof s==="object"&&"reverb" in s?s.reverb:s as ReverbRef,bus)
-            if(!reverb)continue
-            const send=this.ctx.createGain()
-            send.gain.value=typeof s==="object"&&"reverb" in s?(s.volume??1):1
-            this.pan.connect(send)
-            send.connect(reverb.input)
-            this.sends.push(send)
+        const used=new Set<Sound>()
+        for(const r of options.reverbs??[]){
+            const opts:ReverbOptions="sound" in r?r:{sound:r}
+            if(used.has(opts.sound))continue
+            used.add(opts.sound)
+            const chain=this.create_reverb(opts,bus.gain)
+            if(chain)this.reverbs.push(chain)
         }
 
         const source=this.ctx.createBufferSource()
@@ -275,6 +209,78 @@ export class AudioInstance {
         source.start(this.started_at,this.slice_start+this.offset,this.loop?undefined:(this.slice_duration-this.offset))
     }
 
+    create_reverb(opts:ReverbOptions,destination:AudioNode):ReverbChain|undefined{
+        const impulse=this.engine.sound_buffer(opts.sound)
+        if(!impulse)return
+        const ctx=this.ctx
+        const stereo_spread=impulse.numberOfChannels===1?(opts.stereo_spread??0):0
+        const echo_delay=opts.echo_volume?Math.max(opts.echo_delay??0.01,0.01):0
+
+        const input=ctx.createGain()
+        input.gain.value=(opts.volume??1)*(opts.sound.volume??1)
+        if(stereo_spread){
+            input.channelCount=1
+            input.channelCountMode="explicit"
+        }
+        const convolver=ctx.createConvolver()
+        convolver.buffer=impulse
+        this.pan.connect(input)
+        input.connect(convolver)
+        const chain:ReverbChain={nodes:[input,convolver],ir_duration:impulse.duration,echo_delay,stereo_spread}
+
+        if(opts.echo_volume){
+            const echo=ctx.createGain()
+            echo.gain.value=opts.echo_volume
+            const lowpass=ctx.createBiquadFilter()
+            lowpass.type="lowpass"
+            lowpass.frequency.value=opts.echo_lowpass??3000
+            const delay=ctx.createDelay(echo_delay)
+            delay.delayTime.value=echo_delay
+            convolver.connect(echo)
+            echo.connect(lowpass)
+            lowpass.connect(delay)
+            delay.connect(convolver)
+            chain.echo=echo
+            chain.nodes.push(echo,lowpass,delay)
+        }
+        if(stereo_spread){
+            const spread=ctx.createDelay(stereo_spread)
+            spread.delayTime.value=stereo_spread
+            const merger=ctx.createChannelMerger(2)
+            convolver.connect(merger,0,0)
+            convolver.connect(spread)
+            spread.connect(merger,0,1)
+            merger.connect(destination)
+            chain.nodes.push(spread,merger)
+        }else{
+            convolver.connect(destination)
+        }
+        return chain
+    }
+    release_reverbs(immediate:boolean){
+        const chains=this.reverbs
+        this.reverbs=[]
+        if(chains.length===0)return
+        const kill=(c:ReverbChain)=>{
+            for(const n of c.nodes){
+                try{n.disconnect()}catch{}
+            }
+        }
+        if(immediate){
+            for(const c of chains)kill(c)
+            return
+        }
+        const now=this.ctx.currentTime
+        let tail=0
+        for(const c of chains){
+            c.echo?.gain.setValueAtTime(0,now+c.ir_duration)
+            tail=Math.max(tail,c.ir_duration*2+c.echo_delay+c.stereo_spread)
+        }
+        setTimeout(()=>{
+            for(const c of chains)kill(c)
+        },(tail+0.1)*1000)
+    }
+
     compute_volume(): number {
         let volume=this.base_volume*(this.controller?.volume??1)
         if (this.spatial && this.position){
@@ -286,15 +292,14 @@ export class AudioInstance {
         if(this.state !== VoiceState.playing)return
         const volume=this.compute_volume()
         const pan=this.spatial&&this.position?this.engine.spatial.compute_pan(this.position,this.max_distance):0
+        const now=this.ctx.currentTime
         if(immediate){
-            const now=this.ctx.currentTime
             this.gain.gain.cancelScheduledValues(now)
             this.gain.gain.setValueAtTime(volume,now)
             this.pan.pan.cancelScheduledValues(now)
             this.pan.pan.setValueAtTime(pan,now)
             return
         }
-        const now=this.ctx.currentTime
         this.gain.gain.setTargetAtTime(volume,now,SMOOTH_TIME)
         this.pan.pan.setTargetAtTime(pan,now,SMOOTH_TIME)
     }
@@ -305,7 +310,7 @@ export class AudioInstance {
         if(this.state===VoiceState.free)return
         const source=this.source
         if(!source){
-            this.finish(false)
+            this.finish(false,immediate)
             return
         }
         if(immediate||fade<=0){
@@ -314,7 +319,7 @@ export class AudioInstance {
                 source.onended=null
                 source.stop()
             }catch{}
-            this.finish(false)
+            this.finish(false,true)
             return
         }
         if(this.stopping)return
@@ -332,7 +337,7 @@ export class AudioInstance {
             this.finish(false)
         }
     }
-    finish(completed:boolean=true) {
+    finish(completed:boolean=true,immediate:boolean=false) {
         if(this.state === VoiceState.free)return
 
         this.state=VoiceState.free
@@ -347,10 +352,7 @@ export class AudioInstance {
             try{this.source.disconnect()}catch{}
             this.source=undefined
         }
-        for(const s of this.sends){
-            try{s.disconnect()}catch{}
-        }
-        this.sends.length=0
+        this.release_reverbs(immediate)
         try{this.pan.disconnect()}catch{}
 
         if(this.controller?.voice===this)this.controller.voice=undefined
@@ -451,10 +453,7 @@ export class AudioEngine {
 
     controllers:Partial<Record<string,SoundController>>={}
 
-    reverb_defs=new Map<string,{impulse:AudioBuffer,def:ReverbDef}>()
-    reverbs=new Map<string,Reverb>()
-    reverb_levels:Record<string,number>={}
-    private slice_cache=new WeakMap<Sound,AudioBuffer>()
+    private buffer_cache=new WeakMap<Sound,AudioBuffer>()
     private warned_buses=new Set<string>()
 
     constructor() {
@@ -545,46 +544,10 @@ export class AudioEngine {
         return new AudioInstance(this,this.ctx)
     }
 
-    register_reverb(name:string,impulse:Sound|AudioBuffer,def:ReverbDef={}){
-        const buffer=impulse instanceof AudioBuffer?impulse:this.sound_to_buffer(impulse)
-        if(!buffer)return
-        for(const [k,r] of this.reverbs){
-            if(r.name===name){
-                r.destroy()
-                this.reverbs.delete(k)
-            }
-        }
-        this.reverb_defs.set(name,{impulse:buffer,def})
-    }
-    get_reverb(ref:ReverbRef,bus:AudioBus):Reverb|undefined{
-        let name:string
-        if(typeof ref==="string"){
-            name=ref
-        }else{
-            name=ref.id
-            if(!this.reverb_defs.has(name))this.register_reverb(name,ref)
-        }
-        const data=this.reverb_defs.get(name)
-        if(!data)return
-        const key=`${name}|${bus.name}`
-        let reverb=this.reverbs.get(key)
-        if(!reverb){
-            reverb=new Reverb(this.ctx,name,data.impulse,data.def,bus.gain)
-            reverb.set_level(this.reverb_levels[name]??1,0)
-            this.reverbs.set(key,reverb)
-        }
-        return reverb
-    }
-    set_reverb_level(name:string,level:number,fade:number=0.1){
-        this.reverb_levels[name]=level
-        for(const r of this.reverbs.values()){
-            if(r.name===name)r.set_level(level,fade)
-        }
-    }
-    sound_to_buffer(sound:Sound):AudioBuffer|undefined{
+    sound_buffer(sound:Sound):AudioBuffer|undefined{
         if(!sound.buffer)return
         if(!sound.slice)return sound.buffer
-        const cached=this.slice_cache.get(sound)
+        const cached=this.buffer_cache.get(sound)
         if(cached)return cached
         const src=sound.buffer
         const start=Math.floor(sound.slice.start*src.sampleRate)
@@ -593,10 +556,10 @@ export class AudioEngine {
         for(let c=0;c<src.numberOfChannels;c++){
             out.copyToChannel(src.getChannelData(c).subarray(start,start+length),c)
         }
-        this.slice_cache.set(sound,out)
+        this.buffer_cache.set(sound,out)
         return out
     }
-    create_impulse(duration:number=2,decay:number=3,channels:number=2):AudioBuffer{
+    create_impulse(id:string,duration:number=2,decay:number=3,channels:number=2):Sound{
         const rate=this.ctx.sampleRate
         const length=Math.max(1,Math.floor(duration*rate))
         const buffer=this.ctx.createBuffer(channels,length,rate)
@@ -606,7 +569,7 @@ export class AudioEngine {
                 data[i]=(Math.random()*2-1)*Math.pow(1-i/length,decay)
             }
         }
-        return buffer
+        return {id,src:id,volume:1,buffer}
     }
 
     update() {

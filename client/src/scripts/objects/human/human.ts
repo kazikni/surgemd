@@ -638,6 +638,7 @@ export class Human extends GameObject{
                     max_distance:15,
                     volume:0.3,
                     bus:"objects",
+                    on_complete:()=>w.footstep_sound=undefined
                 })
             }
             if(def.floor_kind===FloorKind.Liquid){
@@ -811,7 +812,7 @@ export class Human extends GameObject{
                 if(this.weapon_assets.cycle)a.sound=this.app.sounds.play(this.weapon_assets.cycle,{
                     position:this.position,
                     max_distance:9,
-                    bus:"humans",
+                    bus:"objects",
                     on_complete:()=>{
                         a.sound=undefined
                     },
@@ -910,7 +911,7 @@ export class Human extends GameObject{
             this.app.sounds.play(audio,{
                 position:v2.clone(this.position),
                 max_distance:10,
-                bus:"humans",
+                bus:"objects",
             })
         },0.75)
     }
@@ -978,7 +979,7 @@ export class Human extends GameObject{
                     this.action.sound=this.app.sounds.play(this.weapon_assets.switch,{
                         position:this.position,
                         max_distance:9,
-                        bus:"humans",
+                        bus:"objects",
                         delay:0.4,
                         on_complete:()=>{
                             this.action.sound=undefined
@@ -1020,7 +1021,7 @@ export class Human extends GameObject{
                     position:v2.clone(this.position),
                     max_distance:7,
                     volume:0.7,
-                    bus:"humans",
+                    bus:"objects",
                 })
             }
             if(def.target?.tint!==undefined){
@@ -1035,10 +1036,10 @@ export class Human extends GameObject{
             if(e.def.target?.tint!==undefined)tint_changed=true
             if(e.def.assets?.sounds?.when_remove){
                 this.app.sounds.play(this.app.resources.get_sound(e.def.assets.sounds.when_remove),{
-                    position:v2.clone(this.position),
+                    position:this.position,
                     max_distance:7,
                     volume:0.7,
-                    bus:"humans",
+                    bus:"objects",
                 })
             }
         }

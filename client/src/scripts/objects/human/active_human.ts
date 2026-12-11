@@ -1,4 +1,5 @@
 import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
+import { Layers } from "common/scripts/others/constants.ts";
 import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
@@ -66,6 +67,7 @@ export const active_human:GELComponent<ActiveHuman>={
             if(this.scene.active!==(this as unknown))return
             const cam=this.scene.camera
             cam.layer=this.layer
+            this.app.sounds.set_reverb_level("underground",this.layer<=Layers.Underground?1:0,0.3)
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
             this.update_below()
@@ -259,6 +261,7 @@ export const active_human:GELComponent<ActiveHuman>={
             
         },
         release_active(){
+            this.app.sounds.set_reverb_level("underground",0,0.3)
             if(this.active)this.active.interaction=undefined
             if(this.active?.below){
                 for(const t of this.active.below)t.set_below(false)

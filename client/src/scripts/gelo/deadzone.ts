@@ -52,7 +52,7 @@ export const cc_deadzone: GELComponent<CC_Deadzone> = {
             this.sprite.initialize(this.scene.camera.ctx)
             this.scene.camera.add_object(this.sprite)
 
-            this.ambience_controller = this.app.sounds.create_controller("ambience")
+            this.ambience_controller = this.app.sounds.create_controller("ambient",`gelo_${this.id}`)
             this.ambience_sound = this.app.resources.get_sound("deadzone_ambience")
 
             this.set_current(DeadzoneState.Deenabled, v2(0, 0), 10)

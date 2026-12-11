@@ -28,7 +28,7 @@ export class MenuScene extends Scene{
     override async on_init(){
         super.on_init()
 
-        await this.app.resources.load_sound("menu_music",{src:sources.menu_music})
+        await this.app.resources.load_sound("menu_music",{src:sources.menu_music},this.app.loading_scene.set_current)
 
         this.background=new CBackgrounds(backgrounds.city_river)
         this.gel.add_component(this.background)

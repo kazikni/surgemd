@@ -4,12 +4,36 @@ import "../scss/main.scss"
 import { FetchFileManager } from "common/engine/core.ts";
 import { is_mobile } from "./main/config.ts";
 
+async function requestImmersive() {
+    const el = document.documentElement;
+    if (!document.fullscreenElement) {
+        if (el.requestFullscreen) {
+            await el.requestFullscreen({ navigationUI: "hide" });
+        } else if ((el as any).webkitRequestFullscreen) {
+            await (el as any).webkitRequestFullscreen();
+        }
+    }
+    if ((window as any).Capacitor?.Plugins?.StatusBar) {
+        try {
+            await (window as any).Capacitor.Plugins.StatusBar.hide();
+        } catch {}
+    }
+}
+//#if defined(is_web_port)
+if(is_mobile){
+    document.addEventListener("touchstart", requestImmersive);
+    document.addEventListener("visibilitychange", async () => {
+        if ((!document.hidden)) {
+            await requestImmersive();
+        }
+    })
+}
+//#if defined(is_web_port)
+
 const canvas=document.querySelector("#game-canvas") as HTMLCanvasElement
 const renderer=new WebglRenderer(canvas)
 const app = new Application(new FetchFileManager(),renderer)
 app.bind()
 app.mainloop(true)
 
-if(is_mobile)
-
-if((import.meta as unknown as {env?:{DEV?:boolean}}).env?.DEV)(globalThis as unknown as {app:Application}).app=app
+globalThis.app=app

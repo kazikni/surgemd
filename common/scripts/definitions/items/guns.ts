@@ -253,7 +253,7 @@ export const guns_factory={
             },
             recoil:{
                 duration:0.2,
-                speed:0.55
+                speed:0.6
             },
 
             case_particle:{
@@ -332,7 +332,7 @@ export const guns_factory={
             switch_delay:0.4,
             recoil:{
                 duration:0.5,
-                speed:0.55
+                speed:0.6
             },
 
             case_particle:{
@@ -379,6 +379,10 @@ export const guns_factory={
                 time_scale:6,
                 walk:0.1
             },
+            recoil:{
+                duration:1.7,
+                speed:0.5
+            },
 
             ammo_type:ammo,
 
@@ -411,7 +415,7 @@ export const guns_factory={
             },
             recoil:{
                 duration:1.1,
-                speed:0.55
+                speed:0.5
             },
 
             case_particle:{
@@ -463,7 +467,7 @@ export const guns_factory={
             switch_delay:0.5,
             recoil:{
                 duration:0.2,
-                speed:0.55
+                speed:0.5
             },
 
             case_particle:{
@@ -567,7 +571,7 @@ export function Guns_Default_Init():GunDef[]{
             },
             recoil:{
                 duration:0.2,
-                speed:0.7
+                speed:0.8
             },
             reload:{
                 delay:2,
@@ -614,7 +618,7 @@ export function Guns_Default_Init():GunDef[]{
             },
             recoil:{
                 duration:0.1,
-                speed:0.75
+                speed:0.8
             },
             reload:{
                 delay:2,
@@ -665,7 +669,7 @@ export function Guns_Default_Init():GunDef[]{
             },
             recoil:{
                 duration:1,
-                speed:0.65
+                speed:0.6
             },
             reload:{
                 delay:3,
@@ -1079,6 +1083,9 @@ export function Guns_Default_Init():GunDef[]{
             ammo_spawn:{
                 amount:90
             },
+            case_particle:{
+                position:v2.new(0.4,0.05)
+            },
 
             bullet:{
                 def:bullets_factory.ac_smg(0.96)
@@ -1113,10 +1120,6 @@ export function Guns_Default_Init():GunDef[]{
                     delay:2.7,
                 },
             },
-            recoil:{
-                duration:1.8,
-                speed:0.55
-            },
 
             assets:{
                 cycle_sound:true,
@@ -1142,10 +1145,6 @@ export function Guns_Default_Init():GunDef[]{
                 delay:2.7,
                 capacity:8,
                 extended_capacity:13,
-            },
-            recoil:{
-                duration:1.7,
-                speed:0.55
             },
             assets:{
                 world_tint:0x040c29
@@ -1659,7 +1658,7 @@ export function Guns_Default_Init():GunDef[]{
             },
             recoil:{
                 duration:1.45,
-                speed:0.25
+                speed:0.3
             },
             speed_mod:0.6,
             assets:{

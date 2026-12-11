@@ -5,6 +5,7 @@ ___
 * Game Code Rework
 * Spectator Record!
 * Gun Mount Pickup
+* Rain Fog
 ___
 ### Menu
 * Menu Improvements
@@ -24,6 +25,7 @@ ___
 ___
 ### Others
 * Backpack drop
+* Parachute Fall And Chute Sounds
 ___
 ## Changes
 ___

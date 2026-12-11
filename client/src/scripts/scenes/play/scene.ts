@@ -1,6 +1,6 @@
 import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
-import { gelo_instance_type, object_instance_type } from "common/scripts/others/constants.ts";
+import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO, GameObject, GameScene } from "../../main/gel.ts";
@@ -14,7 +14,6 @@ import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
 import { type ActiveObject } from "../../gelo/active_object.ts";
-import { active_human } from "../../objects/human/active_human.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -85,9 +84,8 @@ export class PlayScene extends GameScene {
 
     can_act:boolean=true
 
-    constructor(app?:Application){
+    constructor(){
         super()
-        if(app)this.init(app)
     }
 
     override on_init(){

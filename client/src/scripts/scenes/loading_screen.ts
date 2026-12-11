@@ -13,6 +13,7 @@ export class LoadingScreenScene extends Scene{
         super()
         this.loading_screen_current=this.loading_screen.querySelector("#loading-current") as HTMLDivElement
         this.loading_screen_logo=this.loading_screen.querySelector("#loading-screen-logo") as HTMLDivElement
+        this.set_current=this.set_current.bind(this)
     }
 
     override on_init(){

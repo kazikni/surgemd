@@ -17,6 +17,9 @@ export class Application extends ClientApplication{
     cutscene_scene=new CutsceneScene()
     play_scene!:PlayScene
 
+    loaded:boolean=false
+    intro?:Promise<void>
+
     definitions:GameDefinition=new GameDefinition()
     fs:FileManager
     translation:TranslationManager=new TranslationManager()
@@ -53,7 +56,7 @@ export class Application extends ClientApplication{
         this.world_shadow={
             enabled:true,
             color:ColorM.hex("#0014"),
-            matrix:matrix4.translation_2d(v2(0.1,0.1)),//matrix4.mul(),matrix4.translation_2d(v2(0.9,0.9)))
+            matrix:matrix4.translation_2d(v2(0.1,0.1)),
             offset:v2(0.1,0.1),
             scale:v2(1,1)
         }
@@ -82,9 +85,13 @@ export class Application extends ClientApplication{
             await initial_screen.init(this)
             this.scene=initial_screen
             await initial_screen.show()
+            this.intro=initial_screen.finish().then(()=>{
+                this.intro=undefined
+                if(this.scene===initial_screen)this.scene=this.loading_scene
+            })
+        }else{
+            this.scene=this.loading_scene
         }
-
-        this.scene=this.loading_scene
 
         this.input.add_axis("movement","move_up","move_down","move_left","move_right","left")
         this.input.add_axis("aim","aim_up","aim_down","aim_left","aim_right","right")
@@ -97,7 +104,10 @@ export class Application extends ClientApplication{
         await this.load_resources(["/assets/kspr/common"])
         await this.menu_scene.init(this)
 
-        this.play_scene=new PlayScene(this)
+        this.play_scene=new PlayScene()
+
+        await this.play_scene.init(this)
+        this.loaded=true
 
         const params=new URLSearchParams(location.search)
         const kind=(params.get("play")??"none")
@@ -110,6 +120,7 @@ export class Application extends ClientApplication{
                 settings:map?{map:{def:map}}:{},
             },undefined,params.get("record")==="true")
         }else{
+            await this.intro
             this.scene=this.menu_scene
         }
     }
@@ -123,6 +134,7 @@ export class Application extends ClientApplication{
         switch(kind){
             case "replay":
                 await game.replay_initialize(options as ReplayGameOptions)
+                await this.intro
                 this.scene=game
                 return
             case "worker":
@@ -149,7 +161,7 @@ export class Application extends ClientApplication{
                 foot:this.save.settings.get_var("loadout_foot"),
             }
         })
-        //game.free_cam()
+        await this.intro
         this.scene=game
     }
 
@@ -158,8 +170,6 @@ export class Application extends ClientApplication{
     }
 
     async load_resources(agro:string[]=[],assets:Record<string,string>={},languages_path:string="",definitions:string[]=[]){
-        const loading_set=this.loading_scene.set_current.bind(this.loading_scene)
-        
         agro=["/assets/kspr/main",...agro]
         for(const p in this.resources.imported){
             if(agro.includes(p))continue
@@ -168,11 +178,11 @@ export class Application extends ClientApplication{
         let resolution = this.save.settings.get_var("graphics_resolution")
         for(const tt of agro){
             if(this.resources.imported[tt])continue
-            const v=await this.resources.load_json(`${tt}/settings.json`,loading_set)
+            const v=await this.resources.load_json(`${tt}/settings.json`,this.loading_scene.set_current)
 
             for(const f of (v.files as string[])){
                 const path=Path.join_simple(tt,f)
-                loading_set(path)
+                this.loading_scene.set_current(path)
                 if(f.startsWith("sounds")){
                     await this.resources.load_source(tt,path)
                 }else if(f.startsWith("sheets/sheet_"+resolution)){

@@ -27,7 +27,7 @@ export default defineConfig(() => {
                 output: {
                     assetFileNames(assetInfo) {
                         let path = "assets";
-                        if(!assetInfo.names)return  `${path}/[name]-[hash][extname]`;
+                        if(!assetInfo.names)return  `${path}/[name][extname]`;
                         switch (assetInfo.names[0].split(".").at(-1)) {
                             case "css":
                                 path = "scripts/core";
@@ -35,18 +35,16 @@ export default defineConfig(() => {
                         }
                         return `${path}/[name][extname]`;
                     },
-                    entryFileNames: "scripts/core/[name].js",
-                    chunkFileNames: "scripts/core/[name].js",
+                    entryFileNames: "scripts/[name].js",
+                    chunkFileNames: "scripts/[name].js",
                     manualChunks(id:string) {
                         const normalized = path.relative(__dirname,id.replaceAll("\\", "/"))
+                        console.log(id,normalized)
                         if(normalized.startsWith("../common")) {
                             return "common"
                         }
                         if(normalized.includes("/node_modules/")) {
                             return "vendor"
-                        }
-                        if(normalized.startsWith("../server")) {
-                            return "server"
                         }
                     },
                 },
@@ -71,7 +69,8 @@ export default defineConfig(() => {
         },
         resolve: {
             alias: {
-                "common": path.resolve(__dirname, "../common")
+                "common": path.resolve(__dirname, "../common"),
+                "server": path.resolve(__dirname, "../server/src/game")
             }
         },
         server: {

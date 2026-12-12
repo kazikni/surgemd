@@ -964,8 +964,9 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
         {
             id:"play",
             name:"menu.options.play",
-            subtabs:play_subtabs,
-            options:play_options
+            subscene:"play",
+            //subtabs:play_subtabs,
+            //options:play_options
         },
         {
             id:"loadout",

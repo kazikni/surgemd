@@ -69,8 +69,12 @@ export class CBackgrounds extends DynamicGELComponent<MenuScene>{
     content:HTMLDivElement
     manager:BackgroundManager
 
-    constructor(def: BackgroundEDef|undefined){
+    parent:HTMLElement
+
+    constructor(def: BackgroundEDef|undefined,parent:HTMLElement){
         super()
+
+        this.parent=parent
 
         this.content=document.createElement("div")
         this.content.id="menu-background"
@@ -84,7 +88,7 @@ export class CBackgrounds extends DynamicGELComponent<MenuScene>{
     }
 
     on_bind(v:MenuScene){
-        v.menu.appendChild(this.content)
+        this.parent.appendChild(this.content)
         this.manager.show()
     }
     on_unbind(_v:MenuScene){
@@ -98,8 +102,12 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
     tabs: Record<string, MenuTab> = {};
     current_tab = "";
 
-    constructor() {
+    parent:HTMLElement
+
+    constructor(parent:HTMLElement) {
         super();
+
+        this.parent=parent
 
         this.make_event(gel_events.bind, "on_bind");
         this.make_event(gel_events.unbind, "on_unbind");
@@ -108,12 +116,12 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
         this.content_element.id = "menu-content";
     }
 
-    on_bind(scene: MenuScene) {
-        scene.menu.append(this.options_element, this.content_element);
+    on_bind() {
+        this.parent.append(this.options_element, this.content_element)
         this.options_element.style.opacity="1"
     }
 
-    on_unbind(_scene: MenuScene) {
+    on_unbind() {
         this.close_tab();
         this.options_element.remove();
         this.content_element.remove();
@@ -296,8 +304,11 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
 export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{
     content:HTMLDivElement
 
-    constructor(){
+    parent:HTMLElement
+    constructor(parent:HTMLElement){
         super()
+
+        this.parent=parent
 
         this.make_event(gel_events.bind,"on_bind")
         this.make_event(gel_events.unbind,"on_unbind")
@@ -318,10 +329,10 @@ export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{
         this.content.innerHTML=val
     }
 
-    on_bind(v:MenuScene){
-        v.menu.appendChild(this.content)
+    on_bind(){
+        this.parent.appendChild(this.content)
     }
-    on_unbind(_v:MenuScene){
+    on_unbind(){
         this.content.remove()
     }
 
@@ -329,8 +340,12 @@ export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{
 export class CSocialLinks extends DynamicGELComponent<MenuScene>{
     content:HTMLDivElement
 
-    constructor(socials:Record<string,string>){
+    parent:HTMLElement
+
+    constructor(socials:Record<string,string>,parent:HTMLElement){
         super()
+
+        this.parent=parent
 
         this.make_event(gel_events.bind,"on_bind")
         this.make_event(gel_events.unbind,"on_unbind")
@@ -373,7 +388,7 @@ export class CSocialLinks extends DynamicGELComponent<MenuScene>{
     }
 
     on_bind(v:MenuScene){
-        v.menu.appendChild(this.content)
+        this.parent.appendChild(this.content)
     }
     on_unbind(_v:MenuScene){
         this.content.remove()
@@ -385,8 +400,12 @@ export class CVersion extends DynamicGELComponent<MenuScene>{
     clicks=0
     click_last:number=0
 
-    constructor(){
+    parent:HTMLElement
+
+    constructor(parent:HTMLElement){
         super()
+
+        this.parent=parent
 
         this.make_event(gel_events.bind,"on_bind")
         this.make_event(gel_events.unbind,"on_unbind")
@@ -397,7 +416,7 @@ export class CVersion extends DynamicGELComponent<MenuScene>{
     }
 
     on_bind(v:MenuScene){
-        v.menu.appendChild(this.content)
+        this.parent.appendChild(this.content)
 
         const debug_mode=v.app.save.settings.get_var("debug_enabled")
         this.content.addEventListener("pointerdown",(e)=>{

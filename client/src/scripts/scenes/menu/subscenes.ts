@@ -1,4 +1,4 @@
-import { ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, sleep, v2 } from "common/engine/core.ts"
+import { BackgroundEDef, BaseGEL, ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, sleep, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
 import { GameGELO, GameScene } from "../../main/gel.ts";
@@ -7,8 +7,10 @@ import { cc_human_name, CC_Human_Name, Human } from "../../objects/human/human.t
 import { LoadoutBodyDef, LoadoutEyesDef, LoadoutFootDef, LoadoutHairDef, LoadoutLegDef, LoadoutShirtDef } from "common/scripts/definitions/loadout/skins.ts";
 import { HumanAnimationType } from "common/scripts/others/constants.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
-import { make_loadout_menu } from "./def.ts";
-import { CTabs } from "./components.ts";
+import { make_loadout_menu, MenuInitDefault } from "./def.ts";
+import { CBackgrounds, CFeaturedLinks, CSocialLinks, CTabs, CVersion } from "./components.ts";
+import { backgrounds } from "common/scripts/config/background_effect.ts";
+import { socials } from "../../main/config.ts";
 
 
 export class MenuSceneManager extends SceneManager<MenuSubScene>{
@@ -63,11 +65,67 @@ export class MenuSubScene extends Scene{
 
 export class MenuMainScene extends MenuSubScene{
     declare app:MenuSceneManager
+
+    element:HTMLDivElement=document.createElement("div")
+
+    gel!:BaseGEL
+
+    background?:CBackgrounds
+    featured_links?:CFeaturedLinks
+    version?:CVersion
+    social?:CSocialLinks
+
+    constructor(){
+        super()
+    }
+    override async on_init(): Promise<void> {
+        this.gel=new BaseGEL()
+        this.gel.__owner=this.app.menu
+
+        this.background=new CBackgrounds(backgrounds.city_river,this.element)
+        this.gel.add_component(this.background)
+
+        this.featured_links=new CFeaturedLinks(this.element)
+        this.featured_links.set_links([
+            {
+                name:"Content Creators",
+                class:"btn-blue partner content-creator",
+                content:[
+                    random.choose([
+                        {name:"Kazikni",url:"https://youtube.com/@kazikni"},
+                        {name:"Namerio",url:"https://youtube.com/@namerio1"},
+                    ]),
+                ]
+            },
+            {
+                name:"Partners",
+                class:"btn-blue partner",
+                content:[
+                    {name:"Resurviv.biz",url:"https://resurviv.biz"}
+                ]
+            }
+        ])
+        this.gel.add_component(this.featured_links)
+
+        this.version=new CVersion(this.element)
+        this.gel.add_component(this.version)
+
+        this.social=new CSocialLinks(socials,this.element)
+        this.gel.add_component(this.social)
+
+        const main=new CTabs(this.element)
+        await MenuInitDefault(main,this.app.menu)
+        this.gel.add_component(main)
+
+        this.app.menu.element.appendChild(this.element)
+        HideElement(this.element)
+    }
+
     override on_set(){
-        ShowElement(this.app.menu.menu)
+        ShowElement(this.element)
     }
     override on_unset(){
-        HideElement(this.app.menu.menu)
+        HideElement(this.element)
     }
 }
 
@@ -277,7 +335,7 @@ export class MenuLoadoutScene extends MenuSubScene{
         this.human.set_name(this.app.menu.app.save.settings.get_var("loadout_name")||"Player",defs.badges.getFromStringSafe(this.app.menu.app.save.settings.get_var("loadout_badge")))
     }
     override on_set(){
-        ;(this.app.menu.menu.parentElement??document.body).appendChild(this.element)
+        this.app.menu.element.appendChild(this.element)
         ShowElement(this.app.menu.app.renderer.canvas)
 
         this.update_human()
@@ -300,5 +358,26 @@ export class MenuLoadoutScene extends MenuSubScene{
         }
 
         this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(0.25,dt))
+    }
+}
+export class MenuPlayScene extends MenuSubScene{
+    gel!:BaseGEL
+    element:HTMLDivElement=document.createElement("div")
+    background?:CBackgrounds
+    constructor(){
+        super()
+    }
+    override on_init(): void {
+        this.gel=new BaseGEL()
+        this.gel.__owner=this.app.menu
+
+        this.background=new CBackgrounds(backgrounds.smoke_2,this.element)
+        this.gel.add_component(this.background)
+    }
+    override on_set(){
+        this.app.menu.element.appendChild(this.element)
+    }
+    override on_unset(){
+        this.element.remove()
     }
 }

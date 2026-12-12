@@ -24,7 +24,7 @@ export const cc_freecam: GELComponent<CC_FreeCam> = {
             this.speed = 5
             this.zoom_speed = 0.06
         },
-        [gel_events.registry]: function () {
+        [gel_events.registry]: function () { 
             this._input_f = this.app.input.listener.on("input_event", (e: InputEvent) => {
                 switch (e.type) {
                     case InputEventType.Axis: {

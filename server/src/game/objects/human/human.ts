@@ -760,7 +760,7 @@ export class Human extends MovingBody implements InventoryOwner{
         const effects=full||this.effects_dirty
     
         stream.write_boolean_group3(
-            visual,momentary,this.dead,this.downed,this.swimming,full&&this.name.length>0,
+            visual,momentary,this.dead,this.downed,this.swimming,
             hand,equipment,
             this.animations.length>0,
             this.controlled,this.knocked,
@@ -774,7 +774,6 @@ export class Human extends MovingBody implements InventoryOwner{
             stream.write_boolean_group(this.momentary!==undefined)
             if(this.momentary)stream.write_uint16(this.momentary.def.id_number!).write_float32(this.momentary.time)
         }
-        if(full&&this.name.length>0)stream.write_string(this.name,1)
         const hand_def=inv.slots[inv.hand_index]?.item?.def
         if(hand)stream.write_int16(hand_def?defs.game_items.keysString[hand_def.id_string]:-1)
         if(equipment){

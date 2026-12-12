@@ -1,9 +1,18 @@
 import { Graphics2D, Grid2D } from "common/engine/web.ts";
 import { ColorM, gel_events, GELComponent, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { gelo_instance_type, Layers, zIndexes } from "common/scripts/others/constants.ts";
-import { Floors, FloorType, type MapBiomeDef, type MapRegion, TerrainManager } from "common/scripts/others/terrain.ts";
+import { Floor, Floors, FloorType, type MapBiomeDef, type MapRegion, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../main/gel.ts";
 
+export interface CC_GameMapConfig{
+    seed?:number
+    size?:Vec2
+    default_layer?:number
+    default_floor?:FloorType
+    biome?:MapBiomeDef
+    regions?:MapRegion[]
+    terrain?:Floor[]
+}
 export type CC_GameMap=GameGELO&{
     terrain:TerrainManager
     seed:number
@@ -17,6 +26,7 @@ export type CC_GameMap=GameGELO&{
     grid_gfx:Grid2D
     terrain_gfx:Record<number,Graphics2D>
 
+    set_map(config:CC_GameMapConfig):void
     draw_terrain():void
 }
 
@@ -27,14 +37,6 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
         [gel_events.bind]:function(){
             this.instance_type=gelo_instance_type.map
             this.terrain=new TerrainManager()
-            this.seed=0
-            this.size=v2.zero()
-            this.regions=[]
-            this.default_layer=Layers.Normal
-            this.default_floor=FloorType.Void
-            this.biome={floors:{},musics:[],textures:[]}
-
-            this.terrain_gfx={}
 
             this.grid_gfx=new Grid2D()
             this.grid_gfx.line_width=0.05
@@ -42,6 +44,13 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.grid_gfx.stroke=ColorM.rgba(0,0,0,25)
             this.grid_gfx.zIndex=zIndexes.Grid
             this.grid_gfx.layer=Layers.Normal
+
+            this.seed=0
+            this.size=v2.zero()
+            this.default_layer=Layers.Normal
+            this.default_floor=FloorType.Void
+            this.biome={floors:{},musics:[],textures:[]}
+            this.regions=[]
         },
 
         [gel_events.registry]:function(){
@@ -86,6 +95,7 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.size=stream.read_pos2()
             this.default_floor=stream.read_uint8()
             this.default_layer=stream.read_int8()
+            this.grid_gfx.layer=this.default_layer
             this.biome=stream.read_any(2,2)
             this.regions=stream.read_any(2,2)??[]
             this.terrain.clear()
@@ -102,6 +112,21 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
     },
 
     methods:{
+        set_map(config:CC_GameMapConfig):void{
+            this.seed=config.seed??0
+            this.size=config.size??v2.zero()
+            this.default_layer=Layers.Normal
+            this.default_floor=FloorType.Void
+            this.grid_gfx.layer=this.default_layer
+            this.biome={floors:{},musics:[],textures:[]}
+            this.regions=config.regions??[]
+
+            this.terrain.clear()
+            for(const f of config.terrain??[]){
+                this.terrain.add_floor(f)
+            }
+            this.draw_terrain()
+        },
         draw_terrain(){
             const flb=this.biome.floors[FloorType.Void]
 

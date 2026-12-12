@@ -10,6 +10,7 @@ import { CutsceneScene } from "../scenes/cutscene/scene.ts";
 import { OnlineGameOptions, PlayScene, ReplayGameOptions, WorkerGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
+import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()
@@ -129,6 +130,20 @@ export class Application extends ClientApplication{
         super.on_update(dt)
     }
 
+    get_loadout():LoadoutPreset{
+        const female=this.save.settings.get_var("loadout_female")
+        return {
+            body: "body_1",
+            body_tint:ColorM.hex2number(this.save.settings.get_var("loadout_body_tint")),
+            eyes:female?"eyes_2":"eyes_1",
+            hair:this.save.settings.get_var("loadout_hair"),
+            hair_tint:ColorM.hex2number(this.save.settings.get_var("loadout_hair_tint")),
+            accessorys:female?[random.choose(["white_hair_clip","white_hair_clip_2","white_hair_bow"])]:undefined,
+            shirt:this.save.settings.get_var("loadout_shirt"),
+            legs:this.save.settings.get_var("loadout_legs"),
+            foot:this.save.settings.get_var("loadout_foot"),
+        }
+    }
     async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions,join?:JoinData,record:boolean=false){
         if(kind==="none")return
         const game=this.play_scene
@@ -146,20 +161,9 @@ export class Application extends ClientApplication{
         }
         if(record)game.toggle_record()
 
-        const female=this.save.settings.get_var("loadout_female")
         await game.join(join??{
             name:this.save.settings.get_var("loadout_name")??"",
-            loadout:{
-                body: "body_1",
-                body_tint:ColorM.hex2number(this.save.settings.get_var("loadout_body_tint")),
-                eyes:female?"eyes_2":"eyes_1",
-                hair:this.save.settings.get_var("loadout_hair"),
-                hair_tint:ColorM.hex2number(this.save.settings.get_var("loadout_hair_tint")),
-                accessorys:female?[random.choose(["white_hair_clip","white_hair_clip_2","white_hair_bow"])]:undefined,
-                shirt:this.save.settings.get_var("loadout_shirt"),
-                legs:this.save.settings.get_var("loadout_legs"),
-                foot:this.save.settings.get_var("loadout_foot"),
-            }
+            loadout:this.get_loadout()
         })
         this.scene=game
     }

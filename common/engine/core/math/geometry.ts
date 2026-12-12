@@ -407,23 +407,34 @@ export const polygon2={
         return out
     },
     jagged_rectangle(min: Vec2,max: Vec2,spacing: number,variation: number,random: SeededRandom): Polygon2D {
-        const points:Polygon2D=[]
-        const v = variation / 2;
-        const getVar = () => random.float(-v, v)
+        const topLeft = v2.clone(min)
+        const topRight = v2(max.x, min.y)
+        const bottomRight = v2.clone(max)
+        const bottomLeft = v2(min.x, max.y)
+        if (variation === 0) {
+            return [
+                topLeft,
+                topRight,
+                bottomRight,
+                bottomLeft
+            ]
+        }
+        const points:Vec2[]=[]
+        variation = variation / 2
+        for(let x = topLeft.x + spacing; x < topRight.x; x += spacing) {
+            points.push(v2(x, topLeft.y + random.float(-variation, variation)))
+        }
+        for(let y = topRight.y + spacing; y < bottomRight.y; y += spacing) {
+            points.push(v2(topRight.x + random.float(-variation, variation), y))
+        }
+        for(let x = bottomRight.x - spacing; x > bottomLeft.x; x -= spacing) {
+            points.push(v2(x, bottomRight.y + random.float(-variation, variation)))
+        }
+        for(let y = bottomLeft.y - spacing; y > topLeft.y; y -= spacing) {
+            points.push(v2(bottomLeft.x+random.float(-variation, variation), y))
+        }
 
-        for (let x = min.x; x <= max.x; x += spacing) {
-            points.push(v2(x, min.y + getVar()))
-        }
-        for (let y = min.y; y <= max.y; y += spacing) {
-            points.push(v2(max.x + getVar(), y))
-        }
-        for (let x = max.x; x >= min.x; x -= spacing) {
-            points.push(v2(x, max.y + getVar()))
-        }
-        for (let y = max.y; y >= min.y; y -= spacing) {
-            points.push(v2(min.x + getVar(), y))
-        }
-        return points
+        return points;
     },
     from_point_line(points: { position: Vec2, width: number }[],padding: number = 0): Polygon2D {
         if(points.length < 2)return []

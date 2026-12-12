@@ -13,11 +13,12 @@ interface Partner{name:string,url:string,class?:string}
 export interface mtctx{menu:MenuScene,c:CTabs}
 
 export type SubMenuOption={
-    type: "button";
-    id: string;
-    name: string;
-    subtab?: string;
-    onclick?: (e: MouseEvent) => void;
+    type: "button"
+    id: string
+    name: string
+    subtab?: string
+    subscene?: string
+    onclick?: (e: MouseEvent) => void
 }|{
     type: "label";
     name: string;
@@ -33,7 +34,8 @@ export interface MenuTabDef {
     name: string;
     id: string;
     options: (SubMenuOption | undefined)[];
-    subtabs: Record<string, MenuSubTabDef>;
+    subtabs?: Record<string, MenuSubTabDef>;
+    subscene?: string
     on_open?: () => void;
     on_close?: () => void;
 }
@@ -165,15 +167,17 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
 
             const subtabs: Record<string, HTMLDivElement> = {};
 
-            for (const id of Object.keys(def.subtabs)) {
-                const panel = document.createElement("div");
-                panel.id = `${def.id}-${id}-sm-extra`;
-                panel.className = "background-menu-md menu-panel-blue";
-                panel.style.display = "none";
+            if(def.subtabs){
+                for (const id of Object.keys(def.subtabs)) {
+                    const panel = document.createElement("div");
+                    panel.id = `${def.id}-${id}-sm-extra`;
+                    panel.className = "background-menu-md menu-panel-blue";
+                    panel.style.display = "none";
 
-                def.subtabs[id].generate(panel,ctx);
-                subtabs[id] = panel;
-                content.appendChild(panel);
+                    def.subtabs[id].generate(panel,ctx);
+                    subtabs[id] = panel;
+                    content.appendChild(panel);
+                }
             }
 
             const tab: MenuTab = {
@@ -203,10 +207,13 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
                 button.textContent = scene.app.translation.get(option.name);
 
                 button.onclick = (event) => {
-                    if (option.subtab) {
-                        this.load_subtab(def.id, option.subtab);
+                    if(option.subscene){
+                        this.load_subscene(option.subscene)
+                        return
                     }
-
+                    if(option.subtab){
+                        this.load_subtab(def.id, option.subtab)
+                    }
                     option.onclick?.(event);
                 };
 
@@ -223,7 +230,12 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
     }
 
     load_tab(id: string) {
-        this.close_tab();
+        const tab = this.tabs[id];
+        if(tab?.def?.subscene){
+            this.load_subscene(tab.def.subscene)
+            return
+        }
+        this.close_tab()
 
         if(!id) {
             this.options_element.style.opacity = "1";
@@ -231,9 +243,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
             return;
         }
 
-        const tab = this.tabs[id];
         if (!tab) return;
-
         this.current_tab = id;
 
         ShowTab(id, {
@@ -261,7 +271,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
 
     load_subtab(tab_id: string, id: string) {
         const tab = this.tabs[tab_id];
-        if (!tab || !tab.subtabs[id]) return;
+        if (!tab || !tab.subtabs[id] || !tab.def.subtabs) return;
 
         if (tab.current_subtab) {
             const previous = tab.current_subtab;
@@ -276,6 +286,9 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
         tab.subtabs[id].style.display = "";
 
         tab.def.subtabs[id].on_open?.(tab.subtabs[id]);
+    }
+    load_subscene(scene:string){
+        this.__owner!.sub.scene=this.__owner!.scenes[scene]??this.__owner!.main_scene
     }
 }
 export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{

@@ -59,8 +59,6 @@ export interface HumanActionState{
 }
 
 export class Human extends GameObject{
-    name:string=""
-
     scale:number=1
     rotation:number=0
 
@@ -1092,7 +1090,7 @@ export class Human extends GameObject{
     }
 
     on_decode_net(stream:Stream,full:boolean){
-        const [visual,momentary,dead,downed,swimming,has_name,hand,equipment,has_animations,controlled,knocked,shield,has_effects]=stream.read_boolean_group3()
+        const [visual,momentary,dead,downed,swimming,hand,equipment,has_animations,controlled,knocked,shield,has_effects]=stream.read_boolean_group3()
         const state_changed=dead!==this.dead||downed!==this.downed||swimming!==this.swimming
 
         if(dead){
@@ -1128,7 +1126,6 @@ export class Human extends GameObject{
             }
             if(changed)this.apply_momentary()
         }
-        if(has_name)this.name=stream.read_string(1)
         if(state_changed||full)this.update_pose()
         if(full||this.scene.global_interpolation===undefined){
             this.container.position=v2.clone(this.position)

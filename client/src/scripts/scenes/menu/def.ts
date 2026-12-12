@@ -13,91 +13,6 @@ import { GameObjectDefinitionType } from "common/scripts/definitions/utils.ts";
 import { EmoteDef } from "common/scripts/definitions/loadout/emotes.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts";
 
-/*export function game_popup_builder(def:PopupBuilderDef){
-    return (ctx:GamePopupCTX)=>{
-        const parent=ctx.parent
-        parent.innerHTML=""
-
-        const make=(tag:string,val?:string,isHTML=false)=>{
-            const el=document.createElement(tag)
-            if(val) isHTML ? el.innerHTML=val : el.textContent=val
-            parent.appendChild(el)
-            return el
-        }
-
-        if(def.title)make("h2",def.title)
-        if(def.text)make("p",def.text)
-        if(def.html)make("div",def.html,true)
-
-        const buttons=make("div") as HTMLDivElement
-        buttons.style.display="flex"
-        buttons.style.gap="10px"
-
-        for(const b of def.buttons??[]){
-            const btn=document.createElement("button")
-            btn.textContent=b.text
-            btn.className=b.class??"btn-green"
-            btn.onclick=()=>ctx.resolve(b.value)
-            buttons.appendChild(btn)
-        }
-    }
-}
-export function game_mode_settings_manager_popup(settings:any,translation:TranslationManager,def?:ModeSettingsPopupDef){
-    return (ctx:GamePopupCTX)=>{
-        if(!def)def={
-            title:"Invalid Mode",
-            inputs:[]
-        }
-        const parent=ctx.parent
-        parent.innerHTML=""
-
-        if(def.title){
-            const h=document.createElement("h2")
-            h.textContent=translation.get(def.title)
-            parent.appendChild(h)
-        }
-
-        const container=document.createElement("div")
-        parent.appendChild(container)
-
-        for(const input of def.inputs){
-            const row=build_setting_input(
-                input,
-                translation,
-                // deno-lint-ignore ban-ts-comment
-                //@ts-ignore
-                input.var?getDeep(settings,input.var):"",
-                {
-                    on_change(val:any){
-                        if(val){
-                            // deno-lint-ignore ban-ts-comment
-                            //@ts-ignore
-                            setDeep(settings,input.var,val)
-                        }else{
-                            // deno-lint-ignore ban-ts-comment
-                            //@ts-ignore
-                            deleteDeep(settings,input.var)
-                        }
-                    },
-                },
-            )
-
-            container.appendChild(row)
-        }
-
-        const buttons=document.createElement("div")
-        buttons.style.marginTop="20px"
-
-        const close=document.createElement("button")
-        close.className="btn-green"
-        close.textContent="Save"
-        close.onclick=()=>ctx.resolve(JSON.stringify(settings,null,0))
-
-        buttons.appendChild(close)
-        parent.appendChild(buttons)
-    }
-}*/
-
 export function yes_no_popup(msg:string,yes_text = "Yes",no_text = "No"): PopupFunction {
     return (popup) => {
         popup.parent.innerHTML=`
@@ -461,105 +376,6 @@ export function select_loadout_item(save: SaveManager,resources: ResourcesManage
         }
     }
 }
-/*export const DefaultModeSettingsPopup:Record<string,ModeSettingsPopupDef>={
-    normal:{
-        title:"Normal Mode Settings",
-        inputs:[
-            {type:"h2",name:"Players"},
-            {
-                type:"input",
-                tname:"Limit",
-                var:"players.limit",
-                placeholder:"100"
-            },
-            {
-                type:"input",
-                tname:"Map",
-                var:"map.def",
-                placeholder:"normal"
-            },
-        ]
-    },
-    debug:{
-        title:"Debug",
-        inputs:[
-            {type:"h2",name:"Players"},
-            {
-                type:"input",
-                tname:"Limit",
-                var:"players.limit",
-                placeholder:"100"
-            },
-        ]
-    },
-    counter_md:{
-        title:"Counter MD Settings",
-        inputs:[
-            //Players
-            {type:"h2",tname:"Players"},
-            {
-                type:"input",
-                tname:"Limit",
-                var:"players.limit",
-                placeholder:"10"
-            },
-            //Earns
-            {type:"h3",tname:"Earns"},
-            {
-                type:"input",
-                tname:"Kill",
-                var:"players.earns.kill",
-                placeholder:"150"
-            },
-            {
-                type:"input",
-                tname:"Join",
-                var:"players.earns.join",
-                placeholder:"300"
-            },
-            {
-                type:"input",
-                tname:"Win",
-                var:"players.earns.win",
-                placeholder:"500"
-            },
-            {
-                type:"input",
-                tname:"Lose",
-                var:"players.earns.Lose",
-                placeholder:"700"
-            },
-            //Rules
-            {type:"h2",tname:"Game Rules"},
-            {
-                type:"input",
-                tname:"Team Need Win",
-                var:"rules.team_need_win",
-                placeholder:"5"
-            },
-            {
-                type:"input",
-                tname:"Freeze Time",
-                var:"rules.freeze_time",
-                placeholder:"8"
-            },
-            {
-                type:"input",
-                tname:"Round Time",
-                var:"rules.round_time",
-                placeholder:"120"
-            },
-            // Map
-            {type:"h2",tname:"Map"},
-            {
-                type:"input",
-                tname:"Map",
-                var:"map",
-                placeholder:"counter_md_normal"
-            },
-        ]
-    }
-}*/
 
 export async function MenuInitDefault(c:CTabs,menu:MenuScene){
     const save=menu.app.save
@@ -950,6 +766,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                     })()
                 },
             },
+            subscene:"loadout"
         },
         {
             id:"settings",

@@ -5,6 +5,7 @@ import { CBackgrounds, CFeaturedLinks, CPopup, CSocialLinks, CTabs, CVersion } f
 import { MenuInitDefault } from "./def.ts";
 import { backgrounds } from "common/scripts/config/background_effect.ts";
 import { socials, sources } from "../../main/config.ts";
+import { MenuLoadoutScene, MenuMainScene, MenuSceneManager, MenuSubScene } from "./subscenes.ts";
 
 export class MenuScene extends Scene{
     declare app:Application
@@ -19,10 +20,26 @@ export class MenuScene extends Scene{
     version?:CVersion
     social?:CSocialLinks
 
+    sub:MenuSceneManager=new MenuSceneManager(this)
+    main_scene=new MenuMainScene()
+    loadout_scene=new MenuLoadoutScene()
+    scenes:Record<string,MenuSubScene>
+
     constructor(){
         super()
         this.gel=new BaseGEL()
         this.gel.__owner=this
+
+        this.scenes={
+            main:this.main_scene,
+            loadout:this.loadout_scene,
+        }
+    }
+
+    override update(dt: number): void {
+        if(this.sub.scene){
+            this.sub.scene.update(dt)
+        }
     }
 
     override async on_init(){
@@ -70,12 +87,21 @@ export class MenuScene extends Scene{
         MenuInitDefault(main,this)
         this.gel.add_component(main)
     }
+    add_subscene_button(tabs:CTabs,name:string,scene:MenuLoadoutScene){
+        const button=document.createElement("button")
+        button.className="btn-blue menu-options-btn"
+        button.textContent=name
+        button.onclick=()=>this.sub.scene=scene
+        tabs.options_element.appendChild(button)
+    }
     override on_set(){
         ShowElement(this.menu)
+        this.sub.scene=this.main_scene
         const c=this.app.sounds.controllers["music"]
         c?.set?.(this.app.resources.get_sound("menu_music"),{loop:true})
     }
     override on_unset(){
+        this.sub.scene=undefined
         ShowElement(this.menu)
     }
 }

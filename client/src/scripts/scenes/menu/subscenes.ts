@@ -51,13 +51,13 @@ export class MenuLoadoutScene extends MenuSubScene{
         this.game.map.add_component(cc_gamemap)
         this.game.gelo.registry(this.game.map,"map")
 
-        const random=new SeededRandom(0)
+        //const random=new SeededRandom(0)
         this.game.map.set_map({
-            terrain:[
+            /*terrain:[
                 {hb:new RectCollider2D(v2(0,0),v2(100,100)),layer:this.game.map.default_layer,smooth:false,type:FloorType.Water,visible:true},
                 {hb:new PolygonCollider2D(polygon2.jagged_rectangle(v2(46,0),v2(100,56),10,8,random)),layer:this.game.map.default_layer,smooth:false,type:FloorType.Sand,visible:true},
                 {hb:new PolygonCollider2D(polygon2.jagged_rectangle(v2(50,0),v2(100,50),10,8,random)),layer:this.game.map.default_layer,smooth:false,type:FloorType.Grass,visible:true}
-            ],
+            ],*/
             size:v2(100,100)
         })
 
@@ -88,7 +88,7 @@ export class MenuLoadoutScene extends MenuSubScene{
 
         this.panel.id="menu-loadout-panel"
         this.panel.className="menu-panel-blue"
-        this.panel.style.cssText="position:fixed;left:30%;top:50%;transform:translate(-50%,-50%);width:40vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:1vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
+        this.panel.style.cssText="user-select:none;position:fixed;left:30%;top:50%;transform:translate(-50%,-50%);width:40vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:1vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
 
         const title=document.createElement("h1")
         title.className="span-text-base"
@@ -168,9 +168,11 @@ export class MenuLoadoutScene extends MenuSubScene{
         tab.button?.classList.add("btn-green")
 
         if(id==="wrapping"){
-            this.human.hand=this.app.menu.app.definitions.game_items.valueString["ak47"]
+            const item="ak47"
+            this.human.play_action_animation({type:HumanAnimationType.Switch,item:this.app.menu.app.definitions.game_items.keysString[item]})
         }else{
-            this.human.hand=this.app.menu.app.definitions.game_items.valueString["fist"]
+            const item="fist"
+            this.human.play_action_animation({type:HumanAnimationType.Switch,item:this.app.menu.app.definitions.game_items.keysString[item]})
         }
         this.human.set_hand_visual(this.human.hand)
     }
@@ -221,7 +223,7 @@ export class MenuLoadoutScene extends MenuSubScene{
         if(this.human.hand?.item_type===GameItemType.melee){
             this.action_delay-=dt
             if(this.action_delay<=0){
-                this.action_delay+=random.float(0.5,4)
+                this.action_delay=random.float(0.5,4)
                 this.human.play_action_animation({type:HumanAnimationType.Melee})
             }
         }

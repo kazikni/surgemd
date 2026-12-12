@@ -360,24 +360,3 @@ export class MenuLoadoutScene extends MenuSubScene{
         this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(0.25,dt))
     }
 }
-export class MenuPlayScene extends MenuSubScene{
-    gel!:BaseGEL
-    element:HTMLDivElement=document.createElement("div")
-    background?:CBackgrounds
-    constructor(){
-        super()
-    }
-    override on_init(): void {
-        this.gel=new BaseGEL()
-        this.gel.__owner=this.app.menu
-
-        this.background=new CBackgrounds(backgrounds.smoke_2,this.element)
-        this.gel.add_component(this.background)
-    }
-    override on_set(){
-        this.app.menu.element.appendChild(this.element)
-    }
-    override on_unset(){
-        this.element.remove()
-    }
-}

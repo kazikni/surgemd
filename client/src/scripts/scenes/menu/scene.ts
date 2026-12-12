@@ -3,7 +3,8 @@ import { BaseGEL, Scene } from "common/engine/core.ts";
 import { type Application } from "../../main/app.ts";
 import { CPopup, CTabs } from "./components.ts";
 import { sources } from "../../main/config.ts";
-import { MenuLoadoutScene, MenuMainScene, MenuPlayScene, MenuSceneManager, MenuSubScene } from "./subscenes.ts";
+import { MenuLoadoutScene, MenuMainScene, MenuSceneManager, MenuSubScene } from "./subscenes.ts";
+import { MenuPlayScene } from "./play.ts";
 
 export class MenuScene extends Scene{
     declare app:Application

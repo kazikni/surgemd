@@ -1,8 +1,10 @@
-import { BaseGEL, parseJSONC } from "common/engine/core.ts";
+import { BaseGEL, ColorM, matrix4, parseJSONC, v2, v3 } from "common/engine/core.ts";
 import { backgrounds } from "common/scripts/config/background_effect.ts";
 import { CBackgrounds } from "./components.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
+import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, WebglRenderer } from "common/engine/web.ts";
+import { matrix2 } from "common/engine/core/math/matrix.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -17,15 +19,13 @@ export interface CampaignLevelInfo{
     completed:boolean
 }
 export interface CampaignInfo{
-    name:string
     chapters:{name:string,levels:CampaignLevelInfo[]}[]
 }
 
 export async function load_campaign_info(menu:MenuScene,path:string="scripts/campaign"):Promise<CampaignInfo>{
-    const info:CampaignInfo={name:"SurgeMD",chapters:[]}
+    const info:CampaignInfo={chapters:[]}
     try{
         const main=parseJSONC(await menu.app.fs.read_file(path+"/main.jsonc"))
-        if(main.name)info.name=main.name
         let number=1
         for(const [c,chapter] of ((main.charpters??[]) as {name?:string,levels?:string[]}[]).entries()){
             const name=chapter.name??`${c+1}`
@@ -138,7 +138,7 @@ export const play_modes:PlayModeDef[]=[
 
             section.innerHTML=`
 <div class="header">
-    <h2 class="span-text-base text-title">${esc(scene.campaign.name)}</h2>
+    <h2 class="span-text-base text-title">${esc(scene.t(`mode-campaign`))}</h2>
     <div class="mp-row">
         <button class="btn-green mp-play-btn">${esc(scene.t("continue"))}</button>
         <button class="btn-blue mp-play-btn">${esc(scene.t("new-game"))}</button>
@@ -362,13 +362,16 @@ export const play_modes:PlayModeDef[]=[
 export class MenuPlayScene extends MenuSubScene{
     gel!:BaseGEL
     element:HTMLDivElement=document.createElement("div")
-    background?:CBackgrounds
+    //background?:CBackgrounds
 
     root:HTMLDivElement=document.createElement("div")
     modes:Record<string,{def:PlayModeDef,button:HTMLButtonElement,section:HTMLElement,view?:PlayModeView}>={}
     mode:string="online"
 
-    campaign:CampaignInfo={name:"",chapters:[]}
+    ctx!:Context2D
+    cosmic!:GLMaterial<GL2D_CosmicBatchArgs,GL2D_CosmicBatchAttr>
+
+    campaign:CampaignInfo={chapters:[]}
 
     key_listener=(e:KeyboardEvent)=>{
         if((e.target as HTMLElement)?.tagName==="INPUT")return
@@ -382,9 +385,78 @@ export class MenuPlayScene extends MenuSubScene{
     override async on_init(){
         this.gel=new BaseGEL()
         this.gel.__owner=this.app.menu
+        this.ctx=this.app.menu.app.renderer.create_context()
+        this.cosmic=(this.app.menu.app.renderer as WebglRenderer).factorys2D.cosmic_batch.create({
+            speed:2,
+            seed:1,
+            scale:5,
+            drift_x:-0.1,
+            drift_y:0.12,
 
-        this.background=new CBackgrounds(backgrounds.smoke_2,this.element)
-        this.gel.add_component(this.background)
+            nebula_scale:1.5,
+            nebula_strength:0.32,
+            nebula_detail:7,
+            nebula_warp:1.4,
+
+            color1:{r:3,g:5,b:22,a:255},
+            color2:{r:12,g:14,b:55,a:255},
+            color3:{r:18,g:8,b:58,a:255},
+            color4:{r:5,g:30,b:58,a:255},
+
+            stars:[
+                {
+                    quantity:0.22,
+                    scale:170,
+                    size:0.012,
+                    brightness:0.55,
+                    move_scale:0.35,
+                    color:{r:150,g:175,b:220,a:255}
+                },
+                {
+                    quantity:0.12,
+                    scale:90,
+                    size:0.018,
+                    brightness:0.65,
+                    move_scale:0.55,
+                    color:{r:170,g:180,b:240,a:255}
+                },
+                {
+                    quantity:0.045,
+                    scale:48,
+                    size:0.028,
+                    brightness:0.85,
+                    move_scale:0.8,
+                    color:{r:130,g:170,b:255,a:255}
+                },
+                {
+                    quantity:0.012,
+                    scale:25,
+                    size:0.045,
+                    brightness:1.5,
+                    move_scale:1.1,
+                    color:{r:90,g:220,b:255,a:255}
+                },
+                {
+                    quantity:0.003,
+                    scale:15,
+                    size:0.075,
+                    brightness:4,
+                    move_scale:1.5,
+                    color:{r:100,g:230,b:255,a:255}
+                },
+                {
+                    quantity:0.001,
+                    scale:9,
+                    size:0.1,
+                    brightness:5,
+                    move_scale:1.8,
+                    color:{r:170,g:100,b:255,a:255}
+                }
+            ]
+        })
+
+        /*this.background=new CBackgrounds(backgrounds.smoke_2,this.element)
+        this.gel.add_component(this.background)*/
 
         this.campaign=await load_campaign_info(this.app.menu)
         this.build()
@@ -394,12 +466,27 @@ export class MenuPlayScene extends MenuSubScene{
         for(const id in this.modes){
             if(this.modes[id].def.regenerate)this.generate(id)
         }
+        ShowElement(this.app.menu.app.renderer.canvas)
         this.select_mode(this.mode)
         addEventListener("keydown",this.key_listener)
     }
     override on_unset(){
         removeEventListener("keydown",this.key_listener)
         this.element.remove()
+        HideElement(this.app.menu.app.renderer.canvas)
+    }
+    override update(dt:number){
+        this.app.menu.app.renderer.clear()
+        this.app.menu.app.renderer.full_canvas()
+        //this.ctx.material=this.cosmic
+
+        const matrix=matrix4.projection(v2(this.app.menu.app.renderer.canvas.width/100,this.app.menu.app.renderer.canvas.height/100),500)
+        this.ctx.material=this.cosmic
+        this.ctx.begin_path()
+        this.ctx.rect(v2(0,0),v2(30,30))
+        this.ctx.fill(matrix)
+        this.ctx.render(this.app.menu.app.renderer)
+        this.ctx.clear()
     }
 
     build(){

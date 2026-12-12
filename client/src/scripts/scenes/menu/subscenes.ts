@@ -263,6 +263,7 @@ export class MenuLoadoutScene extends MenuSubScene{
             button.onclick=(e)=>{
                 if(option.subtab)this.load_panel_tab(option.subtab)
                 option.onclick?.(e)
+                this.app.menu.app.sounds.play(this.app.menu.sounds.click)
             }
             nav.appendChild(button)
             if(option.subtab&&this.panel_tabs[option.subtab])this.panel_tabs[option.subtab].button=button
@@ -271,7 +272,10 @@ export class MenuLoadoutScene extends MenuSubScene{
         const back=document.createElement("button")
         back.className="close-btn btn-red"
         back.textContent="X"
-        back.onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
+        back.onclick=()=>{
+            this.app.menu.app.sounds.play(this.app.menu.sounds.click)
+            this.app.menu.sub.transition(this.app.menu.main_scene)
+        }
         this.panel.appendChild(back)
 
         const preview=()=>{

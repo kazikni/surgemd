@@ -150,7 +150,10 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
             button.id = `${def.id}-menu-option`;
             button.className = "btn-blue menu-options-btn";
             button.textContent = scene.app.translation.get(def.name)
-            button.onclick = () => this.load_tab(def.id);
+            button.onclick = () => {
+                scene.app.sounds.play(scene.sounds.click)
+                this.load_tab(def.id);
+            }
 
             this.options_element.appendChild(button);
 
@@ -166,7 +169,10 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
             const close = document.createElement("button");
             close.className = "close-btn submenu-close-btn btn-red";
             close.textContent = "X";
-            close.onclick = () => this.load_tab("");
+            close.onclick = () => {
+                scene.app.sounds.play(scene.sounds.click)
+                this.load_tab("");
+            }
 
             const title = document.createElement("span");
             title.className = "tab-title span-text-base";
@@ -217,6 +223,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
                 button.textContent = scene.app.translation.get(option.name);
 
                 button.onclick = (event) => {
+                    scene.app.sounds.play(scene.sounds.click)
                     if(option.subscene){
                         this.load_subscene(option.subscene,option.transition)
                         return
@@ -320,9 +327,10 @@ export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{
     set_links(links:{content:Partner[],name:string,class:string}[]=[]){
         let val=""
         for(const l of links){
-            if(l.content.length===0)continue
+            if(!l||l.content.length===0)continue
             val+="<h2>"+l.name+"</h2>"
             for(const li of l.content){
+                if(!li)continue
                 val+=`<div class="${l.class+" "+(li.class??"")}" onclick="location.href='${li.url}'">${li.name}</div>`
             }
         }

@@ -1,4 +1,4 @@
-import { ShowElement } from "common/engine/web.ts";
+import { ShowElement, Sound } from "common/engine/web.ts";
 import { BaseGEL, Scene } from "common/engine/core.ts";
 import { type Application } from "../../main/app.ts";
 import { CPopup, CTabs } from "./components.ts";
@@ -18,6 +18,17 @@ export class MenuScene extends Scene{
     main_scene=new MenuMainScene()
     loadout_scene=new MenuLoadoutScene()
     scenes:Record<string,MenuSubScene>
+
+    sounds:{
+        click?:Sound
+
+        card_slidein?:Sound
+        card_slideout?:Sound
+        card_open_1?:Sound
+        card_open_2?:Sound
+        card_close_1?:Sound
+        card_close_2?:Sound
+    }={}
 
     constructor(){
         super()
@@ -41,6 +52,17 @@ export class MenuScene extends Scene{
         super.on_init()
 
         await this.app.resources.load_sound("menu_music",{src:sources.menu_music},this.app.loading_scene.set_current)
+
+        this.sounds={
+            click:this.app.resources.get_sound("ui_button_click"),
+
+            card_slidein:this.app.resources.get_sound("ui_card_slidein"),
+            card_slideout:this.app.resources.get_sound("ui_card_slideout"),
+            card_open_1:this.app.resources.get_sound("ui_card_open_1"),
+            card_open_2:this.app.resources.get_sound("ui_card_open_2"),
+            card_close_1:this.app.resources.get_sound("ui_card_close_1"),
+            card_close_2:this.app.resources.get_sound("ui_card_close_2"),
+        }
 
         this.popup=new CPopup()
         this.gel.add_component(this.popup)

@@ -727,6 +727,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
             id:"play",
             name:"menu.options.play",
             subscene:"play",
+            transition:"tv"
         },
         {
             id:"loadout",

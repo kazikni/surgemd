@@ -230,7 +230,7 @@
         height: 100%;
         flex-direction: column;
         gap: 1.2vw;
-        overflow-y: auto;
+        overflow: visible;
         &.active {
             display: flex;
             animation: mp-section-in 0.25s ease-out;

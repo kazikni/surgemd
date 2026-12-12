@@ -1,10 +1,7 @@
-import { BaseGEL, ColorM, matrix4, parseJSONC, v2, v3 } from "common/engine/core.ts";
-import { backgrounds } from "common/scripts/config/background_effect.ts";
-import { CBackgrounds } from "./components.ts";
+import { BaseGEL, matrix4, parseJSONC, random, v2 } from "common/engine/core.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
-import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, WebglRenderer } from "common/engine/web.ts";
-import { matrix2 } from "common/engine/core/math/matrix.ts";
+import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, Sound, WebglRenderer } from "common/engine/web.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -117,6 +114,7 @@ export const play_modes:PlayModeDef[]=[
 <span class="mp-muted">${esc(translation.get("modes.group_size."+(config.settings?.group_size??1)))}</span>`
                     const index=list.children.length
                     card.onclick=()=>{
+                        scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
                         selected=index
                         for(const c of list.children)c.classList.toggle("active",c===card)
                     }
@@ -177,7 +175,9 @@ export const play_modes:PlayModeDef[]=[
             }
             const focus=(index:number)=>{
                 if(open_card)return
+                const delta_level=level-index
                 level=Math.max(0,Math.min(index,levels().length-1))
+                if(delta_level!==0)scene.app.menu.app.sounds.play(scene.app.menu.sounds[delta_level>0?"card_slideout":"card_slidein"])
                 update()
             }
             const close=()=>{
@@ -192,9 +192,11 @@ export const play_modes:PlayModeDef[]=[
                     {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:0},
                 ],{duration:220,easing:"ease-in"}).finished.then(()=>{
                     if(!open_card)details.classList.remove("open")
+                    scene.app.menu.app.sounds.play((scene.app.menu.sounds as Record<string,Sound|undefined>)["card_close_"+random.int(1,2)])
                 }).catch(()=>{})
             }
             const open=(card:HTMLElement,info:CampaignLevelInfo)=>{
+                scene.app.menu.app.sounds.play((scene.app.menu.sounds as Record<string,Sound|undefined>)["card_open_"+random.int(1,2)])
                 open_card=card
                 details.innerHTML=`
 <button class="btn-red close">X</button>
@@ -208,7 +210,10 @@ export const play_modes:PlayModeDef[]=[
 </div>
 <p>${esc(info.description)}</p>
 <button class="btn-green mp-play-btn">${esc(scene.t("start-level"))}</button>`
-                ;(details.querySelector(".close") as HTMLButtonElement).onclick=close
+                ;(details.querySelector(".close") as HTMLButtonElement).onclick=()=>{
+                    scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                    close()
+                }
                 details.classList.add("open")
                 section.classList.add("details-open")
                 const a=card.getBoundingClientRect()
@@ -253,7 +258,10 @@ export const play_modes:PlayModeDef[]=[
                 const button=document.createElement("button")
                 button.className="btn-blue-adv group"
                 button.innerHTML=`<span class="num">${i+1}</span><span>${esc(c.name)}</span>`
-                button.onclick=()=>select_chapter(i)
+                button.onclick=()=>{
+                    scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                    select_chapter(i)
+                }
                 groups.appendChild(button)
             })
             for(const b of arrows)b.onclick=()=>focus(level+Number(b.dataset.dir))
@@ -365,6 +373,7 @@ export class MenuPlayScene extends MenuSubScene{
     //background?:CBackgrounds
 
     root:HTMLDivElement=document.createElement("div")
+    header!:HTMLHeadingElement
     modes:Record<string,{def:PlayModeDef,button:HTMLButtonElement,section:HTMLElement,view?:PlayModeView}>={}
     mode:string="online"
 
@@ -468,7 +477,8 @@ export class MenuPlayScene extends MenuSubScene{
         }
         ShowElement(this.app.menu.app.renderer.canvas)
         this.select_mode(this.mode)
-        addEventListener("keydown",this.key_listener)
+        this.root.animate([{transform:"translate(-10%,0%)"},{transform:"none"},],{duration:1500,easing:"ease-out"})
+        this.header.querySelector(".span-text-base")!.animate([{transform:"translate(-10%,0%)"},{transform:"none"},],{duration:4000,easing:"ease-out"})
     }
     override on_unset(){
         removeEventListener("keydown",this.key_listener)
@@ -500,7 +510,9 @@ export class MenuPlayScene extends MenuSubScene{
     <nav class="modes"><div class="small-modes"></div></nav>
     <main class="content menu-panel-blue"></main>
 </div>`
-        ;(this.root.querySelector(".back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
+        this.header=this.root.querySelector("header") as HTMLHeadingElement
+
+        ;(this.header.querySelector(".back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene,"tv")
         const nav=this.root.querySelector(".modes") as HTMLElement
         const small=this.root.querySelector(".small-modes") as HTMLDivElement
         const content=this.root.querySelector(".content") as HTMLElement
@@ -509,7 +521,10 @@ export class MenuPlayScene extends MenuSubScene{
             const button=document.createElement("button")
             button.className=`btn-${def.color}-adv mode ${def.size}`
             button.innerHTML=`<span class="title">${esc(this.t(`mode-${def.id}`))}</span>`
-            button.onclick=()=>this.select_mode(def.id)
+            button.onclick=()=>{
+                this.select_mode(def.id)
+                this.app.menu.app.sounds.play(this.app.menu.sounds.click)
+            }
             if(def.size==="small")small.appendChild(button)
             else nav.insertBefore(button,small)
 

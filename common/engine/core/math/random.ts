@@ -12,7 +12,7 @@ export interface MinMax1{
 export type Random1=MinMax1|number
 export const random=Object.freeze({
     int(min:number,max:number):number{
-        return Math.floor(Math.random()*(max-min+1)+min)
+        return Math.round(Math.random()*(max-min)+min)
     },
     float(min:number,max:number):number{
         return Math.random()*(max-min)+min
@@ -21,7 +21,7 @@ export const random=Object.freeze({
         return Math.random()<=0.5?-value:value
     },
     neg_int(min:number,max:number){
-        const val=Math.floor(Math.random()*(max-min+1)+min)
+        const val=Math.round(Math.random()*(max-min)+min)
         return Math.random()<=0.5?-val:val
     },
     neg_float(min:number,max:number){
@@ -29,10 +29,10 @@ export const random=Object.freeze({
         return Math.random()<=0.5?-val:val
     },
     choose<Val>(val:Val[]):Val{
-        return val[Math.floor(Math.random()*val.length)]
+        return val[Math.round(Math.random()*val.length-1)]
     },
     id():ID{
-        return Math.floor(Math.random() * 65535)+1
+        return Math.round(Math.random() * 65534)+1
         //return Math.floor(Math.random() * 16777214)+1
     },
     rad():RadAngle{

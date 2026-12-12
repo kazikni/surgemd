@@ -1,4 +1,4 @@
-import { Angle, CircleCollider2D, ColorM, ease, gel_events, GELComponent, matrix4, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { Angle, CircleCollider2D, ColorM, ease, type FrameDef, gel_events, GELComponent, matrix4, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { ABParticle2D, AnimatedContainer2D, AnimatedSprite2D, type AudioInstance, Container2D, Container2DObject, type Frame, type Sound, Sprite2D } from "common/engine/web.ts";
 import { type GameItem, type WeaponDef } from "common/scripts/definitions/game_defs.ts";
 import { type BackpackDef } from "common/scripts/definitions/items/backpacks.ts";
@@ -196,6 +196,7 @@ export class Human extends GameObject{
     _rotation_set:boolean=true
 
     weapon_assets:HumanWeaponAssets={consumible_particle:"healing_particle"}
+    weapon_replace?:FrameDef
     action:HumanActionState={
         weapon_time:0,
         recoil_state:-1,
@@ -791,6 +792,7 @@ export class Human extends GameObject{
             this.hide_weapon()
             return
         }
+        this.weapon_replace=undefined
         if(!weapon){
             this.set_arms_rig(DefaultFistRig)
             this.update_weapon(undefined)
@@ -808,6 +810,8 @@ export class Human extends GameObject{
                 original=this.app.definitions.guns.getFromString(gun.dual_from).id_string
                 frame=gun.assets?.world??original+"_world"
                 this.sprites.weapon2.set_frame({image:frame,rotation:0,hotspot:v2.half_one,zIndex:2,scale:2},res)
+                const replace=this.visual.wrapping?.replace[frame]
+                if(replace)this.sprites.weapon2.set_frame(replace,res)
             }else{
                 frame=gun.assets?.world??gun.id_string+"_world"
                 if(gun.rig_image2)this.sprites.weapon2.transform_frame({rotation:0,hotspot:v2.half_one,zIndex:1.9,scale:2})
@@ -822,6 +826,8 @@ export class Human extends GameObject{
         if(typeof weapon.assets?.cycle_sound==="string")a.cycle=res.get_sound(weapon.assets.cycle_sound)
         else if(weapon.assets?.cycle_sound)a.cycle=a.switch
         this.sprites.weapon.set_frame({image:frame,rotation:0,hotspot:v2.half_one,scale:2,zIndex:2},res)
+        this.weapon_replace=this.visual.wrapping?.replace[frame]
+        if(this.weapon_replace)this.sprites.weapon.set_frame(this.weapon_replace,res)
         this.update_weapon(weapon)
     }
     update_weapon(def?:GameItem){
@@ -848,6 +854,7 @@ export class Human extends GameObject{
                 s.weapon2.visible=true
                 s.weapon2.tint=tint
                 s.weapon2.transform_frame(weapon.rig_image)
+                if(this.weapon_replace)s.weapon2.transform_frame(this.weapon_replace)
                 s.weapon.position=v2(s.weapon.position.x,gun.dual_offset)
                 s.weapon2.position=v2(s.weapon2.position.x,-gun.dual_offset)
                 this.sprites.left_arm.visible=true
@@ -857,6 +864,7 @@ export class Human extends GameObject{
                 this.sprites.right_arm.rotation=-0.2
                 this.sprites.right_arm.position=v2(xpos,gun.dual_offset)
             }
+            if(this.weapon_replace)s.weapon.transform_frame(this.weapon_replace)
         }
         if(weapon.item_type===GameItemType.gun&&!(weapon as GunDef).dual_from&&(weapon as GunDef).rig_image2){
             s.weapon2.visible=true
@@ -1172,8 +1180,10 @@ export class Human extends GameObject{
         this.rotation=stream.read_rad()
         if(full)this.scale=stream.read_float32()
         if(visual){
+            const wrapping=this.visual.wrapping
             decode_visual(stream,this.app.definitions,this.visual)
             this.update_visual()
+            if(this.visual.wrapping!==wrapping)this.set_hand_visual(this.hand)
         }
         if(momentary){
             const [has]=stream.read_boolean_group()

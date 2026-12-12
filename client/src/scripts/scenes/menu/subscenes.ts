@@ -195,6 +195,7 @@ export class MenuLoadoutScene extends MenuSubScene{
                 tint:loadout.hair_tint!,
                 paint:loadout.hair_paint
             }:undefined,
+            wrapping:typeof loadout.wrapping==="string"&&loadout.wrapping?defs.wrapping.getFromStringSafe(loadout.wrapping):undefined,
         }
         this.human.update_visual()
 

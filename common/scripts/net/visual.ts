@@ -1,6 +1,7 @@
 import { Stream } from "../../engine/core.ts";
 import { GameDefinition } from "../definitions/game_defs.ts";
 import { LoadoutAccessoryDef, LoadoutBodyDef, LoadoutEyesDef, LoadoutFootDef, LoadoutHairDef, LoadoutLegDef, LoadoutShirtDef } from "../definitions/loadout/skins.ts";
+import { type WrappingDef } from "../definitions/loadout/wrapping.ts";
 export interface HumanVisual{
     body:{
         def:LoadoutBodyDef
@@ -19,6 +20,7 @@ export interface HumanVisual{
     shirt:LoadoutShirtDef
     legs:LoadoutLegDef
     accessorys:LoadoutAccessoryDef[]
+    wrapping?:WrappingDef
 }
 
 export function encode_visual(stream:Stream,visual:HumanVisual){
@@ -35,6 +37,7 @@ export function encode_visual(stream:Stream,visual:HumanVisual){
     }
     stream.write_uint32(visual.body.tint)
     .write_array(visual.accessorys,(v)=>stream.write_uint16(v.id_number!),1)
+    .write_uint16(visual.wrapping?visual.wrapping.id_number!+1:0)
 }
 
 export function decode_visual(stream:Stream,definitions:GameDefinition,visual:HumanVisual){
@@ -52,4 +55,6 @@ export function decode_visual(stream:Stream,definitions:GameDefinition,visual:Hu
     }
     visual.body.tint=stream.read_uint32()
     visual.accessorys=stream.read_array(()=>definitions.loadout.getFromNumber(stream.read_uint16()) as LoadoutAccessoryDef,1)
+    const wrapping=stream.read_uint16()
+    visual.wrapping=wrapping?definitions.wrapping.getFromNumberSafe(wrapping-1):undefined
 }

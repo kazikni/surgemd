@@ -1,5 +1,5 @@
 import { type DamageParams, type ProjectileOwner } from "../projectile/projectile.ts";
-import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, ColorM, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, ColorM, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { ConsumibleCondition } from "common/scripts/definitions/items/consumibles.ts";
 import { type MeleeDef } from "common/scripts/definitions/items/melees.ts";
@@ -687,6 +687,10 @@ export class Human extends MovingBody implements InventoryOwner{
         if(preset.body)v.body={def:loadout.getFromString(preset.body) as LoadoutBodyDef,tint:0}
         if(preset.body_tint!==undefined)v.body.tint=preset.body_tint
         if(preset.accessorys)v.accessorys=preset.accessorys.map((a)=>loadout.getFromString(a) as LoadoutAccessoryDef)
+        if(preset.wrapping!==undefined){
+            const id=typeof preset.wrapping==="string"?preset.wrapping:random.choose(preset.wrapping)
+            v.wrapping=id?this.app.definitions.wrapping.getFromStringSafe(id):undefined
+        }
         if(preset.colors!==undefined){
             this.ui_colors={}
             for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)

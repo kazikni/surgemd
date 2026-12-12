@@ -142,6 +142,7 @@ export class Application extends ClientApplication{
             shirt:this.save.settings.get_var("loadout_shirt"),
             legs:this.save.settings.get_var("loadout_legs"),
             foot:this.save.settings.get_var("loadout_foot"),
+            wrapping:this.save.settings.get_var("loadout_wrapping_weapons"),
         }
     }
     async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions,join?:JoinData,record:boolean=false){

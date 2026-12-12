@@ -100,7 +100,7 @@ export function Accessorys_Default_Init():AccessoryDef[]{
         },
         {
             id_string:"hp_bullets",
-            rank:ItemRank.S,
+            rank:ItemRank.Developer,
             events:{
                 "gun_shoot":(e)=>{
                     e.bullet.penetration*=0.3
@@ -222,7 +222,7 @@ export function Accessorys_Default_Init():AccessoryDef[]{
         },
         {
             id_string:"all_reflect",
-            rank:ItemRank.A,
+            rank:ItemRank.Developer,
             events:{
                 "gun_shoot":(e)=>{
                     e.bullet.reflection=BulletReflection.All

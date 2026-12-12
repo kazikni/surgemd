@@ -9,9 +9,17 @@ import { FinalCredits, GamePlayOption } from "common/scripts/config/config.ts";
 import { make_credits_markdown } from "common/scripts/others/functions.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
 import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
-import { GameObjectDefinitionType } from "common/scripts/definitions/utils.ts";
+import { GameItemType, GameObjectDefinitionType } from "common/scripts/definitions/utils.ts";
 import { EmoteDef } from "common/scripts/definitions/loadout/emotes.ts";
-import { GameDefinition } from "common/scripts/definitions/game_defs.ts";
+import { GameDefinition, GameItem } from "common/scripts/definitions/game_defs.ts";
+import { FireMode, ItemRank } from "common/scripts/others/item.ts";
+import { GunClasses, GunDef } from "common/scripts/definitions/items/guns.ts";
+import { MeleeDef } from "common/scripts/definitions/items/melees.ts";
+import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
+import { ConsumibleDef } from "common/scripts/definitions/items/consumibles.ts";
+import { ScopeDef } from "common/scripts/definitions/items/scopes.ts";
+import { HelmetDef, VestDef } from "common/scripts/definitions/items/equipaments.ts";
+import { BackpackDef } from "common/scripts/definitions/items/backpacks.ts";
 
 export function yes_no_popup(msg:string,yes_text = "Yes",no_text = "No"): PopupFunction {
     return (popup) => {
@@ -309,7 +317,7 @@ export function make_badges_settings(save: SaveManager,resources: ResourcesManag
         }
     }
 }
-export function select_loadout_item(save: SaveManager,resources: ResourcesManager,items: string[],slots:string[],icon_placeholder:string,variable: string,translation_item_begin: string,translation_slot_begin:string,translation: TranslationManager) {
+export function select_loadout_item(save: SaveManager,items: string[],slots:string[],icon_placeholder:string,variable: string,translation_item_begin: string,translation_slot_begin:string,translation: TranslationManager) {
     return (parent: HTMLDivElement) => {
         let selectedElem: HTMLDivElement | null = null
         let selectedSlot: HTMLDivElement | null = null
@@ -378,7 +386,175 @@ export function select_loadout_item(save: SaveManager,resources: ResourcesManage
         }
     }
 }
-export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|BadgeDef)=>void):{options:SubMenuOption[],subtabs:Record<string,MenuSubTabDef>}{
+function item_stats(def:GameItem,definitions:GameDefinition):[string,string|number][]{
+    const n=(v:number|undefined,d:number=2)=>v===undefined?"-":Number(v.toFixed(d))
+    const stats:[string,string|number][]=[["Rank",ItemRank[def.rank]??"-"]]
+    switch(def.item_type){
+        case GameItemType.gun:{
+            const g=def as GunDef
+            const b=g.bullet
+            
+            stats.push(
+                ["Class",GunClasses[g.class]??"-"],
+                ["Ammo",g.ammo_type],
+            )
+            if(b){
+                stats.push(
+                    ["Damage",`${n(b.def.damage)}${(b.count??1)>1?" x"+b.count:""}`],
+                    ["DPS",n((b.def.damage*(b.count??1))*(1/(g.fire_delay??0.0001)),0)],
+                )
+            }
+            stats.push(
+                ["Fire Delay",`${n(g.fire_delay,3)}s`],
+            )
+            if(g.reload){
+                stats.push(
+                    ["Capacity",g.reload?.capacity],
+                    ["Fire Time",n(g.reload?.capacity/(1/(g.fire_delay??0.0001)),2)]
+                )
+            }
+            stats.push(
+                ["Reload",g.reload?`${n(g.reload.delay)}s`:"-"],
+                ["Spread",n(g.spread)],
+                ["Range",b?n(b.def.range/2.5,0):"-"],
+                ["Bullet Speed",b?n(b.def.speed,0):"-"]
+            )
+            if(g.speed_mod&&g.speed_mod!==1)stats.push(["Speed Mod",n(g.speed_mod??1)])
+            break
+        }
+        case GameItemType.melee:{
+            const m=def as MeleeDef
+            stats.push(
+                ["Damage",n(m.damage)],
+                ["Attack Delay",`${n(m.attack_delay)}s`],
+                ["Obstacle Mult",n(m.obstacle_mult??1)],
+            )
+            if(m.speed_mod&&m.speed_mod!==1)stats.push(["Speed Mod",n(m.speed_mod??1)])
+            break
+        }
+        case GameItemType.grenade:{
+            const g=def as GrenadeDef
+            const explosion=definitions.explosions.getFromStringSafe(g.explosion??"")
+            stats.push(
+                ["Fuse",g.fuse?.time!==undefined?`${n(g.fuse.time)}s`:"-"],
+                ["Cook Time",g.cook_time!==undefined?`${n(g.cook_time)}s`:"-"],
+            )
+            if(explosion){
+                stats.push(["Explosion Damage",explosion.damage])
+                stats.push(["Explosion Radius",explosion.size.end])
+                if(explosion.bullet){
+                    stats.push(["Sharpel Count",explosion.bullet.count])
+                    stats.push(["Sharpel Damage",explosion.bullet.def.damage])
+                }
+            }
+            break
+        }
+        case GameItemType.consumible:{
+            const c=def as ConsumibleDef
+            if(c.consuming.type===0){
+                stats.push(["Use Time",`${n(c.consuming.use_delay)}s`],["Effects",c.consuming.side_effects.length])
+                if(c.consuming.boost_def)stats.push(["Boost",c.consuming.boost_def])
+            }
+            break
+        }
+        case GameItemType.scope:
+            stats.push(["View",n((def as ScopeDef).scope_view)])
+            break
+        case GameItemType.helmet:
+        case GameItemType.vest:{
+            const e=def as HelmetDef|VestDef
+            stats.push(["Level",e.level],["Reduction",n(e.reduction)])
+            if(e.defence>0)stats.push(["Defence",e.defence])
+            break
+        }
+        case GameItemType.backpack:{
+            const b=def as BackpackDef
+            stats.push(["Level",b.level],["Slots",b.slots])
+            break
+        }
+    }
+    return stats
+}
+export function make_items_viewer(definitions:GameDefinition,resources:ResourcesManager,translation:TranslationManager,on_item_click?:(def:GameItem)=>void){
+    return (parent:HTMLDivElement)=>{
+        parent.style.height="100%"
+        parent.innerHTML=`
+<div style="display:flex;flex-direction:column;gap:0.6vw;height:100%;min-height:0">
+<div class="items-viewer-info menu-panel-blue" style="flex:none;display:flex;gap:1vw;align-items:flex-start;padding:0.6vw">
+    <img class="icon" style="width:5vw;height:5vw;object-fit:contain;display:none">
+    <div style="flex:1;min-width:0">
+        <h2 class="span-text name" style="margin:0">Select an item</h2>
+        <p class="span-text-base description" style="margin:0.3vw 0"></p>
+        <div class="stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.1vw 1vw"></div>
+    </div>
+</div>
+<div class="items-viewer-list" style="flex:1;min-height:0;overflow-y:auto"></div>
+</div>`
+        const info=parent.querySelector(".items-viewer-info") as HTMLDivElement
+        const info_icon=info.querySelector(".icon") as HTMLImageElement
+        const info_name=info.querySelector(".name") as HTMLElement
+        const info_desc=info.querySelector(".description") as HTMLElement
+        const info_stats=info.querySelector(".stats") as HTMLDivElement
+        const list=parent.querySelector(".items-viewer-list") as HTMLDivElement
+
+        const item_name=(def:GameItem)=>translation.get(def.tname??`items.${def.id_string}`,{},def.name??def.id_string)
+        const item_description=(def:GameItem)=>{
+            const d=(def as {description?:string|boolean}).description
+            if(!d)return ""
+            return translation.get(typeof d==="string"?d:`items.description.${def.id_string}`)
+        }
+        const item_icon=(def:GameItem)=>{
+            const skins=(def as HelmetDef).skins
+            const frame=resources.get_frame(skins?.[0]??(def as {assets?:{item?:string}}).assets?.item??def.id_string)
+            return frame?.url??frame?.src??""
+        }
+
+        let selected:HTMLDivElement|undefined
+        const select=(def:GameItem,el:HTMLDivElement)=>{
+            selected?.classList.remove("selected")
+            selected=el
+            el.classList.add("selected")
+            const icon=item_icon(def)
+            info_icon.src=icon
+            info_icon.style.display=icon?"block":"none"
+            info_name.textContent=item_name(def)
+            info_desc.innerHTML=item_description(def)
+            info_stats.replaceChildren()
+            for(const [k,v] of item_stats(def,definitions)){
+                const row=document.createElement("span")
+                row.className="span-text-base"
+                row.textContent=`${k}: ${v}`
+                info_stats.appendChild(row)
+            }
+            on_item_click?.(def)
+        }
+
+        const all=Object.values(definitions.game_items.valueString)
+        for(const cat of [GameItemType.gun,GameItemType.melee,GameItemType.grenade,GameItemType.consumible,GameItemType.ammo,GameItemType.scope,GameItemType.helmet,GameItemType.vest,GameItemType.backpack,GameItemType.accessory]){
+            const items=all.filter((d)=>d.item_type===cat)
+            if(!items.length)continue
+            const title=document.createElement("h1")
+            title.className="span-text"
+            title.textContent=`${translation.get("items.category."+cat)} (${items.length})`
+            const group=document.createElement("div")
+            group.className="loadout-icons-group"
+            for(const def of items){
+                if(def.rank===ItemRank.Developer||(def.item_type===GameItemType.gun&&def.dual_from))continue
+                const el=document.createElement("div")
+                el.className="litem"
+                el.dataset.id_string=def.id_string
+                el.title=def.id_string
+                const icon=item_icon(def)
+                el.innerHTML=`${icon?`<img class="icon" src="${icon}">`:""}`//<span class="name"></span>
+                //;(el.querySelector(".name") as HTMLSpanElement).textContent=item_name(def)
+                el.onclick=()=>select(def,el)
+                group.appendChild(el)
+            }
+            list.append(title,group)
+        }
+    }
+}
+export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|BadgeDef)=>void,on_item_click?:(def:GameItem)=>void):{options:SubMenuOption[],subtabs:Record<string,MenuSubTabDef>}{
     const save=menu.app.save
     const definitions=menu.app.definitions
     const translation=menu.app.translation
@@ -435,6 +611,12 @@ export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|B
                 type:"button",
                 name:"menu.loadout.badges",
                 subtab:"badges"
+            },
+            {
+                id:"items",
+                type:"button",
+                name:"menu.loadout.items",
+                subtab:"items"
             },
         ],
         subtabs:{
@@ -506,7 +688,7 @@ export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|B
             "wrapping":{
                 generate:(()=>{
                     const wrapping=Object.values(definitions.wrapping.value)
-                    return select_loadout_item(save,resources,["",...wrapping.map((w)=>w.id_string)],["weapons"],"/assets/img/menu/loadout/wrapping/wr_","loadout_wrapping_","wrapping.","loadout.wrapping.",translation)
+                    return select_loadout_item(save,["",...wrapping.map((w)=>w.id_string)],["weapons"],"/assets/img/menu/loadout/wrapping/wr_","loadout_wrapping_","wrapping.","loadout.wrapping.",translation)
                 })()
             },
             "badges":{
@@ -514,6 +696,9 @@ export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|B
                     const badges=Object.values(definitions.badges.value)
                     return make_badges_settings(save,resources,badges,translation)
                 })()
+            },
+            "items":{
+                generate:make_items_viewer(definitions,resources,translation,on_item_click)
             },
         }
     }

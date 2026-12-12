@@ -895,7 +895,7 @@ export function Guns_Default_Init():GunDef[]{
             name:"M16-GL",
             fire_delay:0.08,
             spread:8,
-            rank:ItemRank.S,
+            rank:ItemRank.Developer,
 
             alt_func:{
                 type:0,

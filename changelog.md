@@ -10,6 +10,7 @@ ___
 ### Menu
 * Menu Improvements
 * Accessorys UI
+* New Loadout Menu
 ___
 ### Items
 * Chainsaw

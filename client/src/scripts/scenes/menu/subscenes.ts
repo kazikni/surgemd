@@ -1,9 +1,8 @@
-import { Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, v2 } from "common/engine/core.ts"
+import { ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
 import { GameGELO, GameScene } from "../../main/gel.ts";
 import { cc_gamemap, CC_GameMap } from "../../gelo/map.ts";
-import { FloorType } from "common/scripts/others/terrain.ts";
 import { cc_human_name, CC_Human_Name, Human } from "../../objects/human/human.ts";
 import { LoadoutBodyDef, LoadoutEyesDef, LoadoutFootDef, LoadoutHairDef, LoadoutLegDef, LoadoutShirtDef } from "common/scripts/definitions/loadout/skins.ts";
 import { HumanAnimationType } from "common/scripts/others/constants.ts";
@@ -35,6 +34,7 @@ export class MenuLoadoutScene extends MenuSubScene{
 
     human!:Human&CC_Human_Name
     action_delay:number=0
+    preview_item?:string
 
     element:HTMLDivElement=document.createElement("div")
 
@@ -84,6 +84,34 @@ export class MenuLoadoutScene extends MenuSubScene{
         const translation=menu.app.translation
         const {options,subtabs}=make_loadout_menu(menu,(def)=>{
             this.human.play_action_animation({type:HumanAnimationType.Emote,id:menu.app.definitions.game_objects.keysString[def.id_string]})
+        },(def)=>{
+
+            if(def.item_type!==GameItemType.gun&&def.item_type!==GameItemType.melee&&def.item_type!==GameItemType.grenade){
+                if(def.item_type===GameItemType.helmet){
+                    this.human.sprites.helmet.visible=true
+                    this.human.sprites.helmet.position=def.position??v2(0,0)
+                    this.human.sprites.helmet.frame=def?menu.app.resources.get_frame((def.skins?.[0]?def.skins[0]:def.id_string)+"_world"):undefined
+                }else{
+                    this.human.sprites.helmet.visible=false
+                }
+                if(def.item_type===GameItemType.vest){
+                    this.human.sprites.vest.visible=true
+                    this.human.sprites.vest.tint=ColorM.number(def.tint)
+                }else{
+                    this.human.sprites.vest.visible=false
+                }
+                if(def.item_type===GameItemType.backpack){
+                    this.human.sprites.backpack.visible=true
+                    this.human.sprites.backpack.frame=def&&!def.no_world_image?menu.app.resources.get_frame(def.id_string+"_world"):undefined
+                }else{
+                    this.human.sprites.backpack.visible=false
+                }
+                this.human.play_action_animation({type:HumanAnimationType.Pickup,item:menu.app.definitions.game_items.keysString[def.id_string]})
+            }else{
+                this.preview_item=def.id_string
+                this.human.play_action_animation({type:HumanAnimationType.Switch,item:menu.app.definitions.game_items.keysString[def.id_string]})
+            }
+            
         })
 
         this.panel.id="menu-loadout-panel"
@@ -167,13 +195,17 @@ export class MenuLoadoutScene extends MenuSubScene{
         tab.button?.classList.remove("btn-blue")
         tab.button?.classList.add("btn-green")
 
-        if(id==="wrapping"){
+        if(id==="items"&&this.preview_item){
+            const item=this.preview_item
+            this.human.play_action_animation({type:HumanAnimationType.Switch,item:this.app.menu.app.definitions.game_items.keysString[item]})
+        }else if(id==="wrapping"){
             const item="ak47"
             this.human.play_action_animation({type:HumanAnimationType.Switch,item:this.app.menu.app.definitions.game_items.keysString[item]})
         }else{
             const item="fist"
             this.human.play_action_animation({type:HumanAnimationType.Switch,item:this.app.menu.app.definitions.game_items.keysString[item]})
         }
+
         this.human.set_hand_visual(this.human.hand)
     }
     
@@ -200,10 +232,8 @@ export class MenuLoadoutScene extends MenuSubScene{
             wrapping:typeof loadout.wrapping==="string"&&loadout.wrapping?defs.wrapping.getFromStringSafe(loadout.wrapping):undefined,
         }
         this.human.update_visual()
-
         this.human.set_hand_visual(this.human.hand)
-
-        this.human.set_name(this.app.menu.app.save.settings.get_var("loadout_name")??"Player",defs.badges.getFromStringSafe(this.app.menu.app.save.settings.get_var("loadout_badge")))
+        this.human.set_name(this.app.menu.app.save.settings.get_var("loadout_name")||"Player",defs.badges.getFromStringSafe(this.app.menu.app.save.settings.get_var("loadout_badge")))
     }
     override on_set(){
         ;(this.app.menu.menu.parentElement??document.body).appendChild(this.element)

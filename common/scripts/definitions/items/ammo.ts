@@ -144,7 +144,7 @@ export function Ammos_Default_Init():AmmoDef[]{
             defaultTrail:0x889fcb,
             strongTrail:[0x009fcb,0x009fcb],
             tint:0x001330,
-            rank:ItemRank.S
+            rank:ItemRank.Developer
         }
     ]
 }

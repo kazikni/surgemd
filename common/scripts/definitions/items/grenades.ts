@@ -228,7 +228,7 @@ export function Grenades_Default_Init():GrenadeDef[]{
         },
         {
             id_string:"submirv_grenade",
-            rank:ItemRank.E,
+            rank:ItemRank.Developer,
             explosion:"submirv_grenade_explosion",
             gravity:3,
             radius:0.1,
@@ -403,7 +403,7 @@ export function Grenades_Default_Init():GrenadeDef[]{
         },
         {
             id_string:"m79_grenade",
-            rank:ItemRank.E,
+            rank:ItemRank.Developer,
 
             explosion:"m79_grenade_explosion",
 
@@ -456,7 +456,7 @@ export function Grenades_Default_Init():GrenadeDef[]{
             },
             rig_arms:DefaultFistRig,
             rig_image:GrenadeRig,
-            rank:ItemRank.S
+            rank:ItemRank.Developer,
         },
         {
             id_string:"mini_nuke",
@@ -483,7 +483,7 @@ export function Grenades_Default_Init():GrenadeDef[]{
             },
             rig_arms:DefaultFistRig,
             rig_image:GrenadeRig,
-            rank:ItemRank.A,
+            rank:ItemRank.Developer,
             push_force_resistence:0.1,
         },
     ]

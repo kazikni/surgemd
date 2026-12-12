@@ -130,6 +130,18 @@
                 "helmet": "Reduces incoming damage by ${reduction}%.",
                 "vest": "Reduces incoming damage by ${reduction}%.",
                 "backpack": "Increases inventory capacity."
+            },
+            "category":{
+                "0":"Gun",
+                "1":"Ammo",
+                "2":"Consumible",
+                "3":"Helmet",
+                "4":"Vest",
+                "5":"Grenade",
+                "6":"Melee",
+                "7":"Accessory",
+                "8":"Backpack",
+                "9":"Scope"
             }
         },
         "emotes":{
@@ -370,7 +382,8 @@
                 "character": "Character",
                 "emotes": "Emotes",
                 "wrapping": "Wrapping",
-                "badges": "Badges"
+                "badges": "Badges",
+                "items": "Items"
             },
             "mods": {
                 "mods-list": "Mods List"

@@ -55,7 +55,7 @@ export function Scopes_Default_Init():ScopeDef[]{
             id_string:"scope_"+i,
             scope_view:scope_view,
             droppable:true,
-            rank:ItemRank.E
+            rank:i>=6?ItemRank.Developer:ItemRank.E
         })
     }
     return ret

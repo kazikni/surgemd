@@ -1214,7 +1214,7 @@ export class Human extends GameObject{
 
             this.helmet=this.app.definitions.helmets.getFromNumberSafe(stream.read_uint8()-1)
             this.helmet_skin=has_skin?stream.read_uint8():undefined
-            this.sprites.helmet.position=this.helmet?.position?v2(this.helmet.position.x,this.helmet.position.y):v2(0,0)
+            this.sprites.helmet.position=this.helmet?.position??v2(0,0)
             this.sprites.helmet.frame=this.helmet?this.app.resources.get_frame((this.helmet_skin!==undefined&&this.helmet.skins?.[this.helmet_skin]?this.helmet.skins[this.helmet_skin]:this.helmet.id_string)+"_world"):undefined
 
             this.vest=this.app.definitions.vests.getFromNumberSafe(stream.read_uint8()-1)

@@ -1,4 +1,4 @@
-import { ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, v2 } from "common/engine/core.ts"
+import { ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, sleep, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
 import { GameGELO, GameScene } from "../../main/gel.ts";
@@ -10,9 +10,51 @@ import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { make_loadout_menu } from "./def.ts";
 import { CTabs } from "./components.ts";
 
+
 export class MenuSceneManager extends SceneManager<MenuSubScene>{
+    overlay?:HTMLDivElement
+    transitioning:boolean=false
+
+    transitions:Record<string,HTMLDivElement>={}
+    static_transition:HTMLDivElement=document.createElement("div")
+    tv_transition:HTMLDivElement=document.createElement("div")
+
     constructor(public menu:MenuScene){
         super()
+        this.static_transition.style.cssText="width:100%;height:100%;position:absolute;z-index:99;background-color:#000"
+        this.static_transition.innerHTML=`<div class="tv-static" style="opacity:0.5;filter: brightness(0.2) contrast(1.2) sepia(1) hue-rotate(180deg) saturate(3);"><div>`
+    
+        this.tv_transition.className="tv-vhs-noise"
+        this.tv_transition.innerHTML=`<div class="vhs-noise"></div><span class="vhs-label">Transition ▶</span>`
+    
+        this.transitions={
+            static:this.static_transition,
+            tv:this.tv_transition
+        }
+    }
+    async transition(scene:MenuSubScene,overlay:HTMLDivElement|string=this.static_transition,duration:number=3){
+        if(this.transitioning||this.scene===scene)return
+        if(typeof overlay==="string")overlay=this.transitions[overlay]
+        this.transitioning=true
+        document.body.appendChild(overlay)
+        this.overlay=overlay
+        const fade=(from:number,to:number,easing:string,duration:number)=>overlay.animate([{opacity:from},{opacity:to}],{duration,easing,fill:"forwards"}).finished
+        try{
+            await fade(0,1,"linear",duration*475)
+            this.scene=scene
+            await sleep(duration*0.05)
+            await fade(1,0,"linear",duration*475)
+        }catch{
+            return
+        }
+        this.stop_transition()
+    }
+    stop_transition(){
+        this.transitioning=false
+        if(this.overlay){
+            for(const a of this.overlay.getAnimations())a.cancel()
+            this.overlay.remove()
+        }
     }
 }
 export class MenuSubScene extends Scene{
@@ -85,7 +127,6 @@ export class MenuLoadoutScene extends MenuSubScene{
         const {options,subtabs}=make_loadout_menu(menu,(def)=>{
             this.human.play_action_animation({type:HumanAnimationType.Emote,id:menu.app.definitions.game_objects.keysString[def.id_string]})
         },(def)=>{
-
             if(def.item_type!==GameItemType.gun&&def.item_type!==GameItemType.melee&&def.item_type!==GameItemType.grenade){
                 if(def.item_type===GameItemType.helmet){
                     this.human.sprites.helmet.visible=true
@@ -164,7 +205,7 @@ export class MenuLoadoutScene extends MenuSubScene{
         const back=document.createElement("button")
         back.className="close-btn btn-red"
         back.textContent="X"
-        back.onclick=()=>this.app.menu.sub.scene=this.app.menu.main_scene
+        back.onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
         this.panel.appendChild(back)
 
         const preview=()=>{
@@ -258,6 +299,6 @@ export class MenuLoadoutScene extends MenuSubScene{
             }
         }
 
-        this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(1,dt))
+        this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(0.25,dt))
     }
 }

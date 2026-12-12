@@ -101,7 +101,8 @@ export class MenuScene extends Scene{
         c?.set?.(this.app.resources.get_sound("menu_music"),{loop:true})
     }
     override on_unset(){
-        this.sub.scene=undefined
+        this.sub.stop_transition()
+        this.sub.scene=this.main_scene
         ShowElement(this.menu)
     }
 }

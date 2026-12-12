@@ -18,6 +18,7 @@ export type SubMenuOption={
     name: string
     subtab?: string
     subscene?: string
+    transition?: string
     onclick?: (e: MouseEvent) => void
 }|{
     type: "label";
@@ -36,6 +37,7 @@ export interface MenuTabDef {
     options?: (SubMenuOption | undefined)[];
     subtabs?: Record<string, MenuSubTabDef>;
     subscene?: string
+    transition?: string
     on_open?: () => void;
     on_close?: () => void;
 }
@@ -208,7 +210,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
 
                 button.onclick = (event) => {
                     if(option.subscene){
-                        this.load_subscene(option.subscene)
+                        this.load_subscene(option.subscene,option.transition)
                         return
                     }
                     if(option.subtab){
@@ -232,7 +234,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
     load_tab(id: string) {
         const tab = this.tabs[id];
         if(tab?.def?.subscene){
-            this.load_subscene(tab.def.subscene)
+            this.load_subscene(tab.def.subscene,tab.def.transition)
             return
         }
         this.close_tab()
@@ -287,8 +289,8 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
 
         tab.def.subtabs[id].on_open?.(tab.subtabs[id]);
     }
-    load_subscene(scene:string){
-        this.__owner!.sub.scene=this.__owner!.scenes[scene]??this.__owner!.main_scene
+    load_subscene(scene:string,transition?:string){
+        return this.__owner!.sub.transition(this.__owner!.scenes[scene]??this.__owner!.main_scene,transition)
     }
 }
 export class CFeaturedLinks extends DynamicGELComponent<MenuScene>{

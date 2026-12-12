@@ -356,34 +356,64 @@ export class Human extends MovingBody implements InventoryOwner{
                     switch(a.drop_kind){
                         case 1:{
                             const s=inv.hand_slots[a.drop]
-                            if(s)inv.drop_slot(s.index)
+                            if(s){
+                                const l=inv.drop_slot(s.index)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                         case 2:{
                             const def=inv.owner.app.definitions.game_items.valueNumber[a.drop]
-                            if(def)inv.drop_amount(def.id_string)
+                            if(def){
+                                const l=inv.drop_amount(def.id_string)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                         case 3:{
                             const s=inv.item_slots[a.drop]
-                            if(s)inv.drop_slot(s.index)
+                            if(s){
+                                const l=inv.drop_slot(s.index)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                         case 4:{
                             const def=inv.owner.app.definitions.game_items.valueNumber[a.drop]
                             const s=inv.slots.find((v)=>v.item?.def===def&&!v.is_default)
-                            if(s)inv.drop_slot(s.index)
+                            if(s){
+                                const l=inv.drop_slot(s.index)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                         case 5:{
                             const def=inv.owner.app.definitions.game_items.valueNumber[a.drop]
                             const g=def?inv.groups.find((v)=>v.includes.includes(def)):undefined
-                            if(g)inv.drop_include(g,def)
+                            if(g){
+                                const l=inv.drop_include(g,def)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                         case 6:{
                             const s=inv.slots.filter((v)=>v.group.def.type==="change"&&!v.group.def.hand)[a.drop]
-                            if(s)inv.drop_slot(s.index)
+                            if(s){
+                                const l=inv.drop_slot(s.index)
+                                if(this.interaction.auto_pickup){
+                                    l.map((loot)=>loot.pickup_block={delay:4,id:this.id})
+                                }
+                            }
                             break
                         }
                     }

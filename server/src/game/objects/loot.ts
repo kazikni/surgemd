@@ -1,4 +1,4 @@
-import { CircleCollider2D, Collider2D, OverlapCollision2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { CircleCollider2D, OverlapCollision2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { GameConstants, ObjectType, LootData, object_instance_type, HumanAnimationType } from "common/scripts/others/constants.ts";
 import { decode_loot_data, encode_loot_data } from "common/scripts/others/functions.ts";
 import { Floors, FloorType } from "common/scripts/others/terrain.ts";
@@ -13,6 +13,8 @@ export class Loot extends SimObject{
     current_floor:FloorType=FloorType.Water
 
     collision_collider:CircleCollider2D=new CircleCollider2D(v2.zero(),0)
+
+    pickup_block?:{id:number,delay:number}
 
     constructor(){
         super()
@@ -57,6 +59,10 @@ export class Loot extends SimObject{
     }
 
     on_tick(dt:number){
+        if(this.pickup_block){
+            this.pickup_block.delay-=dt
+            if(this.pickup_block.delay<=0)delete this.pickup_block
+        }
         if(this.current_floor===FloorType.Water){
             for(const river of this.scene.map.rivers){
                 if(!river.get_point_inside(this.position)?.push)continue
@@ -81,7 +87,7 @@ export class Loot extends SimObject{
     }
 
     can_interact(user:Human):boolean{
-        return !this.destroyed&&this.loot_data.count>0&&user.collider.colliding_with(this.collider)
+        return !this.destroyed&&this.loot_data.count>0&&user.collider.colliding_with(this.collider)&&(!this.pickup_block||this.pickup_block.id!==user.id)
     }
     auto_interact(user:Human):boolean{
         return user.inventory.can_auto_take(this.loot_data.item)
@@ -96,8 +102,7 @@ export class Loot extends SimObject{
         }
         
         data.aditional=undefined
-
-        if(data.count!==remaining||remaining===Infinity){
+        if(data.count!==remaining){
             user.animations.push({type:HumanAnimationType.Pickup,item:this.app.definitions.game_items.keysString[data.item.id_string]})
             if(remaining>0){
                 this.push(random.float(0.5,1),random.rad())

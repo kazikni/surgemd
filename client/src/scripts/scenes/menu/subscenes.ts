@@ -1,4 +1,4 @@
-import { BackgroundEDef, BaseGEL, ColorM, Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, sleep, v2 } from "common/engine/core.ts"
+import { BaseGEL, ColorM, Numeric, random, Scene, SceneManager, sleep, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
 import { GameGELO, GameScene } from "../../main/gel.ts";
@@ -215,7 +215,7 @@ export class MenuLoadoutScene extends MenuSubScene{
 
         this.panel.id="menu-loadout-panel"
         this.panel.className="menu-panel-blue"
-        this.panel.style.cssText="user-select:none;position:fixed;left:30%;top:50%;transform:translate(-50%,-50%);width:40vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:1vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
+        this.panel.style.cssText="user-select:none;position:fixed;left:5%;top:50%;transform:translate(0%,-50%);width:50vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:0.5vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
 
         const title=document.createElement("h1")
         title.className="span-text-base"
@@ -223,10 +223,10 @@ export class MenuLoadoutScene extends MenuSubScene{
         title.style.cssText="grid-column:1/3;margin:0;text-align:center"
 
         const nav=document.createElement("div")
-        nav.style.cssText="display:flex;flex-direction:column;gap:1vw"
+        nav.style.cssText="display:flex;flex-direction:column;gap:0.4vw"
 
         const content=document.createElement("div")
-        content.style.cssText="overflow-y:auto;padding:1vw;"
+        content.style.cssText="overflow-y:auto;padding:0.5vw;"
         content.className="menu-panel-blue"
 
         this.panel.append(title,nav,content)
@@ -249,8 +249,8 @@ export class MenuLoadoutScene extends MenuSubScene{
                 continue
             }
             const button=document.createElement("button")
-            button.className="btn-blue"
-            button.style.width="100%"
+            button.className="btn-blue-adv"
+            button.style.cssText="padding: 0.8vw 0.8vw;"
             button.textContent=translation.get(option.name)
             button.onclick=(e)=>{
                 if(option.subtab)this.load_panel_tab(option.subtab)
@@ -286,13 +286,11 @@ export class MenuLoadoutScene extends MenuSubScene{
         const old=this.panel_tabs[this.current_tab]
         if(old){
             old.content.style.display="none"
-            old.button?.classList.remove("btn-green")
-            old.button?.classList.add("btn-blue")
+            old.button?.classList.toggle("active",false)
         }
         this.current_tab=id
         tab.content.style.display=""
-        tab.button?.classList.remove("btn-blue")
-        tab.button?.classList.add("btn-green")
+        tab.button?.classList.toggle("active",true)
 
         if(id==="items"&&this.preview_item){
             const item=this.preview_item
@@ -357,6 +355,6 @@ export class MenuLoadoutScene extends MenuSubScene{
             }
         }
 
-        this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(0.25,dt))
+        this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(0.5,dt))
     }
 }

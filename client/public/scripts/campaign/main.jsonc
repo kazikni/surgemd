@@ -6,7 +6,12 @@
                 "levels/level1",
                 "levels/level2",
                 "levels/level3",
-                "levels/level4",
+                "levels/level4"
+            ]
+        },
+        {
+            "name":"Debug",
+            "levels":[
                 "levels/debug1",
                 "levels/debug2"
             ]

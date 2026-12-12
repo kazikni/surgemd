@@ -29,12 +29,6 @@
                     "content":[
                         {"mode":"normal","settings": {"group_size":2,"join_time":250,"map": {"def": "tundra"}}}
                     ]
-                },
-                {
-                    "tname": "modes.debug",
-                    "content":[
-                        {"mode":"debug","settings": {}}
-                    ]
                 }
             ]
         }

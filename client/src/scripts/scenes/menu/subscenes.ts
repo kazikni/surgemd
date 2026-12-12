@@ -43,7 +43,15 @@ export class MenuSceneManager extends SceneManager<MenuSubScene>{
         const fade=(from:number,to:number,easing:string,duration:number)=>overlay.animate([{opacity:from},{opacity:to}],{duration,easing,fill:"forwards"}).finished
         try{
             await fade(0,1,"linear",duration*475)
+        }catch{
+            return
+        }
+        try{
             this.scene=scene
+        }catch(e){
+            console.error(e)
+        }
+        try{
             await sleep(duration*0.05)
             await fade(1,0,"linear",duration*475)
         }catch{

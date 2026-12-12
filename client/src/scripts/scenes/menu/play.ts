@@ -4,9 +4,6 @@ import { CBackgrounds } from "./components.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
 
-export type PlayMenuMode="online"|"campaign"|"custom"|"editor"|"replay"
-export type CampaignGroupBy="chapter"|"character"
-
 export interface CampaignLevelInfo{
     path:string
     chapter:number
@@ -17,47 +14,43 @@ export interface CampaignLevelInfo{
     location:string
     date:string
     difficulty:string
-    character:string
     completed:boolean
 }
 export interface CampaignInfo{
     name:string
     chapters:{name:string,levels:CampaignLevelInfo[]}[]
-    levels:CampaignLevelInfo[]
 }
 
 export async function load_campaign_info(menu:MenuScene,path:string="scripts/campaign"):Promise<CampaignInfo>{
-    const info:CampaignInfo={name:"SurgeMD",chapters:[],levels:[]}
+    const info:CampaignInfo={name:"SurgeMD",chapters:[]}
     try{
         const main=parseJSONC(await menu.app.fs.read_file(path+"/main.jsonc"))
         if(main.name)info.name=main.name
-        const chapters=(main.charpters??main.chapters??[]) as {name?:string,levels?:string[]}[]
-        for(let c=0;c<chapters.length;c++){
-            const chapter={name:chapters[c].name??`${c+1}`,levels:[] as CampaignLevelInfo[]}
-            for(const level_path of chapters[c].levels??[]){
+        let number=1
+        for(const [c,chapter] of ((main.charpters??[]) as {name?:string,levels?:string[]}[]).entries()){
+            const name=chapter.name??`${c+1}`
+            const levels:CampaignLevelInfo[]=[]
+            for(const level_path of chapter.levels??[]){
                 let meta:Record<string,string>={}
                 try{
                     meta=parseJSONC(await menu.app.fs.read_file(`${path}/${level_path}/level.jsonc`)).meta??{}
                 }catch{
                     meta={}
                 }
-                const level:CampaignLevelInfo={
+                levels.push({
                     path:`${path}/${level_path}`,
                     chapter:c,
-                    chapter_name:chapter.name,
-                    number:info.levels.length+1,
-                    name:meta.name??level_path.split("/").pop()??level_path,
+                    chapter_name:name,
+                    number:number++,
+                    name:meta.name??level_path.split("/").pop()!,
                     description:meta.description??"",
                     location:meta.location??"",
                     date:meta.date??"",
-                    difficulty:meta.dificulty??meta.difficulty??"",
-                    character:meta.character??"",
+                    difficulty:meta.dificulty??"",
                     completed:false,
-                }
-                chapter.levels.push(level)
-                info.levels.push(level)
+                })
             }
-            info.chapters.push(chapter)
+            info.chapters.push({name,levels})
         }
     }catch(e){
         console.error(e)
@@ -69,12 +62,301 @@ function esc(text:string|number):string{
     return String(text).replace(/[&<>"']/g,(c)=>`&#${c.charCodeAt(0)};`)
 }
 
-const play_modes:{id:PlayMenuMode,color:string,size:string}[]=[
-    {id:"online",size:"primary",color:"green"},
-    {id:"campaign",size:"secondary",color:"blue"},
-    {id:"custom",size:"extra",color:"blue"},
-    {id:"editor",size:"small",color:"blue"},
-    {id:"replay",size:"small",color:"blue"},
+export interface PlayModeView{
+    on_open?():void
+    on_key?(e:KeyboardEvent):boolean
+}
+export interface PlayModeDef{
+    id:string
+    color:string
+    size:"primary"|"secondary"|"extra"|"small"
+    regenerate?:boolean
+    generate(scene:MenuPlayScene,section:HTMLElement,button:HTMLButtonElement):PlayModeView|void
+}
+
+export const play_modes:PlayModeDef[]=[
+    {
+        id:"online",
+        size:"primary",
+        color:"green",
+        regenerate:true,
+        generate(scene,section,button){
+            const api=scene.app.menu.app.api_public
+            button.classList.toggle("btn-green-adv",!!api)
+            button.classList.toggle("btn-orange-adv",!api)
+            button.querySelector(".status")?.remove()
+            if(!api){
+                button.insertAdjacentHTML("beforeend",`<span class="status">${esc(scene.t("status-offline"))}</span>`)
+                section.innerHTML=`
+<div class="mp-unavailable">
+    <div class="icon">!</div>
+    <h2 class="span-text-base">${esc(scene.t("unavailable"))}</h2>
+    <p>${esc(scene.t("unavailable-desc"))}</p>
+    <div class="mp-row">
+        <button class="btn-blue" data-goto="campaign">${esc(scene.t("mode-campaign"))}</button>
+        <button class="btn-blue" data-goto="custom">${esc(scene.t("mode-custom"))}</button>
+    </div>
+</div>`
+                return
+            }
+
+            const translation=scene.app.menu.app.translation
+            section.innerHTML=`
+<h2 class="span-text-base section-title">${esc(scene.t("select-mode"))}</h2>
+<div class="online-modes"></div>
+<div class="online-footer"><button class="btn-green mp-play-btn">${esc(scene.t("start"))}</button></div>`
+            const list=section.querySelector(".online-modes") as HTMLDivElement
+            let selected=0
+            for(const option of api.play_options??[]){
+                for(const config of option.content??[]){
+                    const card=document.createElement("button")
+                    card.className="btn-green-adv online-mode"
+                    card.classList.toggle("active",list.children.length===selected)
+                    card.innerHTML=`
+<span class="name">${esc(translation.get(option.tname??"",{},option.name??config.name??config.mode))}</span>
+<span class="mp-muted">${esc(translation.get("modes.group_size."+(config.settings?.group_size??1)))}</span>`
+                    const index=list.children.length
+                    card.onclick=()=>{
+                        selected=index
+                        for(const c of list.children)c.classList.toggle("active",c===card)
+                    }
+                    list.appendChild(card)
+                }
+            }
+            if(!list.children.length)list.innerHTML=`<div class="mp-empty">${esc(scene.t("no-modes"))}</div>`
+        }
+    },
+    {
+        id:"campaign",
+        size:"secondary",
+        color:"blue",
+        generate(scene,section){
+            const chapters=scene.campaign.chapters
+            let chapter=0
+            let level=0
+            let open_card:HTMLElement|undefined
+
+            section.innerHTML=`
+<div class="header">
+    <h2 class="span-text-base text-title">${esc(scene.campaign.name)}</h2>
+    <div class="mp-row">
+        <button class="btn-green mp-play-btn">${esc(scene.t("continue"))}</button>
+        <button class="btn-blue mp-play-btn">${esc(scene.t("new-game"))}</button>
+    </div>
+</div>
+<div class="groups"></div>
+<div class="carousel">
+    <button class="btn-blue arrow" data-dir="-1">&#9664;</button>
+    <div class="track"></div>
+    <button class="btn-blue arrow" data-dir="1">&#9654;</button>
+</div>
+<div class="dots"></div>
+<div class="level-details"></div>`
+            const groups=section.querySelector(".groups") as HTMLDivElement
+            const track=section.querySelector(".track") as HTMLDivElement
+            const dots=section.querySelector(".dots") as HTMLDivElement
+            const arrows=[...section.querySelectorAll<HTMLButtonElement>(".arrow")]
+            const details=section.querySelector(".level-details") as HTMLDivElement
+
+            const levels=()=>chapters[chapter]?.levels??[]
+            const update=()=>{
+                ;[...track.children].forEach((card,i)=>{
+                    const d=i-level
+                    const a=Math.abs(d)
+                    const el=card as HTMLElement
+                    el.style.setProperty("--d",String(d))
+                    el.style.setProperty("--a",String(a))
+                    el.style.zIndex=String(10-a)
+                    el.style.opacity=a>2?"0":String(1-a*0.3)
+                    el.style.pointerEvents=a>2?"none":""
+                    el.classList.toggle("focused",d===0)
+                })
+                ;[...dots.children].forEach((dot,i)=>dot.classList.toggle("active",i===level))
+                arrows[0].disabled=level<=0
+                arrows[1].disabled=level>=levels().length-1
+            }
+            const focus=(index:number)=>{
+                if(open_card)return
+                level=Math.max(0,Math.min(index,levels().length-1))
+                update()
+            }
+            const close=()=>{
+                if(!open_card)return
+                const card=open_card
+                open_card=undefined
+                section.classList.remove("details-open")
+                const a=card.getBoundingClientRect()
+                const b=details.getBoundingClientRect()
+                details.animate([
+                    {transform:"none",opacity:1},
+                    {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:0},
+                ],{duration:220,easing:"ease-in"}).finished.then(()=>{
+                    if(!open_card)details.classList.remove("open")
+                }).catch(()=>{})
+            }
+            const open=(card:HTMLElement,info:CampaignLevelInfo)=>{
+                open_card=card
+                details.innerHTML=`
+<button class="btn-red close">X</button>
+<span class="num">${info.number}</span>
+<h2 class="span-text-base name">${esc(info.name)}</h2>
+<span class="date">${esc(info.date)}</span>
+<div class="info">
+    <span><b>${esc(scene.t("chapter"))}</b> ${esc(info.chapter_name)}</span>
+    ${info.location?`<span><b>${esc(scene.t("location"))}</b> ${esc(info.location)}</span>`:""}
+    ${info.difficulty?`<span><b>${esc(scene.t("difficulty"))}</b> ${esc(info.difficulty)}</span>`:""}
+</div>
+<p>${esc(info.description)}</p>
+<button class="btn-green mp-play-btn">${esc(scene.t("start-level"))}</button>`
+                ;(details.querySelector(".close") as HTMLButtonElement).onclick=close
+                details.classList.add("open")
+                section.classList.add("details-open")
+                const a=card.getBoundingClientRect()
+                const b=details.getBoundingClientRect()
+                details.animate([
+                    {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:0.5},
+                    {transform:"none",opacity:1},
+                ],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})
+            }
+            const select_chapter=(index:number)=>{
+                if(open_card||!chapters.length)return
+                index=Math.max(0,Math.min(index,chapters.length-1))
+                if(index!==chapter)level=0
+                chapter=index
+                ;[...groups.children].forEach((c,i)=>c.classList.toggle("active",i===index))
+                track.replaceChildren()
+                dots.replaceChildren()
+                levels().forEach((info,i)=>{
+                    const card=document.createElement("div")
+                    card.className="level-card"
+                    card.classList.toggle("completed",info.completed)
+                    card.innerHTML=`
+<span class="num">${info.number}</span>
+<span class="name">${esc(info.name)}</span>
+<span class="date">${esc(info.date)}</span>`
+                    card.onclick=(e)=>{
+                        e.stopPropagation()
+                        if(i===level)open(card,info)
+                        else focus(i)
+                    }
+                    track.appendChild(card)
+
+                    const dot=document.createElement("button")
+                    dot.className="dot"
+                    dot.onclick=()=>focus(i)
+                    dots.appendChild(dot)
+                })
+                update()
+            }
+
+            chapters.forEach((c,i)=>{
+                const button=document.createElement("button")
+                button.className="btn-blue-adv group"
+                button.innerHTML=`<span class="num">${i+1}</span><span>${esc(c.name)}</span>`
+                button.onclick=()=>select_chapter(i)
+                groups.appendChild(button)
+            })
+            for(const b of arrows)b.onclick=()=>focus(level+Number(b.dataset.dir))
+            let wheel_lock=0
+            track.addEventListener("wheel",(e)=>{
+                e.preventDefault()
+                if(performance.now()<wheel_lock)return
+                wheel_lock=performance.now()+120
+                focus(level+Math.sign(e.deltaY||e.deltaX))
+            },{passive:false})
+            section.addEventListener("click",(e)=>{
+                if(open_card&&!details.contains(e.target as Node))close()
+            })
+            select_chapter(0)
+            if(!chapters.length)track.innerHTML=`<div class="mp-empty">${esc(scene.t("no-levels"))}</div>`
+
+            return {
+                on_open:update,
+                on_key(e){
+                    if(e.key==="Escape"&&open_card)close()
+                    else if(e.key==="Enter"&&!open_card&&track.children[level])(track.children[level] as HTMLElement).click()
+                    else if(e.key==="ArrowLeft")focus(level-1)
+                    else if(e.key==="ArrowRight")focus(level+1)
+                    else if(e.key==="ArrowUp")select_chapter(chapter-1)
+                    else if(e.key==="ArrowDown")select_chapter(chapter+1)
+                    else return false
+                    return true
+                }
+            }
+        }
+    },
+    {
+        id:"custom",
+        size:"extra",
+        color:"blue",
+        generate(scene,section){
+            section.innerHTML=`
+<div class="mp-card">
+    <h3 class="span-text-base">${esc(scene.t("local-session"))}</h3>
+    <p>${esc(scene.t("local-session-desc"))}</p>
+    <div class="mp-row"><button class="btn-green">${esc(scene.t("start"))}</button></div>
+</div>
+<div class="mp-card">
+    <h3 class="span-text-base">${esc(scene.t("custom-room"))}</h3>
+    <p>${esc(scene.t("custom-room-desc"))}</p>
+    <div class="mp-row">
+        <button class="btn-blue">${esc(scene.t("create-p2p"))}</button>
+        <button class="btn-blue">${esc(scene.t("create-online"))}</button>
+    </div>
+    <div class="mp-row">
+        <input class="text-input-blue" placeholder="${esc(scene.t("room-code"))}">
+        <button class="btn-green">${esc(scene.t("join"))}</button>
+    </div>
+</div>
+<div class="mp-card">
+    <h3 class="span-text-base">${esc(scene.t("editor-maps"))}</h3>
+    <p>${esc(scene.t("editor-maps-desc"))}</p>
+    <div class="mp-empty">${esc(scene.t("no-editor-maps"))}</div>
+</div>`
+        }
+    },
+    {
+        id:"editor",
+        size:"small",
+        color:"blue",
+        generate(scene,section){
+            section.innerHTML=`
+<div class="mp-feature">
+    <h2 class="span-text-base">${esc(scene.t("mode-editor"))}</h2>
+    <p>${esc(scene.t("mode-editor-desc"))}</p>
+    <button class="btn-green mp-play-btn">${esc(scene.t("open-editor"))}</button>
+</div>
+<div class="mp-card">
+    <h3 class="span-text-base">${esc(scene.t("recent-projects"))}</h3>
+    <div class="mp-empty">${esc(scene.t("no-projects"))}</div>
+</div>`
+        }
+    },
+    {
+        id:"replay",
+        size:"small",
+        color:"blue",
+        generate(scene,section){
+            section.innerHTML=`
+<div class="mp-feature">
+    <h2 class="span-text-base">${esc(scene.t("mode-replay"))}</h2>
+    <p>${esc(scene.t("mode-replay-desc"))}</p>
+    <label class="mp-dropzone">
+        <input type="file" accept=".replay,.repl,.rpl" hidden>
+        <span>${esc(scene.t("drop-replay"))}</span>
+        <span class="mp-muted file-name"></span>
+    </label>
+    <button class="btn-green mp-play-btn">${esc(scene.t("load-replay"))}</button>
+</div>
+<div class="mp-card">
+    <h3 class="span-text-base">${esc(scene.t("recent-replays"))}</h3>
+    <div class="mp-empty">${esc(scene.t("no-replays"))}</div>
+</div>`
+            const input=section.querySelector("input[type=file]") as HTMLInputElement
+            const name=section.querySelector(".file-name") as HTMLElement
+            input.onchange=()=>name.textContent=input.files?.[0]?.name??""
+        }
+    },
 ]
 
 export class MenuPlayScene extends MenuSubScene{
@@ -83,31 +365,18 @@ export class MenuPlayScene extends MenuSubScene{
     background?:CBackgrounds
 
     root:HTMLDivElement=document.createElement("div")
-    content!:HTMLElement
-    mode_buttons:Partial<Record<PlayMenuMode,HTMLButtonElement>>={}
-    sections:Partial<Record<PlayMenuMode,HTMLElement>>={}
+    modes:Record<string,{def:PlayModeDef,button:HTMLButtonElement,section:HTMLElement,view?:PlayModeView}>={}
+    mode:string="online"
 
-    mode:PlayMenuMode="online"
-    online_mode:number=0
-
-    campaign:CampaignInfo={name:"",chapters:[],levels:[]}
-    campaign_finished:boolean=false
-    group_by:CampaignGroupBy="chapter"
-    group:number=0
-    level:number=0
+    campaign:CampaignInfo={name:"",chapters:[]}
 
     key_listener=(e:KeyboardEvent)=>{
-        if(this.mode!=="campaign"||(e.target as HTMLElement)?.tagName==="INPUT")return
-        if(e.key==="ArrowLeft")this.focus_level(this.level-1)
-        else if(e.key==="ArrowRight")this.focus_level(this.level+1)
-        else if(e.key==="ArrowUp")this.select_group(this.group-1)
-        else if(e.key==="ArrowDown")this.select_group(this.group+1)
-        else return
-        e.preventDefault()
+        if((e.target as HTMLElement)?.tagName==="INPUT")return
+        if(this.modes[this.mode]?.view?.on_key?.(e))e.preventDefault()
     }
 
-    constructor(){
-        super()
+    t(key:string,replace:Record<string,string>={}):string{
+        return this.app.menu.app.translation.get("menu.play."+key,replace)
     }
 
     override async on_init(){
@@ -122,7 +391,9 @@ export class MenuPlayScene extends MenuSubScene{
     }
     override on_set(){
         this.app.menu.element.appendChild(this.element)
-        this.render_online()
+        for(const id in this.modes){
+            if(this.modes[id].def.regenerate)this.generate(id)
+        }
         this.select_mode(this.mode)
         addEventListener("keydown",this.key_listener)
     }
@@ -134,314 +405,53 @@ export class MenuPlayScene extends MenuSubScene{
     build(){
         this.root.id="menu-play"
         this.root.innerHTML=`
-<header class="mp-header">
+<header class="header">
     <h1 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.options.play"))}</h1>
-    <button class="btn-red mp-back">X</button>
+    <button class="btn-red back">X</button>
 </header>
-<div class="mp-body">
-    <nav class="mp-modes"><div class="mp-mode-row"></div></nav>
-    <main class="mp-content menu-panel-blue"></main>
+<div class="body">
+    <nav class="modes"><div class="small-modes"></div></nav>
+    <main class="content menu-panel-blue"></main>
 </div>`
-        ;(this.root.querySelector(".mp-back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
-        this.content=this.root.querySelector(".mp-content") as HTMLElement
+        ;(this.root.querySelector(".back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
+        const nav=this.root.querySelector(".modes") as HTMLElement
+        const small=this.root.querySelector(".small-modes") as HTMLDivElement
+        const content=this.root.querySelector(".content") as HTMLElement
 
-        const nav=this.root.querySelector(".mp-modes") as HTMLElement
-        const row=nav.querySelector(".mp-mode-row") as HTMLDivElement
-        for(const m of play_modes){
+        for(const def of play_modes){
             const button=document.createElement("button")
-            button.className=`btn-${m.color}-adv mp-mode ${m.size}`
-            button.innerHTML=`
-<span class="mp-mode-title">${esc(this.app.menu.app.translation.get(`menu.play.mode-${m.id}`))}</span>
-${m.id==="online"?`<span class="status"></span>`:""}`
-            button.onclick=()=>this.select_mode(m.id)
-            if(m.size==="small")row.appendChild(button)
-            else nav.insertBefore(button,row)
-            this.mode_buttons[m.id]=button
+            button.className=`btn-${def.color}-adv mode ${def.size}`
+            button.innerHTML=`<span class="title">${esc(this.t(`mode-${def.id}`))}</span>`
+            button.onclick=()=>this.select_mode(def.id)
+            if(def.size==="small")small.appendChild(button)
+            else nav.insertBefore(button,small)
 
             const section=document.createElement("section")
-            section.className=`mp-section mp-section-${m.id}`
-            this.content.appendChild(section)
-            this.sections[m.id]=section
-        }
+            section.className=`mp-section mp-section-${def.id}`
+            content.appendChild(section)
 
-        this.build_campaign()
-        this.build_custom()
-        this.build_editor()
-        this.build_replay()
+            this.modes[def.id]={def,button,section}
+            this.generate(def.id)
+        }
+        if(!small.children.length)small.remove()
 
         this.root.addEventListener("click",(e)=>{
             const goto=(e.target as HTMLElement).closest("[data-goto]") as HTMLElement|null
-            if(goto)this.select_mode(goto.dataset.goto as PlayMenuMode)
+            if(goto)this.select_mode(goto.dataset.goto!)
         })
         this.element.appendChild(this.root)
     }
-
-    select_mode(mode:PlayMenuMode){
-        this.mode=mode
-        for(const id in this.mode_buttons){
-            this.mode_buttons[id as PlayMenuMode]!.classList.toggle("active",id===mode)
-            this.sections[id as PlayMenuMode]!.classList.toggle("active",id===mode)
-        }
-        if(mode==="campaign")this.render_carousel()
+    generate(id:string){
+        const mode=this.modes[id]
+        mode.view=mode.def.generate(this,mode.section,mode.button)??undefined
     }
-
-    render_online(){
-        const section=this.sections.online
-        if(!section)return
-        const api=this.app.menu.app.api_public
-        const status=this.mode_buttons.online?.querySelector(".status") as HTMLSpanElement
-        if(api){
-            status.remove()
-        }else{
-            status.textContent=this.app.menu.app.translation.get("menu.play.status-offline")
-            status.classList.toggle("offline",true)
-            this.mode_buttons.online?.classList.toggle("btn-green-adv",false)
-            this.mode_buttons.online?.classList.toggle("btn-orange-adv",true)
+    select_mode(id:string){
+        if(!this.modes[id])id=play_modes[0].id
+        this.mode=id
+        for(const m in this.modes){
+            this.modes[m].button.classList.toggle("active",m===id)
+            this.modes[m].section.classList.toggle("active",m===id)
         }
-
-        if(!api){
-            section.innerHTML=`
-<div class="mp-unavailable">
-    <div class="mp-unavailable-icon">!</div>
-    <h2 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.unavailable"))}</h2>
-    <p>${esc(this.app.menu.app.translation.get("menu.play.unavailable-desc"))}</p>
-    <div class="mp-row">
-        <button class="btn-blue" data-goto="campaign">${esc(this.app.menu.app.translation.get("menu.play.mode-campaign"))}</button>
-        <button class="btn-blue" data-goto="custom">${esc(this.app.menu.app.translation.get("menu.play.mode-custom"))}</button>
-    </div>
-</div>`
-            return
-        }
-
-        const modes:{name:string,group:string}[]=[]
-        for(const option of api.play_options??[]){
-            for(const config of option.content??[]){
-                modes.push({
-                    name:this.app.menu.app.translation.get(option.tname??"",{},option.name??config.name??config.mode),
-                    group:this.app.menu.app.translation.get("modes.group_size."+(config.settings?.group_size??1)),
-                })
-            }
-        }
-        if(this.online_mode>=modes.length)this.online_mode=0
-        section.innerHTML=`
-<h2 class="section-title span-text-base">${esc(this.app.menu.app.translation.get("menu.play.select-mode"))}</h2>
-<div class="online-modes">
-    ${modes.length?"":`<div class="mp-empty">${esc(this.app.menu.app.translation.get("menu.play.no-modes"))}</div>`}
-</div>
-<div class="online-footer">
-    <button class="btn-green mp-play-btn">${esc(this.app.menu.app.translation.get("menu.play.start"))}</button>
-</div>`
-        const list=section.querySelector(".online-modes") as HTMLDivElement
-        modes.forEach((m,i)=>{
-            const card=document.createElement("button")
-            card.className="btn-green-adv online-mode"
-            card.classList.toggle("active",i===this.online_mode)
-            card.innerHTML=`<span class="mp-online-mode-name">${esc(m.name)}</span><span class="mp-muted">${esc(m.group)}</span>`
-            card.onclick=()=>{
-                this.online_mode=i
-                for(const c of list.children)c.classList.toggle("active",c===card)
-            }
-            list.appendChild(card)
-        })
-    }
-
-    campaign_groups():{name:string,levels:CampaignLevelInfo[]}[]{
-        if(this.group_by==="chapter")return this.campaign.chapters
-        const groups=new Map<string,CampaignLevelInfo[]>()
-        for(const level of this.campaign.levels){
-            const key=level.character||"?"
-            if(!groups.has(key))groups.set(key,[])
-            groups.get(key)!.push(level)
-        }
-        return [...groups].map(([name,levels])=>({name,levels}))
-    }
-    build_campaign(){
-        const section=this.sections.campaign!
-        section.innerHTML=`
-<div class="header">
-    <div>
-        <h2 class="span-text-base text-title">${esc(this.campaign.name)}</h2>
-    </div>
-    <div class="mp-row">
-        <button class="btn-green">${esc(this.app.menu.app.translation.get("menu.play.continue"))}</button>
-        <button class="btn-blue">${esc(this.app.menu.app.translation.get("menu.play.new-game"))}</button>
-    </div>
-</div>
-<div class="groups"></div>
-<div class="carousel">
-    <button class="btn-blue arrow" data-dir="-1">&#9664;</button>
-    <div class="track"></div>
-    <button class="btn-blue arrow" data-dir="1">&#9654;</button>
-</div>
-<div class="dots"></div>`
-
-        for(const b of section.querySelectorAll<HTMLButtonElement>("[data-group-by]")){
-            b.onclick=()=>{
-                this.group_by=b.dataset.groupBy as CampaignGroupBy
-                this.group=0
-                this.level=0
-                this.render_groups()
-            }
-        }
-        for(const b of section.querySelectorAll<HTMLButtonElement>(".arrow")){
-            b.onclick=()=>this.focus_level(this.level+Number(b.dataset.dir))
-        }
-        const track=section.querySelector(".track") as HTMLDivElement
-        let wheel_lock=0
-        track.addEventListener("wheel",(e)=>{
-            e.preventDefault()
-            const now=performance.now()
-            if(now<wheel_lock)return
-            wheel_lock=now+120
-            this.focus_level(this.level+Math.sign(e.deltaY||e.deltaX))
-        },{passive:false})
-        this.render_groups()
-    }
-    render_groups(){
-        const section=this.sections.campaign!
-        for(const b of section.querySelectorAll<HTMLButtonElement>("[data-group-by]")){
-            b.classList.toggle("active",b.dataset.groupBy===this.group_by)
-        }
-        const list=section.querySelector(".groups") as HTMLDivElement
-        list.replaceChildren()
-        this.campaign_groups().forEach((g,i)=>{
-            const button=document.createElement("button")
-            button.className="btn-base-adv group"
-            button.innerHTML=`<span class="mp-group-num">${i+1}</span><span class="mp-group-name">${esc(g.name)}</span>`
-            button.onclick=()=>this.select_group(i)
-            list.appendChild(button)
-        })
-        this.select_group(this.group)
-    }
-    select_group(index:number){
-        const groups=this.campaign_groups()
-        if(!groups.length){
-            this.render_carousel()
-            return
-        }
-        index=Math.max(0,Math.min(index,groups.length-1))
-        if(index!==this.group)this.level=0
-        this.group=index
-        const list=this.sections.campaign!.querySelector(".groups") as HTMLDivElement
-        ;[...list.children].forEach((c,i)=>c.classList.toggle("active",i===index))
-        ;(list.children[index] as HTMLElement|undefined)?.scrollIntoView({block:"nearest",inline:"nearest"})
-
-        const track=this.sections.campaign!.querySelector(".track") as HTMLDivElement
-        const dots=this.sections.campaign!.querySelector(".dots") as HTMLDivElement
-        track.replaceChildren()
-        dots.replaceChildren()
-        groups[index].levels.forEach((level,i)=>{
-            const card=document.createElement("div")
-            card.className="level-card"
-            card.classList.toggle("completed",level.completed)
-            card.innerHTML=`
-<span class="num">${level.number}</span>
-<span class="name">${esc(level.name)}</span>
-<span class="date">${esc(level.date)}</span>`
-            card.onclick=()=>this.focus_level(i)
-            track.appendChild(card)
-
-            const dot=document.createElement("button")
-            dot.className="dot"
-            dot.onclick=()=>this.focus_level(i)
-            dots.appendChild(dot)
-        })
-        this.focus_level(this.level)
-    }
-    focus_level(index:number){
-        const group=this.campaign_groups()[this.group]
-        if(!group?.levels.length){
-            this.render_carousel()
-            return
-        }
-        this.level=Math.max(0,Math.min(index,group.levels.length-1))
-        this.render_carousel()
-    }
-    render_carousel(){
-        const section=this.sections.campaign
-        if(!section)return
-        const track=section.querySelector(".track") as HTMLDivElement
-        const dots=section.querySelector(".dots") as HTMLDivElement
-        const group=this.campaign_groups()[this.group]
-        const levels=group?.levels??[]
-
-        ;[...track.children].forEach((card,i)=>{
-            const d=i-this.level
-            const a=Math.abs(d)
-            const el=card as HTMLElement
-            el.style.setProperty("--d",String(d))
-            el.style.setProperty("--a",String(a))
-            el.style.zIndex=String(10-a)
-            el.style.opacity=a>2?"0":String(1-a*0.3)
-            el.style.pointerEvents=a>2?"none":""
-            el.classList.toggle("focused",d===0)
-        })
-        ;[...dots.children].forEach((dot,i)=>dot.classList.toggle("active",i===this.level))
-        for(const b of section.querySelectorAll<HTMLButtonElement>(".arrow")){
-            const dir=Number(b.dataset.dir)
-            b.disabled=dir<0?this.level<=0:this.level>=levels.length-1
-        }
-    }
-
-    build_custom(){
-        this.sections.custom!.innerHTML=`
-<div class="mp-custom">
-    <div class="mp-col">
-        <div class="mp-card">
-            <h3 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.local-session"))}</h3>
-            <p>${esc(this.app.menu.app.translation.get("menu.play.local-session-desc"))}</p>
-            <div class="mp-row"><button class="btn-green">${esc(this.app.menu.app.translation.get("menu.play.start"))}</button></div>
-        </div>
-        <div class="mp-card">
-            <h3 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.custom-room"))}</h3>
-            <p>${esc(this.app.menu.app.translation.get("menu.play.custom-room-desc"))}</p>
-            <div class="mp-row">
-                <button class="btn-blue">${esc(this.app.menu.app.translation.get("menu.play.create-p2p"))}</button>
-                <button class="btn-blue">${esc(this.app.menu.app.translation.get("menu.play.create-online"))}</button>
-            </div>
-            <div class="mp-row">
-                <input class="text-input-blue" placeholder="${esc(this.app.menu.app.translation.get("menu.play.room-code"))}">
-                <button class="btn-green">${esc(this.app.menu.app.translation.get("menu.play.join"))}</button>
-            </div>
-        </div>
-        <div class="mp-card">
-            <h3 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.editor-maps"))}</h3>
-            <p>${esc(this.app.menu.app.translation.get("menu.play.editor-maps-desc"))}</p>
-            <div class="mp-empty">${esc(this.app.menu.app.translation.get("menu.play.no-editor-maps"))}</div>
-        </div>
-    </div>
-</div>`
-    }
-    build_editor(){
-        this.sections.editor!.innerHTML=`
-<div class="mp-feature">
-    <h2 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.mode-editor"))}</h2>
-    <p>${esc(this.app.menu.app.translation.get("menu.play.mode-editor-desc"))}</p>
-    <button class="btn-green mp-play-btn">${esc(this.app.menu.app.translation.get("menu.play.open-editor"))}</button>
-</div>
-<div class="mp-card">
-    <h3 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.recent-projects"))}</h3>
-    <div class="mp-empty">${esc(this.app.menu.app.translation.get("menu.play.no-projects"))}</div>
-</div>`
-    }
-    build_replay(){
-        this.sections.replay!.innerHTML=`
-<div class="mp-feature">
-    <h2 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.mode-replay"))}</h2>
-    <p>${esc(this.app.menu.app.translation.get("menu.play.mode-replay-desc"))}</p>
-    <label class="mp-dropzone">
-        <input type="file" accept=".replay,.repl,.rpl" hidden>
-        <span>${esc(this.app.menu.app.translation.get("menu.play.drop-replay"))}</span>
-        <span class="mp-muted mp-file-name"></span>
-    </label>
-    <button class="btn-green mp-play-btn">${esc(this.app.menu.app.translation.get("menu.play.load-replay"))}</button>
-</div>
-<div class="mp-card">
-    <h3 class="span-text-base">${esc(this.app.menu.app.translation.get("menu.play.recent-replays"))}</h3>
-    <div class="mp-empty">${esc(this.app.menu.app.translation.get("menu.play.no-replays"))}</div>
-</div>`
-        const input=this.sections.replay!.querySelector("input[type=file]") as HTMLInputElement
-        const name=this.sections.replay!.querySelector(".mp-file-name") as HTMLElement
-        input.onchange=()=>name.textContent=input.files?.[0]?.name??""
+        this.modes[id].view?.on_open?.()
     }
 }

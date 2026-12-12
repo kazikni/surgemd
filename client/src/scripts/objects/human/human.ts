@@ -1,4 +1,4 @@
-import { Angle, CircleCollider2D, ColorM, ease, matrix4, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { Angle, CircleCollider2D, ColorM, ease, gel_events, GELComponent, matrix4, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { ABParticle2D, AnimatedContainer2D, AnimatedSprite2D, type AudioInstance, Container2D, Container2DObject, type Frame, type Sound, Sprite2D } from "common/engine/web.ts";
 import { type GameItem, type WeaponDef } from "common/scripts/definitions/game_defs.ts";
 import { type BackpackDef } from "common/scripts/definitions/items/backpacks.ts";
@@ -18,6 +18,7 @@ import { GameObject } from "../../main/gel.ts";
 import { DefaultHumanModes } from "./animation.ts";
 import { ClientDecal } from "../client_decal.ts";
 import { active_human } from "./active_human.ts";
+import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
 
 export interface HumanWalk{
     cycle:number
@@ -56,6 +57,67 @@ export interface HumanActionState{
     emote_tween?:{kill():void}
     emote_sound?:AudioInstance
     emote_is_message:boolean
+}
+
+export type CC_Human_Name=Human&{
+    sprites:{
+        name_container?:Container2D
+        name_text?:Sprite2D
+        name_badge?:Sprite2D
+    }
+    set_name(name:string,badge?:BadgeDef):void
+}
+export const cc_human_name:GELComponent<CC_Human_Name>={
+    id_string:"cc_human_name",
+    events:{
+        [gel_events.layer_set](){
+            if(this.sprites.name_container)this.sprites.name_container.layer=this.layer
+        },
+        [gel_events.destroy](){
+            if(this.sprites.name_text?.frame)this.sprites.name_text?.frame.free()
+            this.sprites.name_container?.destroy?.()
+            this.sprites.name_container=undefined
+        },
+        [gel_events.tick](){
+            if(this.sprites.name_container){
+                this.sprites.name_container.position.x=this.position.x
+                this.sprites.name_container.position.y=this.position.y-(0.7*this.scale)
+            }
+        }
+    },
+    methods:{
+        set_name(name:string,badge?:BadgeDef){
+            if(!this.sprites.name_container){
+                this.sprites.name_container=new Container2D()
+                this.sprites.name_container.zIndex=zIndexes.UI
+                this.sprites.name_container.layer=this.layer
+
+                this.sprites.name_text=new Sprite2D()
+                this.sprites.name_text.hotspot=v2.half_one
+                this.sprites.name_container.add_child(this.sprites.name_text)
+
+                this.sprites.name_badge=new Sprite2D()
+                this.sprites.name_badge.hotspot=v2(1,0.5)
+                this.sprites.name_badge.scale=v2(1.1,1.1)
+                this.sprites.name_container.add_child(this.sprites.name_badge)
+
+                this.scene.camera.add_object(this.sprites.name_container)
+            }
+
+            this.app.resources.render_text(name,60,this.app.get_theme_color("primary"),"Russo-One").then((frame)=>{
+                if(!this.sprites.name_text)return
+                this.sprites.name_text.frame?.free?.()
+                this.sprites.name_text.frame=frame
+                if(badge){
+                    this.sprites.name_badge!.visible=true
+                    this.sprites.name_badge!.frame=this.app.resources.get_frame(`${badge.id_string}`)
+                    this.sprites.name_badge!.position.x=(-this.sprites.name_text.frame!.frame_size!.x!/(this.scene.camera.meter_size*4))-0.05
+                }else{
+                    this.sprites.name_badge!.visible=false
+                }
+            })
+        }
+    }
 }
 
 export class Human extends GameObject{

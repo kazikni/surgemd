@@ -33,7 +33,7 @@ export type MenuSubTabDef = {
 export interface MenuTabDef {
     name: string;
     id: string;
-    options: (SubMenuOption | undefined)[];
+    options?: (SubMenuOption | undefined)[];
     subtabs?: Record<string, MenuSubTabDef>;
     subscene?: string
     on_open?: () => void;
@@ -190,7 +190,7 @@ export class CTabs extends DynamicGELComponent<MenuScene> {
                 current_subtab: "",
             };
 
-            for (const option of def.options) {
+            for (const option of def.options??[]) {
                 if (!option) continue;
 
                 if (option.type === "label") {

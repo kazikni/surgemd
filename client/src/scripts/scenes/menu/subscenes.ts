@@ -1,13 +1,15 @@
-import { polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, v2 } from "common/engine/core.ts"
+import { Numeric, polygon2, PolygonCollider2D, random, RectCollider2D, Scene, SceneManager, SeededRandom, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
 import { GameGELO, GameScene } from "../../main/gel.ts";
 import { cc_gamemap, CC_GameMap } from "../../gelo/map.ts";
 import { FloorType } from "common/scripts/others/terrain.ts";
-import { Human } from "../../objects/human/human.ts";
+import { cc_human_name, CC_Human_Name, Human } from "../../objects/human/human.ts";
 import { LoadoutBodyDef, LoadoutEyesDef, LoadoutFootDef, LoadoutHairDef, LoadoutLegDef, LoadoutShirtDef } from "common/scripts/definitions/loadout/skins.ts";
 import { HumanAnimationType } from "common/scripts/others/constants.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
+import { make_loadout_menu } from "./def.ts";
+import { CTabs } from "./components.ts";
 
 export class MenuSceneManager extends SceneManager<MenuSubScene>{
     constructor(public menu:MenuScene){
@@ -31,20 +33,18 @@ export class MenuMainScene extends MenuSubScene{
 export class MenuLoadoutScene extends MenuSubScene{
     game:GameScene=new GameScene()
 
-    human!:Human
+    human!:Human&CC_Human_Name
     action_delay:number=0
 
     element:HTMLDivElement=document.createElement("div")
 
+    panel:HTMLDivElement=document.createElement("div")
+    panel_tabs:Record<string,{button:HTMLButtonElement,content:HTMLDivElement}>={}
+    current_tab:string=""
+    preview_pending:boolean=false
+
     override on_init(){
         this.element.id="menu-loadout-scene"
-
-        const back=document.createElement("button")
-        back.className="close-btn btn-red"
-        back.textContent="X"
-        back.style.cssText="position:absolute;left:0.5vw;top:0.5vw;width:3vw;height:3vw;"
-        back.onclick=()=>this.app.menu.sub.scene=this.app.menu.main_scene
-        this.element.appendChild(back)
 
         this.game.init(this.app.menu.app)
         this.game.map=new GameGELO() as CC_GameMap
@@ -62,10 +62,11 @@ export class MenuLoadoutScene extends MenuSubScene{
         })
 
         this.game.camera.position=v2(50,50)
-        this.game.camera.zoom=1.6
         this.game.camera.layer=this.game.map.default_layer
+        this.game.camera.aspect_lock=true
 
-        this.human=this.game.add_object(new Human(),this.game.map.default_layer) as Human
+        this.human=this.game.add_object(new Human(),this.game.map.default_layer) as Human&CC_Human_Name
+        this.human.add_component(cc_human_name)
         this.human.container.visible=true
         this.human.dead=false
         this.human.position=v2(53,50)
@@ -73,8 +74,107 @@ export class MenuLoadoutScene extends MenuSubScene{
         this.human.rotation=Math.PI/2
         this.human.container.rotation=Math.PI/2
 
+        this.human.hand=this.app.menu.app.definitions.game_items.valueString["fist"]
         this.update_human()
+        this.build_panel()
     }
+
+    build_panel(){
+        const menu=this.app.menu
+        const translation=menu.app.translation
+        const {options,subtabs}=make_loadout_menu(menu,(def)=>{
+            this.human.play_action_animation({type:HumanAnimationType.Emote,id:menu.app.definitions.game_objects.keysString[def.id_string]})
+        })
+
+        this.panel.id="menu-loadout-panel"
+        this.panel.className="menu-panel-blue"
+        this.panel.style.cssText="position:fixed;left:30%;top:50%;transform:translate(-50%,-50%);width:40vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:1vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
+
+        const title=document.createElement("h1")
+        title.className="span-text-base"
+        title.textContent=translation.get("menu.options.loadout")
+        title.style.cssText="grid-column:1/3;margin:0;text-align:center"
+
+        const nav=document.createElement("div")
+        nav.style.cssText="display:flex;flex-direction:column;gap:1vw"
+
+        const content=document.createElement("div")
+        content.style.cssText="overflow-y:auto;padding:1vw;"
+        content.className="menu-panel-blue"
+
+        this.panel.append(title,nav,content)
+    
+        const ctx={menu,c:undefined as unknown as CTabs}
+        for(const id in subtabs){
+            const div=document.createElement("div")
+            div.style.display="none"
+            subtabs[id].generate(div,ctx)
+            content.appendChild(div)
+            this.panel_tabs[id]={content:div,button:undefined as unknown as HTMLButtonElement}
+        }
+        for(const option of options){
+            if(!option)continue
+            if(option.type==="label"){
+                const label=document.createElement("p")
+                label.className="span-text-base"
+                label.textContent=translation.get(option.name)
+                nav.appendChild(label)
+                continue
+            }
+            const button=document.createElement("button")
+            button.className="btn-blue"
+            button.style.width="100%"
+            button.textContent=translation.get(option.name)
+            button.onclick=(e)=>{
+                if(option.subtab)this.load_panel_tab(option.subtab)
+                option.onclick?.(e)
+            }
+            nav.appendChild(button)
+            if(option.subtab&&this.panel_tabs[option.subtab])this.panel_tabs[option.subtab].button=button
+        }
+
+        const back=document.createElement("button")
+        back.className="close-btn btn-red"
+        back.textContent="X"
+        back.onclick=()=>this.app.menu.sub.scene=this.app.menu.main_scene
+        this.panel.appendChild(back)
+
+        const preview=()=>{
+            if(this.preview_pending)return
+            this.preview_pending=true
+            requestAnimationFrame(()=>{
+                this.preview_pending=false
+                this.update_human()
+            })
+        }
+        for(const ev of ["input","change","click"])this.panel.addEventListener(ev,preview)
+
+        const first=Object.keys(subtabs)[0]
+        if(first)this.load_panel_tab(first)
+        this.element.appendChild(this.panel)
+    }
+    load_panel_tab(id:string){
+        const tab=this.panel_tabs[id]
+        if(!tab)return
+        const old=this.panel_tabs[this.current_tab]
+        if(old){
+            old.content.style.display="none"
+            old.button?.classList.remove("btn-green")
+            old.button?.classList.add("btn-blue")
+        }
+        this.current_tab=id
+        tab.content.style.display=""
+        tab.button?.classList.remove("btn-blue")
+        tab.button?.classList.add("btn-green")
+
+        if(id==="wrapping"){
+            this.human.hand=this.app.menu.app.definitions.game_items.valueString["ak47"]
+        }else{
+            this.human.hand=this.app.menu.app.definitions.game_items.valueString["fist"]
+        }
+        this.human.set_hand_visual(this.human.hand)
+    }
+    
     update_human(){
         const defs=this.app.menu.app.definitions
         const loadout=this.app.menu.app.get_loadout()
@@ -94,18 +194,20 @@ export class MenuLoadoutScene extends MenuSubScene{
                 def:hair_def,
                 tint:loadout.hair_tint!,
                 paint:loadout.hair_paint
-            }:undefined
+            }:undefined,
         }
         this.human.update_visual()
 
-        this.human.hand=defs.game_items.valueString["fist"]
         this.human.set_hand_visual(this.human.hand)
+
+        this.human.set_name(this.app.menu.app.save.settings.get_var("loadout_name")??"Player",defs.badges.getFromStringSafe(this.app.menu.app.save.settings.get_var("loadout_badge")))
     }
     override on_set(){
         ;(this.app.menu.menu.parentElement??document.body).appendChild(this.element)
         ShowElement(this.app.menu.app.renderer.canvas)
 
         this.update_human()
+        this.game.camera.zoom=1
     }
     override on_unset(){
         this.element.remove()
@@ -122,5 +224,7 @@ export class MenuLoadoutScene extends MenuSubScene{
                 this.human.play_action_animation({type:HumanAnimationType.Melee})
             }
         }
+
+        this.game.camera.zoom=Numeric.lerp(this.game.camera.zoom,1.6,Numeric.dt_expo_inter(1,dt))
     }
 }

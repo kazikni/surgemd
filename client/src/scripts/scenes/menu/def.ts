@@ -132,7 +132,7 @@ export function make_menu_play_options(options:GamePlayOption[]){
         }
     }
 }
-export function make_emotes_settings(save: SaveManager,resources:ResourcesManager,definitions:GameDefinition,emotes: (EmoteDef|BadgeDef|string)[],translation: TranslationManager){
+export function make_emotes_settings(save: SaveManager,resources:ResourcesManager,definitions:GameDefinition,emotes: (EmoteDef|BadgeDef|string)[],translation: TranslationManager,on_emote_click?:(e:EmoteDef|BadgeDef)=>void){
     return (parent: HTMLDivElement)=>{
         let selected_elem: HTMLElement|null=null
         let selected_elem_out: HTMLElement|null=null
@@ -146,15 +146,17 @@ export function make_emotes_settings(save: SaveManager,resources:ResourcesManage
 
         const emotes_g=parent.querySelector(".emotes-inventory") as HTMLDivElement
         function emote_click(e:MouseEvent){
-            if(!selected_elem_out)return
             const t=e.currentTarget as HTMLDivElement
+            const def=definitions.game_objects.valueString[t.dataset.id_string as string] as EmoteDef|BadgeDef
+            if(!def)return
+            on_emote_click?.(def)
+
+            if(!selected_elem_out)return
 
             if(selected_elem)selected_elem.classList.remove("selected")
             selected_elem=t
             selected_elem.classList.add("selected")
 
-            const def=definitions.game_objects.valueString[t.dataset.id_string as string] as EmoteDef|BadgeDef
-            if(!def)return
 
             save.settings.set_var("loadout_emote_"+selected_elem_out.dataset.slot,def.id_string)
 
@@ -376,7 +378,146 @@ export function select_loadout_item(save: SaveManager,resources: ResourcesManage
         }
     }
 }
-
+export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|BadgeDef)=>void):{options:SubMenuOption[],subtabs:Record<string,MenuSubTabDef>}{
+    const save=menu.app.save
+    const definitions=menu.app.definitions
+    const translation=menu.app.translation
+    const resources=menu.app.resources
+    const hairs_types:SettingOption[]=[]
+    const shirts_types:SettingOption[]=[]
+    const legs_types:SettingOption[]=[]
+    const foot_types:SettingOption[]=[]
+    for(const l in definitions.loadout.value){
+        if(definitions.loadout.value[l].item===LoadoutItemKind.Hair){
+            hairs_types.push({
+                name:definitions.loadout.value[l].id_string,
+                value:definitions.loadout.value[l].id_string
+            })
+        }else if(definitions.loadout.value[l].item===LoadoutItemKind.Shirt){
+            shirts_types.push({
+                name:definitions.loadout.value[l].id_string,
+                value:definitions.loadout.value[l].id_string
+            })
+        }else if(definitions.loadout.value[l].item===LoadoutItemKind.Leg){
+            legs_types.push({
+                name:definitions.loadout.value[l].id_string,
+                value:definitions.loadout.value[l].id_string
+            })
+        }else if(definitions.loadout.value[l].item===LoadoutItemKind.Foot){
+            foot_types.push({
+                name:definitions.loadout.value[l].id_string,
+                value:definitions.loadout.value[l].id_string
+            })
+        }
+    }
+    return {
+        options:[
+            {
+                id:"character",
+                type:"button",
+                name:"menu.loadout.character",
+                subtab:"character"
+            },
+            {
+                id:"emotes",
+                type:"button",
+                name:"menu.loadout.emotes",
+                subtab:"emotes"
+            },
+            {
+                id:"wrapping",
+                type:"button",
+                name:"menu.loadout.wrapping",
+                subtab:"wrapping"
+            },
+            {
+                id:"badge",
+                type:"button",
+                name:"menu.loadout.badges",
+                subtab:"badges"
+            },
+        ],
+        subtabs:{
+            "character":{
+                generate:make_menu_settings(save,"menu.loadout.character",[
+                    {
+                        type:"input",
+                        tname:"loadout.character.name",
+                        var:"loadout_name",
+                        limit:GameConstants.player.max_name_size
+                    },
+                    {
+                        type:"color",
+                        tname:"loadout.character.hair_tint",
+                        var:"loadout_hair_tint",
+                    },
+                    {
+                        type:"enum",
+                        tname:"loadout.character.hair_type",
+                        var:"loadout_hair",
+                        options:hairs_types,
+                    },
+                    {
+                        type:"enum",
+                        tname:"loadout.character.body_tint",
+                        var:"loadout_body_tint",
+                        options:[
+                            {name:"1",value:"#f0a93f"},
+                            {name:"2",value:"#a06e22"},
+                            {name:"3",value:"#a06e22"},
+                            {name:"4",value:"#d8a14e"},
+                            {name:"5",value:"#ffcb7c"},
+                            {name:"6",value:"#f39f67"}
+                        ]
+                    },
+                    {
+                        type:"toggle",
+                        tname:"loadout.character.female",
+                        var:"loadout_female",
+                    },
+                    {
+                        type:"enum",
+                        tname:"loadout.character.shirt",
+                        var:"loadout_shirt",
+                        options:shirts_types,
+                    },
+                    {
+                        type:"enum",
+                        tname:"loadout.character.legs",
+                        var:"loadout_legs",
+                        options:legs_types,
+                    },
+                    {
+                        type:"enum",
+                        tname:"loadout.character.shoes",
+                        var:"loadout_foot",
+                        options:foot_types,
+                    },
+                ],translation)
+            },
+            "emotes":{
+                generate:make_emotes_settings(save,resources,definitions,[
+                    "Emotes",
+                    ...Object.values(definitions.emotes.value),
+                    "Badges",
+                    ...Object.values(definitions.badges.value)
+                ],translation,on_emote_click)
+            },
+            "wrapping":{
+                generate:(()=>{
+                    const wrapping=Object.values(definitions.wrapping.value)
+                    return select_loadout_item(save,resources,["",...wrapping.map((w)=>w.id_string)],["weapons"],"/assets/img/menu/loadout/wrapping/wr_","loadout_wrapping_","wrapping.","loadout.wrapping.",translation)
+                })()
+            },
+            "badges":{
+                generate:(()=>{
+                    const badges=Object.values(definitions.badges.value)
+                    return make_badges_settings(save,resources,badges,translation)
+                })()
+            },
+        }
+    }
+}
 export async function MenuInitDefault(c:CTabs,menu:MenuScene){
     const save=menu.app.save
     const fs=menu.app.fs
@@ -633,6 +774,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
             })
         }
     }
+
     c.set_tabs([
         {
             id:"play",
@@ -643,129 +785,6 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
         {
             id:"loadout",
             name:"menu.options.loadout",
-            options:[
-                {
-                    id:"character",
-                    type:"button",
-                    name:"menu.loadout.character",
-                    subtab:"character"
-                },
-                {
-                    id:"emotes",
-                    type:"button",
-                    name:"menu.loadout.emotes",
-                    subtab:"emotes"
-                },
-                {
-                    id:"wrapping",
-                    type:"button",
-                    name:"menu.loadout.wrapping",
-                    subtab:"wrapping"
-                },
-                {
-                    id:"badge",
-                    type:"button",
-                    name:"menu.loadout.badges",
-                    subtab:"badges"
-                },
-            ],
-            subtabs:{
-                "character":{
-                    generate:make_menu_settings(save,"menu.loadout.character",[
-                        {
-                            type:"input",
-                            tname:"loadout.character.name",
-                            var:"loadout_name",
-                            limit:GameConstants.player.max_name_size
-                        },
-                        {
-                            type:"color",
-                            tname:"loadout.character.hair_tint",
-                            var:"loadout_hair_tint",
-                        },
-                        {
-                            type:"enum",
-                            tname:"loadout.character.hair_type",
-                            var:"loadout_hair",
-                            options:hairs_types,
-                        },
-                        {
-                            type:"enum",
-                            tname:"loadout.character.body_tint",
-                            var:"loadout_body_tint",
-                            options:[
-                                {
-                                    name:"1",
-                                    value:"#f0a93f"
-                                },
-                                {
-                                    name:"2",
-                                    value:"#a06e22"
-                                },
-                                {
-                                    name:"3",
-                                    value:"#a06e22"
-                                },
-                                {
-                                    name:"4",
-                                    value:"#d8a14e"
-                                },
-                                {
-                                    name:"5",
-                                    value:"#ffcb7c"
-                                },
-                                {
-                                    name:"6",
-                                    value:"#f39f67"
-                                }
-                            ]
-                        },
-                        {
-                            type:"toggle",
-                            tname:"loadout.character.female",
-                            var:"loadout_female",
-                        },
-                        {
-                            type:"enum",
-                            tname:"loadout.character.shirt",
-                            var:"loadout_shirt",
-                            options:shirts_types,
-                        },
-                        {
-                            type:"enum",
-                            tname:"loadout.character.legs",
-                            var:"loadout_legs",
-                            options:legs_types,
-                        },
-                        {
-                            type:"enum",
-                            tname:"loadout.character.shoes",
-                            var:"loadout_shoes",
-                            options:foot_types,
-                        },
-                    ],translation)
-                },
-                "emotes":{
-                    generate:make_emotes_settings(save,resources,definitions,[
-                        "Emotes",
-                        ...Object.values(definitions.emotes.value),
-                        "Badges",
-                        ...Object.values(definitions.badges.value)
-                    ],translation)
-                },
-                "wrapping":{
-                    generate:(()=>{
-                        const wrapping=Object.values(definitions.wrapping.value)
-                        return select_loadout_item(save,resources,["",...wrapping.map((w)=>w.id_string)],["weapons"],"/assets/img/menu/loadout/wrapping/wr_","loadout_wrapping_","wrapping.","loadout.wrapping.",translation)
-                    })()
-                },
-                "badges":{
-                    generate:(()=>{
-                        const badges=Object.values(definitions.badges.value)
-                        return make_badges_settings(save,resources,badges,translation)
-                    })()
-                },
-            },
             subscene:"loadout"
         },
         {

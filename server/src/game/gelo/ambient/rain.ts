@@ -59,7 +59,7 @@ export const si_rain:GELComponent<SI_Rain>={
             if(this.rain_timer<=0){
                 if(this.rain===0&&this.target_rain===0){
                     if(Math.random()<=rules.rain_chance){
-                        this.target_rain=random.float(0.2,1)
+                        this.target_rain=random.float(0.1,1)
                         this.rain_state=1
                         this.thunder_storm=0
                         if(Math.random()<=rules.thunderstorm_chance)this.thunder_storm=random.float(0.1,1)
@@ -69,7 +69,7 @@ export const si_rain:GELComponent<SI_Rain>={
                     if(Math.random()<=rules.rain_stop_chance){
                         this.target_rain=0
                     }else{
-                        this.target_rain=random.float(0.2,1)
+                        this.target_rain=random.float(0.1,1)
                     }
                     this.rain_state=1
                     this.rain_timer=random.float(5,15)

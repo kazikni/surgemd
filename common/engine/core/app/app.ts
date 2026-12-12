@@ -5,7 +5,7 @@ import { Definition } from "../definition/definitions.ts";
 import { BaseGEL, BaseGELO, GELComponent, GELOManager } from "./gel.ts";
 export abstract class BaseSceneObject2D extends BaseObject2D{
     // deno-lint-ignore no-explicit-any
-    public app!:AbstractApplication
+    public app!:SceneManager<any>
     public scene!:Scene2D<any,any>
 
     constructor(){
@@ -14,13 +14,13 @@ export abstract class BaseSceneObject2D extends BaseObject2D{
 }
 
 export interface SceneGEL extends BaseGEL{
-    app:AbstractApplication
-    scene:Scene2D<any>
+    app:SceneManager<any>
+    scene:Scene2D<any,any>
     id:string|number
 }
 
 export class Scene{
-    app!:AbstractApplication
+    app!:SceneManager<any>
     _initialized=false
 
     net_update(){}
@@ -30,7 +30,7 @@ export class Scene{
     on_unset(){}
     on_init(){}
 
-    init(app:AbstractApplication){
+    init(app:SceneManager){
         this.app=app
         if(!this._initialized){
             this._initialized=true
@@ -44,7 +44,7 @@ export interface GELDefintion<T> extends Definition{
 }
 
 export type SceneGELO={
-    app:AbstractApplication
+    app:SceneManager<any>
     scene:Scene2D<any,any>
 }&BaseGELO
 export class Scene2D<Object extends BaseSceneObject2D=BaseSceneObject2D,GELO extends SceneGELO=SceneGELO> extends Scene{
@@ -121,18 +121,12 @@ export class Scene2D<Object extends BaseSceneObject2D=BaseSceneObject2D,GELO ext
         this.objects.proccess_checkpoint(stream)
     }
 }
-
-export abstract class AbstractApplication{
-    readonly tps:number
-
-    readonly clock:Clock
-    _scene?:Scene
-    events:SignalManager=new SignalManager()
-
-    get scene():Scene|undefined{
+export class SceneManager<S extends Scene=Scene>{
+    _scene?:S
+    get scene():S|undefined{
         return this._scene
     }
-    set scene(scene:Scene|undefined){
+    set scene(scene:S|undefined){
         if(scene===this._scene)return
         const old=this._scene
 
@@ -142,11 +136,17 @@ export abstract class AbstractApplication{
         old?.on_unset?.()
         scene?.on_set?.()
     }
+}
+export abstract class AbstractApplication<S extends Scene=Scene> extends SceneManager<S>{
+    readonly tps:number
+
+    readonly clock:Clock
+    events:SignalManager=new SignalManager()
 
     running:boolean=false
-    
 
     constructor(tps: number){
+        super()
         this.tps=tps
         this.clock=new Clock(tps,1,(dt)=>this.update(dt))
     }

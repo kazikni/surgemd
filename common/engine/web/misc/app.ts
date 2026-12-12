@@ -1,6 +1,5 @@
 import { AbstractApplication, BaseSceneObject2D, Scene2D, SceneGELO } from "../../core/app/app.ts"
 import { Camera2D } from "../2d/camera.ts"
-import { ParticlesManager2D } from "../../core/app/particles.ts"
 import { ClientParticle2D, ClientParticlesManager2D } from "./particles.ts"
 import { InputManager } from "./keys.ts"
 import { ResourcesManager } from "../resources/resources.ts";

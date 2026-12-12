@@ -109,6 +109,7 @@ export class Grenade extends GameObject{
                 max_distance:15,
                 volume:0.4,
                 bus:"objects",
+                reverbs:this.scene.get_reverb(this.layer)
             })
         }
         if(floor?.floor_kind===FloorKind.Liquid){

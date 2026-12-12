@@ -7,7 +7,7 @@ import { obstacle_rad, type Obstacle } from "./obstacle.ts";
 
 function play(o:Obstacle,sound:string|undefined,max_distance:number){
     if(!sound)return
-    o.app.sounds.play(o.app.resources.get_sound(sound),{position:o.position,max_distance,bus:"objects"})
+    o.app.sounds.play(o.app.resources.get_sound(sound),{position:o.position,max_distance,bus:"objects",reverbs:o.scene.get_reverb(o.layer)})
 }
 
 export type DoorObstacle=Obstacle&{door:{open:number,tween?:Tween<any>}}

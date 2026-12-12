@@ -125,6 +125,7 @@ export class Obstacle extends StaticBody{
                 position:this.position,
                 max_distance:15,
                 bus:"objects",
+                reverbs:this.scene.get_reverb(this.layer)
             })
         }
         const ac=random.int(8,10)

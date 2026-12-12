@@ -143,11 +143,14 @@ export const DefaultHumanModes={
         else if(last)sound=h.weapon_assets.fire_last??h.weapon_assets.fire
         else sound=h.weapon_assets.fire
         if(sound){
+            const opts=
+            //h.app.sounds.play(sound,opts)
             h.app.sounds.play(sound,{
                 position:h.position,
                 max_distance:15,
                 volume:0.7,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer)
             })
         }
         if(h.weapon_assets.cycle)a.cycle_sound_time=cycle_time
@@ -187,6 +190,7 @@ export const DefaultHumanModes={
                 max_distance:12,
                 volume:0.7,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer)
             })
         }
     },
@@ -202,6 +206,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:10,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer),
                 on_complete:()=>{
                     h.action.sound=undefined
                 },
@@ -230,6 +235,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:10,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer),
                 on_complete:()=>{
                     h.action.sound=undefined
                 },
@@ -294,9 +300,10 @@ export const DefaultHumanModes={
             }))
         }
         h.app.sounds.play(h.app.resources.get_sound("shield_break"),{
-            position:v2.clone(h.position),
+            position:h.position,
             max_distance:30,
             bus:"objects",
+            reverbs:h.scene.get_reverb(h.layer),
         })
         const shield=h.particles.find((p)=>p.sprite instanceof Sprite2D&&p.sprite.frame?.id==="human_shield")
         if(shield)shield.lifetime=0
@@ -307,6 +314,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:20,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer),
             })
         }else if(h.shield){
             let shield=h.particles.find((p)=>p.sprite instanceof Sprite2D&&p.sprite.frame?.id==="human_shield")
@@ -362,6 +370,7 @@ export const DefaultHumanModes={
                 position:h.position,
                 max_distance:17,
                 bus:"objects",
+                reverbs:h.scene.get_reverb(h.layer),
             })
         }
     },
@@ -430,6 +439,7 @@ export const DefaultHumanModes={
             max_distance:50,
             volume:0.7,
             bus:"objects",
+            reverbs:h.scene.get_reverb(h.layer),
         })
         h.action.emote_time=5
         h.sprites.emote_container.visible=true
@@ -456,6 +466,7 @@ export const DefaultHumanModes={
             max_distance:50,
             volume:0.7,
             bus:"objects",
+            reverbs:h.scene.get_reverb(h.layer),
             on_complete:()=>{
                 if(h.action.emote_sound===sound)h.action.emote_sound=undefined
             },

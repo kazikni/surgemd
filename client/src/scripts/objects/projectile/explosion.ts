@@ -72,6 +72,7 @@ export class Explosion extends GameObject{
             position:this.position,
             max_distance:150,
             bus:"objects",
+                    reverbs:this.scene.get_reverb(this.layer)
         })
         if(liquid){
             for(let i=0;i<5;i++){

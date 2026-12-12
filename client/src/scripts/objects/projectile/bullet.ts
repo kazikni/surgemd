@@ -4,6 +4,7 @@ import { type StaticBody } from "../static_body/static_body.ts";
 import { object_instance_type, ObjectType, zIndexes } from "common/scripts/others/constants.ts";
 import { GameObject } from "../../main/gel.ts";
 import { type Human } from "../human/human.ts";
+import { type PlayScene } from "../../scenes/play/scene.ts";
 
 type Hittable=GameObject&{
     on_hitted(position:Vec2,critical?:boolean,sound?:string,reflected?:boolean,weight?:number):void
@@ -87,13 +88,14 @@ export class Bullet extends GameObject{
             this.old_position=v2.clone(this.position)
             if(this.sprite_trail.scale.x<this.max_length)this.tticks+=dt
             v2m.add_component(this._position,this.velocity.x*dt,this.velocity.y*dt)
-            if(!this.whiz&&!(this.owner_id===(this.scene as {active_id?:number}).active_id&&!this.hit_owner)&&v2.distance(this.position,this.scene.camera.position)<5){
+            if(!this.whiz&&!(this.owner_id===(this.scene as {active_id?:number}).active_id&&!this.hit_owner)&&this.layer===(this.scene as PlayScene).active?.layer&&v2.distance(this.position,this.scene.camera.position)<5){
                 this.whiz=true
                 this.app.sounds.play(this.app.resources.get_sound("bullet_whiz_"+random.int(1,3)),{
                     position:this.position,
                     max_distance:20,
                     volume:0.6,
                     bus:"objects",
+                    reverbs:this.scene.get_reverb(this.layer)
                 })
             }
             for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as GameObject[]){

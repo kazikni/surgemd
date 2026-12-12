@@ -1,4 +1,4 @@
-import { ClientApplication, HideElement, Renderer, ShowElement } from "common/engine/web.ts"
+import { ClientApplication, HideElement, Renderer, ShowElement, Sound } from "common/engine/web.ts"
 import { api, api_server, ConfigCasters, ConfigDefaultActions, ConfigDefaultValues, sources } from "./config.ts"
 import { LoadingScreenScene } from "../scenes/loading_screen.ts";
 import { MenuScene } from "../scenes/menu/scene.ts";
@@ -101,6 +101,7 @@ export class Application extends ClientApplication{
 
         this.definitions.reset()
 
+        
         await this.load_resources(["/assets/kspr/common"])
         await this.menu_scene.init(this)
 
@@ -201,6 +202,8 @@ export class Application extends ClientApplication{
             const stream=new StaticStream((await (await fetch(d)).bytes()).buffer)
             this.definitions.add_definitions(stream.read_td(GameDefinition.add_td))
         }
+        //this.resources.load_reverb("different_floor",{dry_volume:0.6,dry_lowpass:900})
+        this.resources.load_reverb("different_floor",{sound:"reverb_1",volume:0.4,lowpass:1200,dry_volume:0.6,dry_lowpass:900})
     }
     async update_api(){
         if(api){

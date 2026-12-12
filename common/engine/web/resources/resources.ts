@@ -5,7 +5,7 @@ import { Rect } from "../../core/math/geometry.ts";
 import { v2, Vec2 } from "../../core/math/vec2.ts"
 import { StaticStream } from "../../core/net/stream.ts";
 import { type Renderer, type Texture } from "../rendering/renderer.ts"
-import { type AudioEngine } from "./sounds.ts";
+import { type AudioEngine,type Reverb,type ReverbDef } from "./sounds.ts";
 export interface SourceBase{
     id:string
     src:string
@@ -14,6 +14,9 @@ export interface SoundDef {
     src:string
     volume?:number
     slice?:SoundSlice
+}
+export interface ReverbLoadDef extends Omit<ReverbDef,"sound">{
+    sound?:Sound|string
 }
 export interface SoundSlice{
     start:number
@@ -109,6 +112,7 @@ export class ResourcesManager {
     frames:Record<string,Frame>={}
     sounds:Record<string,Sound>={}
     animations:Record<string,Animation>={}
+    reverbs:Record<string,Reverb>={}
 
     blobs:Record<string,{blob:Blob,url:string,group:string}>={}
 
@@ -324,6 +328,17 @@ export class ResourcesManager {
         }
         return this.animations[id]
     }
+    load_reverb(id:string,def:ReverbLoadDef={},overwrite:boolean=false):Reverb{
+        if(this.reverbs[id]){
+            if(!overwrite)return this.reverbs[id]
+            this.unload_reverb(id)
+        }
+        const sound=typeof def.sound==="string"?this.get_sound(def.sound):def.sound
+        if(def.sound!==undefined&&!sound)console.warn(`Reverb "${id}": sound "${def.sound}" not found`)
+        const reverb=this.audio.create_reverb(id,{...def,sound})
+        this.reverbs[id]=reverb
+        return reverb
+    }
     async render_text(text: string, size = 32, color = "white", font = "Arial",max_width?: number,line_height:number=1){
         const canvas = this.canvas
         const ctx = this.ctx
@@ -429,6 +444,9 @@ export class ResourcesManager {
         const animation=this.animations[id]
         return animation
     }
+    get_reverb(id:string):Reverb{
+        return this.reverbs[id]
+    }
 
     unload_frame(id:string){
         const frame=this.frames[id]
@@ -444,6 +462,12 @@ export class ResourcesManager {
         const animation=this.animations[id]
         if(!animation)return
         delete this.animations[id]
+    }
+    unload_reverb(id:string){
+        const reverb=this.reverbs[id]
+        if(!reverb)return
+        reverb.destroy()
+        delete this.reverbs[id]
     }
     unload_blob(blob:string){
         if(!this.blobs[blob])return
@@ -471,6 +495,9 @@ export class ResourcesManager {
         }
         for(const r of Object.keys(this.blobs)){
             this.unload_blob(r)
+        }
+        for(const r of Object.keys(this.reverbs)){
+            this.unload_reverb(r)
         }
     }
 

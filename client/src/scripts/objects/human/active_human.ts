@@ -131,14 +131,6 @@ export const active_human:GELComponent<ActiveHuman>={
                         this.active.fire_alt=true
                         break
                     }
-                    case "message":{
-                        if(this.app.menu_scene.popup.active.size>0)return
-                        this.scene.can_act=false
-                        const val:string=await this.app.menu_scene.popup.popup(input_popup("Exit?",undefined,undefined,50))
-                        this.scene.can_act=true
-                        if(val.length>0)this.active.actions.push({type:InputActionType.message,value:val})
-                        break
-                    }
                 }
             })
             this.active.f2=this.app.input.listener.on(InputEventType.ActionUp,(e:InputActionEvent)=>{
@@ -149,6 +141,15 @@ export const active_human:GELComponent<ActiveHuman>={
                     }
                     case "fire_alt":{
                         this.active.fire_alt=false
+                        break
+                    }
+                    case "message":{
+                        if(this.app.menu_scene.popup.active.size>0||!this.scene.can_act)return
+                        this.scene.can_act=false
+                        ;(this.app.menu_scene.popup.popup(input_popup("Exit?",undefined,undefined,50)) as Promise<string>).then((val:string)=>{
+                            if(val.length>0)this.active.actions.push({type:InputActionType.message,value:val})
+                            this.scene.can_act=true
+                        })
                         break
                     }
                 }

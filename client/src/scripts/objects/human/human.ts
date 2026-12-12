@@ -638,7 +638,8 @@ export class Human extends GameObject{
                     max_distance:15,
                     volume:0.3,
                     bus:"objects",
-                    on_complete:()=>w.footstep_sound=undefined
+                    on_complete:()=>w.footstep_sound=undefined,
+                    reverbs:this.scene.get_reverb(this.layer)
                 })
             }
             if(def.floor_kind===FloorKind.Liquid){
@@ -816,6 +817,7 @@ export class Human extends GameObject{
                     on_complete:()=>{
                         a.sound=undefined
                     },
+                    reverbs:this.scene.get_reverb(this.layer)
                 })
                 a.cycle_sound_time=undefined
             }
@@ -912,6 +914,7 @@ export class Human extends GameObject{
                 position:v2.clone(this.position),
                 max_distance:10,
                 bus:"objects",
+                reverbs:this.scene.get_reverb(this.layer)
             })
         },0.75)
     }
@@ -1022,6 +1025,7 @@ export class Human extends GameObject{
                     max_distance:7,
                     volume:0.7,
                     bus:"objects",
+                    reverbs:this.scene.get_reverb(this.layer)
                 })
             }
             if(def.target?.tint!==undefined){
@@ -1040,6 +1044,7 @@ export class Human extends GameObject{
                     max_distance:7,
                     volume:0.7,
                     bus:"objects",
+                    reverbs:this.scene.get_reverb(this.layer)
                 })
             }
         }

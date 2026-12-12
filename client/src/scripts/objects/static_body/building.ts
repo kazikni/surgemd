@@ -63,7 +63,8 @@ export class BuildingCeiling implements BelowTarget{
                 position:this.parent.position,
                 max_distance:40,
                 delay:0.25,
-                bus:"objects"
+                bus:"objects",
+                reverbs:this.parent.scene.get_reverb(this.parent.layer)
             })
         }
         const particles=this.def.destroy.particles

@@ -195,7 +195,7 @@ export const cc_rain:GELComponent<CC_Rain>={
                 if(this.thunder_timer>=1){
                     this.thunder_timer=0
                     if(this.active&&this.thunder_storm>0&&Math.random()<=this.thunder_storm*0.5){
-                        this.app.sounds.play(this.app.resources.get_sound(`thunder_${random.int(1,3)}`),{bus:"ambient"})
+                        this.app.sounds.play(this.app.resources.get_sound(`thunder_${random.int(1,3)}`),{bus:"ambient",reverbs:this.scene.get_reverb(Layers.Normal)})
                     }
                 }
             }

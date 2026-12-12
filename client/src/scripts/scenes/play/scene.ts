@@ -1,5 +1,5 @@
 import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
-import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ShowElement, UIRoot } from "common/engine/web.ts";
+import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ReverbSend, ShowElement, UIRoot } from "common/engine/web.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
@@ -123,6 +123,12 @@ export class PlayScene extends GameScene {
         }else{
             this.gelo.registry(new ReplayRecorder(),"recorder") as ReplayRecorder
         }
+    }
+
+    override get_reverb(layer:number):ReverbSend[]|undefined{
+        const r:ReverbSend[]=[]
+        if(this.camera.layer!==layer)r.push(this.app.resources.get_reverb("different_floor"))
+        return undefined
     }
 
     override make_object(type: number | string, ...args:any[]): GameObject | undefined {

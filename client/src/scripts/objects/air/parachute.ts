@@ -34,9 +34,10 @@ export class Parachute extends GameObject{
         const floor=Floors[this.scene.map.terrain.get_floor_type(this.position,this.layer,FloorType.Void) as FloorType]
         if(floor?.floor_kind===FloorKind.Liquid){
             this.app.sounds.play(this.app.resources.get_sound("airdrop_landed_liquid"),{
-                position:v2.clone(this.position),
+                position:this.position,
                 max_distance:30,
-                bus:"objects"
+                bus:"objects",
+                reverbs:this.scene.get_reverb(this.layer)
             })
             for(let i=0;i<7;i++){
                 this.scene.particles.add_particle(new ABParticle2D({
@@ -50,9 +51,10 @@ export class Parachute extends GameObject{
             }
         }else{
             this.app.sounds.play(this.app.resources.get_sound("airdrop_landed"),{
-                position:v2.clone(this.position),
+                position:this.position,
                 max_distance:30,
-                bus:"objects"
+                bus:"objects",
+                reverbs:this.scene.get_reverb(this.layer)
             })
         }
         this.fall_sound?.stop?.()
@@ -84,7 +86,8 @@ export class Parachute extends GameObject{
                 position:this.position,
                 bus:"objects",
                 max_distance:20,
-                offset:this.time
+                offset:this.time,
+                reverbs:this.scene.get_reverb(this.layer)
             })
         }
         if(this.is_new){

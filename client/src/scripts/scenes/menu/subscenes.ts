@@ -221,7 +221,7 @@ export class MenuLoadoutScene extends MenuSubScene{
 
         this.panel.id="menu-loadout-panel"
         this.panel.className="menu-panel-blue"
-        this.panel.style.cssText="user-select:none;position:fixed;left:5%;top:50%;transform:translate(0%,-50%);width:50vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:0.5vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
+        this.panel.style.cssText="user-select:none;position:fixed;left:5%;top:50%;transform:translate(0%,-50%);width:53vw;height:40vw;display:grid;grid-template-columns:22% 1fr;grid-template-rows:auto 1fr;gap:0.5vw;padding:1vw;box-sizing:border-box;pointer-events:auto;z-index:10"
 
         const title=document.createElement("h1")
         title.className="span-text-base"

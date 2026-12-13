@@ -8,7 +8,8 @@
         "dificulty": "easy",
         "card":{
             "color":"#612262",
-            "color2":"#3d3c62"
+            "color2":"#3d3c62",
+            "icon":"/assets/img/menu/loading_screens/tundra.png"
         }
     },
     "mode": {

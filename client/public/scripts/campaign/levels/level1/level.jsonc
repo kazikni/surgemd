@@ -7,6 +7,7 @@
         "size": "medium",
         "dificulty": "easy",
         "card":{
+            "icon":"/assets/img/menu/background/background.png",
             "color":"#85d2d4"
         }
     },

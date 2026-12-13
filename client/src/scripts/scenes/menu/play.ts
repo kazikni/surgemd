@@ -16,6 +16,7 @@ export interface CampaignLevelInfo{
     card_color:string
     card_color2?:string
     card_background?:string
+    card_icon?:string
     completed:boolean
 }
 export interface CampaignInfo{
@@ -50,6 +51,7 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
                     card_color:meta.card?.color??"#fff",
                     card_color2:meta.card?.color2,
                     card_background:meta.card?.background,
+                    card_icon:meta.card?.icon,
                     completed:false,
                 })
             }
@@ -245,12 +247,14 @@ export const play_modes:PlayModeDef[]=[
                     card.className="level-card"
                     card.classList.toggle("completed",info.completed)
                     card.innerHTML=`
+<div class="icon"></div>
 <span class="num">${info.number}</span>
 <span class="name">${esc(info.name)}</span>
 <span class="date">${esc(info.date)}</span>`
                     card.style.setProperty("--main-color-1",info.card_color)
                     card.style.setProperty("--main-color-2",info.card_color2??info.card_color)
                     card.style.setProperty("--main-background",info.card_background??"")
+                    card.style.setProperty("--main-icon",info.card_icon?`url(${info.card_icon})`:"")
                     card.onclick=(e)=>{
                         e.stopPropagation()
                         if(i===level)open(card,info)

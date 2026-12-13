@@ -87,9 +87,9 @@
         box-shadow: 0 0 1.5vw #07aaee66;
     }
     &.active {
-        border-color: #33adff;
         border-color: #33ffbb;
         box-shadow: 0 0 2vw #00cc8899, inset 0.4vw 0 0 #33ffbb;
+        background:linear-gradient(135deg, #00aa7755 0%, #05581755 100%);
     }
 }
 .btn-red {

@@ -7,7 +7,8 @@
         "date": "02/12/2000 00:25",
         "dificulty": "normal",
         "card":{
-            "color":"#4f6ef7"
+            "color":"#4f6ef7",
+            "icon":"/assets/img/menu/loading_screens/paper.png"
         }
     },
     "assets": {

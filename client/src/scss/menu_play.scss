@@ -1,6 +1,7 @@
 %level-card {
     --main-color-1:#ff4fb0;
     --main-color-2:#ff4fb0;
+    --main-icon: #0000;
     --main-background: linear-gradient(135deg, color-mix(in srgb,var(--main-color-1) 40%, transparent 60%) 0%, color-mix(in srgb,var(--main-color-2) 40%, transparent 60%) 100%);
     box-sizing: border-box;
     border-style: solid;
@@ -9,6 +10,18 @@
     background: var(--main-background);
     font-family: "Russo-One";
     color: white;
+    .icon{
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        width: 90%;
+        height: 40%;
+        transform: translate(-50%,-50%);
+        background: var(--main-icon);
+        background-repeat: no-repeat;
+        background-size: 90%;
+        opacity: 0.7;
+    }
     .num {
         position: absolute;
         top: 0.6vw;
@@ -349,7 +362,6 @@
             .track {
                 position: relative;
                 height: 100%;
-                overflow: hidden;
                 container-type: size;
                 .level-card {
                     @extend %level-card;
@@ -366,7 +378,7 @@
                     gap: 0.3vw;
                     padding: 1vw;
                     cursor: pointer;
-                    transform: translate(calc(-50% + var(--d) * min(12vw, 55cqh)), -50%) scale(calc(1 - var(--a) * 0.1)) rotateY(calc(var(--d) * -8deg));
+                    transform: translate(calc(-50% + var(--d) * 15vw), -50%) scale(calc(1 - var(--a) * 0.1));
                     transition: transform 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.35s ease, box-shadow 0.35s ease;
                     filter: saturate(calc(1 - var(--a) * 0.3));
                     .name {
@@ -375,6 +387,9 @@
                     }
                     &.focused {
                         box-shadow: 0 0 2.5vw color-mix(in srgb, var(--main-color-1) 90%, transparent 10%), 0 1vw 2vw #0008;
+                        .icon{
+                            opacity: 1;
+                        }
                     }
                 }
             }

@@ -89,15 +89,15 @@ export const play_modes:PlayModeDef[]=[
             button.classList.toggle("btn-orange-adv",!api)
             button.querySelector(".status")?.remove()
             if(!api){
-                button.insertAdjacentHTML("beforeend",`<span class="status">${esc(scene.t("status-offline"))}</span>`)
+                button.insertAdjacentHTML("beforeend",`<span class="status">${esc(scene.app.menu.app.translation.get("menu.play.status-offline"))}</span>`)
                 section.innerHTML=`
 <div class="mp-unavailable">
     <div class="icon">!</div>
-    <h2 class="span-text-base">${esc(scene.t("unavailable"))}</h2>
-    <p>${esc(scene.t("unavailable-desc"))}</p>
+    <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.unavailable"))}</h2>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.unavailable-desc"))}</p>
     <div class="mp-row">
-        <button class="btn-blue" data-goto="campaign">${esc(scene.t("mode-campaign"))}</button>
-        <button class="btn-blue" data-goto="custom">${esc(scene.t("mode-custom"))}</button>
+        <button class="btn-blue" data-goto="campaign">${esc(scene.app.menu.app.translation.get("menu.play.mode-campaign"))}</button>
+        <button class="btn-blue" data-goto="custom">${esc(scene.app.menu.app.translation.get("menu.play.mode-custom"))}</button>
     </div>
 </div>`
                 return
@@ -105,9 +105,9 @@ export const play_modes:PlayModeDef[]=[
 
             const translation=scene.app.menu.app.translation
             section.innerHTML=`
-<h2 class="span-text-base section-title">${esc(scene.t("select-mode"))}</h2>
+<h2 class="span-text-base section-title">${esc(scene.app.menu.app.translation.get("menu.play.select-mode"))}</h2>
 <div class="online-modes"></div>
-<div class="online-footer"><button class="btn-green mp-play-btn">${esc(scene.t("start"))}</button></div>`
+<div class="online-footer"><button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.start"))}</button></div>`
             const list=section.querySelector(".online-modes") as HTMLDivElement
             let selected=0
             for(const option of api.play_options??[]){
@@ -127,7 +127,7 @@ export const play_modes:PlayModeDef[]=[
                     list.appendChild(card)
                 }
             }
-            if(!list.children.length)list.innerHTML=`<div class="mp-empty">${esc(scene.t("no-modes"))}</div>`
+            if(!list.children.length)list.innerHTML=`<div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-modes"))}</div>`
         }
     },
     {
@@ -142,10 +142,10 @@ export const play_modes:PlayModeDef[]=[
 
             section.innerHTML=`
 <div class="header">
-    <h2 class="span-text-base text-title">${esc(scene.t(`mode-campaign`))}</h2>
+    <h2 class="span-text-base text-title">${esc(scene.app.menu.app.translation.get(`menu.play.mode-campaign`))}</h2>
     <div class="mp-row">
-        <button class="btn-green mp-play-btn">${esc(scene.t("continue"))}</button>
-        <button class="btn-blue mp-play-btn">${esc(scene.t("new-game"))}</button>
+        <button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.continue"))}</button>
+        <button class="btn-blue mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.new-game"))}</button>
     </div>
 </div>
 <div class="groups"></div>
@@ -210,12 +210,12 @@ export const play_modes:PlayModeDef[]=[
 <h2 class="span-text-base name">${esc(info.name)}</h2>
 <span class="date">${esc(info.date)}</span>
 <div class="info">
-    <span><b>${esc(scene.t("chapter"))}</b> ${esc(info.chapter_name)}</span>
-    ${info.location?`<span><b>${esc(scene.t("location"))}</b> ${esc(info.location)}</span>`:""}
-    ${info.difficulty?`<span><b>${esc(scene.t("difficulty"))}</b> ${esc(info.difficulty)}</span>`:""}
+    <span><b>${esc(scene.app.menu.app.translation.get("menu.play.chapter"))}</b> ${esc(info.chapter_name)}</span>
+    ${info.location?`<span><b>${esc(scene.app.menu.app.translation.get("menu.play.location"))}</b> ${esc(info.location)}</span>`:""}
+    ${info.difficulty?`<span><b>${esc(scene.app.menu.app.translation.get("menu.play.difficulty"))}</b> ${esc(info.difficulty)}</span>`:""}
 </div>
 <p>${esc(info.description)}</p>
-<button class="btn-green mp-play-btn">${esc(scene.t("start-level"))}</button>`
+<button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.start-level"))}</button>`
                 ;(details.querySelector(".close") as HTMLButtonElement).onclick=()=>{
                     scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
                     close()
@@ -290,7 +290,7 @@ export const play_modes:PlayModeDef[]=[
                 if(open_card&&!details.contains(e.target as Node))close()
             })
             select_chapter(0)
-            if(!chapters.length)track.innerHTML=`<div class="mp-empty">${esc(scene.t("no-levels"))}</div>`
+            if(!chapters.length)track.innerHTML=`<div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-levels"))}</div>`
 
             return {
                 on_open:update,
@@ -314,26 +314,26 @@ export const play_modes:PlayModeDef[]=[
         generate(scene,section){
             section.innerHTML=`
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.t("local-session"))}</h3>
-    <p>${esc(scene.t("local-session-desc"))}</p>
-    <div class="mp-row"><button class="btn-green">${esc(scene.t("start"))}</button></div>
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.local-session"))}</h3>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.local-session-desc"))}</p>
+    <div class="mp-row"><button class="btn-green">${esc(scene.app.menu.app.translation.get("menu.play.start"))}</button></div>
 </div>
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.t("custom-room"))}</h3>
-    <p>${esc(scene.t("custom-room-desc"))}</p>
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.custom-room"))}</h3>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.custom-room-desc"))}</p>
     <div class="mp-row">
-        <button class="btn-blue">${esc(scene.t("create-p2p"))}</button>
-        <button class="btn-blue">${esc(scene.t("create-online"))}</button>
+        <button class="btn-blue">${esc(scene.app.menu.app.translation.get("menu.play.create-p2p"))}</button>
+        <button class="btn-blue">${esc(scene.app.menu.app.translation.get("menu.play.create-online"))}</button>
     </div>
     <div class="mp-row">
-        <input class="text-input-blue" placeholder="${esc(scene.t("room-code"))}">
-        <button class="btn-green">${esc(scene.t("join"))}</button>
+        <input class="text-input-blue" placeholder="${esc(scene.app.menu.app.translation.get("menu.play.room-code"))}">
+        <button class="btn-green">${esc(scene.app.menu.app.translation.get("menu.play.join"))}</button>
     </div>
 </div>
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.t("editor-maps"))}</h3>
-    <p>${esc(scene.t("editor-maps-desc"))}</p>
-    <div class="mp-empty">${esc(scene.t("no-editor-maps"))}</div>
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.editor-maps"))}</h3>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.editor-maps-desc"))}</p>
+    <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-editor-maps"))}</div>
 </div>`
         }
     },
@@ -344,13 +344,13 @@ export const play_modes:PlayModeDef[]=[
         generate(scene,section){
             section.innerHTML=`
 <div class="mp-feature">
-    <h2 class="span-text-base">${esc(scene.t("mode-editor"))}</h2>
-    <p>${esc(scene.t("mode-editor-desc"))}</p>
-    <button class="btn-green mp-play-btn">${esc(scene.t("open-editor"))}</button>
+    <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.mode-editor"))}</h2>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.mode-editor-desc"))}</p>
+    <button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.open-editor"))}</button>
 </div>
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.t("recent-projects"))}</h3>
-    <div class="mp-empty">${esc(scene.t("no-projects"))}</div>
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.recent-projects"))}</h3>
+    <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-projects"))}</div>
 </div>`
         }
     },
@@ -361,18 +361,18 @@ export const play_modes:PlayModeDef[]=[
         generate(scene,section){
             section.innerHTML=`
 <div class="mp-feature">
-    <h2 class="span-text-base">${esc(scene.t("mode-replay"))}</h2>
-    <p>${esc(scene.t("mode-replay-desc"))}</p>
+    <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.mode-replay"))}</h2>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.mode-replay-desc"))}</p>
     <label class="mp-dropzone">
         <input type="file" accept=".replay,.repl,.rpl" hidden>
-        <span>${esc(scene.t("drop-replay"))}</span>
+        <span>${esc(scene.app.menu.app.translation.get("menu.play.drop-replay"))}</span>
         <span class="mp-muted file-name"></span>
     </label>
-    <button class="btn-green mp-play-btn">${esc(scene.t("load-replay"))}</button>
+    <button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.load-replay"))}</button>
 </div>
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.t("recent-replays"))}</h3>
-    <div class="mp-empty">${esc(scene.t("no-replays"))}</div>
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.recent-replays"))}</h3>
+    <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-replays"))}</div>
 </div>`
             const input=section.querySelector("input[type=file]") as HTMLInputElement
             const name=section.querySelector(".file-name") as HTMLElement
@@ -399,10 +399,6 @@ export class MenuPlayScene extends MenuSubScene{
     key_listener=(e:KeyboardEvent)=>{
         if((e.target as HTMLElement)?.tagName==="INPUT")return
         if(this.modes[this.mode]?.view?.on_key?.(e))e.preventDefault()
-    }
-
-    t(key:string,replace:Record<string,string>={}):string{
-        return this.app.menu.app.translation.get("menu.play."+key,replace)
     }
 
     override async on_init(){
@@ -534,7 +530,7 @@ export class MenuPlayScene extends MenuSubScene{
         for(const def of play_modes){
             const button=document.createElement("button")
             button.className=`btn-${def.color}-adv mode ${def.size}`
-            button.innerHTML=`<span class="title">${esc(this.t(`mode-${def.id}`))}</span>`
+            button.innerHTML=`<span class="title">${esc(this.app.menu.app.translation.get(`menu.play.mode-${def.id}`))}</span>`
             button.onclick=()=>{
                 this.select_mode(def.id)
                 this.app.menu.app.sounds.play(this.app.menu.sounds.click)

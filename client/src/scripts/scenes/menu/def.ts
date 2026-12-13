@@ -554,6 +554,60 @@ export function make_items_viewer(definitions:GameDefinition,resources:Resources
         }
     }
 }
+export interface ClothesCategory{
+    kind:LoadoutItemKind
+    var:string
+    tname:string
+}
+export function make_clothes_settings(save:SaveManager,resources:ResourcesManager,definitions:GameDefinition,translation:TranslationManager,categories:ClothesCategory[]){
+    return (parent:HTMLDivElement)=>{
+        for(const cat of categories){
+            const title=document.createElement("h1")
+            title.className="span-text"
+            title.textContent=translation.get(cat.tname)
+            const group=document.createElement("div")
+            group.className="loadout-icons-group"
+            parent.append(title,group)
+
+            let selected:HTMLDivElement|undefined
+            const current=save.settings.get_var(cat.var)
+            for(const def of Object.values(definitions.loadout.value)){
+                if(def.item!==cat.kind)continue
+                const div=document.createElement("div")
+                div.className="litem"
+                div.dataset.id_string=def.id_string
+                const name=document.createElement("span")
+                name.className="name"
+                name.textContent=translation.get("loadout.items."+def.id_string,{},def.id_string)
+                div.appendChild(name)
+
+                let frame_src="loadout_icon_"+def.id_string
+                if(cat.kind===LoadoutItemKind.Hair){
+                    frame_src="human_"+def.id_string+"_front"
+                }
+                const frame=resources.frames[frame_src]
+                if(frame){
+                    const icon=document.createElement("img")
+                    icon.className="icon"
+                    icon.style.transform="rotate(90deg) translate(-50%,50%)"
+                    icon.src=frame.url
+                    div.appendChild(icon)
+                }
+                if(def.id_string===current){
+                    selected=div
+                    div.classList.add("selected")
+                }
+                div.onclick=()=>{
+                    selected?.classList.remove("selected")
+                    selected=div
+                    div.classList.add("selected")
+                    save.settings.set_var(cat.var,def.id_string)
+                }
+                group.appendChild(div)
+            }
+        }
+    }
+}
 export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|BadgeDef)=>void,on_item_click?:(def:GameItem)=>void):{options:SubMenuOption[],subtabs:Record<string,MenuSubTabDef>}{
     const save=menu.app.save
     const definitions=menu.app.definitions
@@ -621,61 +675,47 @@ export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|B
         ],
         subtabs:{
             "character":{
-                generate:make_menu_settings(save,"menu.loadout.character",[
-                    {
-                        type:"input",
-                        tname:"loadout.character.name",
-                        var:"loadout_name",
-                        limit:GameConstants.player.max_name_size
-                    },
-                    {
-                        type:"color",
-                        tname:"loadout.character.hair_tint",
-                        var:"loadout_hair_tint",
-                    },
-                    {
-                        type:"enum",
-                        tname:"loadout.character.hair_type",
-                        var:"loadout_hair",
-                        options:hairs_types,
-                    },
-                    {
-                        type:"enum",
-                        tname:"loadout.character.body_tint",
-                        var:"loadout_body_tint",
-                        options:[
-                            {name:"1",value:"#f0a93f"},
-                            {name:"2",value:"#a06e22"},
-                            {name:"3",value:"#a06e22"},
-                            {name:"4",value:"#d8a14e"},
-                            {name:"5",value:"#ffcb7c"},
-                            {name:"6",value:"#f39f67"}
-                        ]
-                    },
-                    {
-                        type:"toggle",
-                        tname:"loadout.character.female",
-                        var:"loadout_female",
-                    },
-                    {
-                        type:"enum",
-                        tname:"loadout.character.shirt",
-                        var:"loadout_shirt",
-                        options:shirts_types,
-                    },
-                    {
-                        type:"enum",
-                        tname:"loadout.character.legs",
-                        var:"loadout_legs",
-                        options:legs_types,
-                    },
-                    {
-                        type:"enum",
-                        tname:"loadout.character.shoes",
-                        var:"loadout_foot",
-                        options:foot_types,
-                    },
-                ],translation)
+                generate:(parent:HTMLDivElement)=>{
+                    make_menu_settings(save,"menu.loadout.character",[
+                        {
+                            type:"input",
+                            tname:"loadout.character.name",
+                            var:"loadout_name",
+                            limit:GameConstants.player.max_name_size
+                        },
+                        {
+                            type:"color",
+                            tname:"loadout.character.hair_tint",
+                            var:"loadout_hair_tint",
+                        },
+                        {
+                            type:"enum",
+                            tname:"loadout.character.body_tint",
+                            var:"loadout_body_tint",
+                            options:[
+                                {name:"1",value:"#f0a93f"},
+                                {name:"2",value:"#a06e22"},
+                                {name:"3",value:"#a06e22"},
+                                {name:"4",value:"#d8a14e"},
+                                {name:"5",value:"#ffcb7c"},
+                                {name:"6",value:"#f39f67"}
+                            ]
+                        },
+                        {
+                            type:"toggle",
+                            tname:"loadout.character.female",
+                            var:"loadout_female",
+                        },
+                    ],translation)(parent)
+                    const clothes=document.createElement("div")
+                    parent.appendChild(clothes)
+                    make_clothes_settings(save,resources,definitions,translation,[
+                        {kind:LoadoutItemKind.Hair,var:"loadout_hair",tname:"loadout.character.hair_type"},
+                        {kind:LoadoutItemKind.Shirt,var:"loadout_shirt",tname:"loadout.character.shirt"},
+                        {kind:LoadoutItemKind.Leg,var:"loadout_legs",tname:"loadout.character.legs"},
+                        {kind:LoadoutItemKind.Foot,var:"loadout_foot",tname:"loadout.character.shoes"},
+                    ])(clothes)
+                }
             },
             "emotes":{
                 generate:make_emotes_settings(save,resources,definitions,[

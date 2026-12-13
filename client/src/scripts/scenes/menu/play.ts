@@ -13,6 +13,9 @@ export interface CampaignLevelInfo{
     location:string
     date:string
     difficulty:string
+    card_color:string
+    card_color2?:string
+    card_background?:string
     completed:boolean
 }
 export interface CampaignInfo{
@@ -28,7 +31,7 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
             const name=chapter.name??`${c+1}`
             const levels:CampaignLevelInfo[]=[]
             for(const level_path of chapter.levels??[]){
-                let meta:Record<string,string>={}
+                let meta:Record<string,any>={}
                 try{
                     meta=parseJSONC(await menu.app.fs.read_file(`${path}/${level_path}/level.jsonc`)).meta??{}
                 }catch{
@@ -44,6 +47,9 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
                     location:meta.location??"",
                     date:meta.date??"",
                     difficulty:meta.dificulty??"",
+                    card_color:meta.card?.color??"#fff",
+                    card_color2:meta.card?.color2,
+                    card_background:meta.card?.background,
                     completed:false,
                 })
             }
@@ -214,6 +220,9 @@ export const play_modes:PlayModeDef[]=[
                     scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
                     close()
                 }
+                details.style.setProperty("--main-color-1",info.card_color)
+                details.style.setProperty("--main-color-2",info.card_color2??info.card_color)
+                details.style.setProperty("--main-background",info.card_background??"")
                 details.classList.add("open")
                 section.classList.add("details-open")
                 const a=card.getBoundingClientRect()
@@ -239,6 +248,9 @@ export const play_modes:PlayModeDef[]=[
 <span class="num">${info.number}</span>
 <span class="name">${esc(info.name)}</span>
 <span class="date">${esc(info.date)}</span>`
+                    card.style.setProperty("--main-color-1",info.card_color)
+                    card.style.setProperty("--main-color-2",info.card_color2??info.card_color)
+                    card.style.setProperty("--main-background",info.card_background??"")
                     card.onclick=(e)=>{
                         e.stopPropagation()
                         if(i===level)open(card,info)
@@ -247,6 +259,8 @@ export const play_modes:PlayModeDef[]=[
                     track.appendChild(card)
 
                     const dot=document.createElement("button")
+                    dot.style.setProperty("--main-color-1",info.card_color)
+                    dot.style.setProperty("--main-color-2",info.card_color2??info.card_color)
                     dot.className="dot"
                     dot.onclick=()=>focus(i)
                     dots.appendChild(dot)
@@ -477,8 +491,8 @@ export class MenuPlayScene extends MenuSubScene{
         }
         ShowElement(this.app.menu.app.renderer.canvas)
         this.select_mode(this.mode)
-        this.root.animate([{transform:"translate(-10%,0%)"},{transform:"none"},],{duration:1500,easing:"ease-out"})
-        this.header.querySelector(".span-text-base")!.animate([{transform:"translate(-10%,0%)"},{transform:"none"},],{duration:4000,easing:"ease-out"})
+        this.root.animate([{transform:"translate(-20%,0%)"},{transform:"none"},],{duration:3000,easing:"ease-out"})
+        this.header.querySelector(".span-text-base")!.animate([{transform:"translate(-30%,0%)"},{transform:"none"},],{duration:4000,easing:"ease-out"})
     }
     override on_unset(){
         removeEventListener("keydown",this.key_listener)

@@ -11,8 +11,6 @@ import { make_loadout_menu, MenuInitDefault } from "./def.ts";
 import { CBackgrounds, CFeaturedLinks, CSocialLinks, CTabs, CVersion } from "./components.ts";
 import { backgrounds } from "common/scripts/config/background_effect.ts";
 import { socials } from "../../main/config.ts";
-
-
 export class MenuSceneManager extends SceneManager<MenuSubScene>{
     overlay?:HTMLDivElement
     transitioning:boolean=false
@@ -350,6 +348,8 @@ export class MenuLoadoutScene extends MenuSubScene{
 
         this.update_human()
         this.game.camera.zoom=1
+
+        this.panel.animate([{transform:"translate(-20%,-50%)"},{transform:"translate(0%,-50%)"}],{duration:2000,easing:"ease-out"})
     }
     override on_unset(){
         this.element.remove()

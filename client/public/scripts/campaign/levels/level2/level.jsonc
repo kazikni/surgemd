@@ -5,7 +5,10 @@
         "description": "Test Of Levels",
         "size": "small",
         "date": "02/12/2000 00:25",
-        "dificulty": "easy"
+        "dificulty": "easy",
+        "card":{
+            "color":"#e71818"
+        }
     },
     "assets": {
         "background_music": "/assets/sounds/musics/single-player/music_1.mp3",

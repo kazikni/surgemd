@@ -29,7 +29,7 @@ export const random=Object.freeze({
         return Math.random()<=0.5?-val:val
     },
     choose<Val>(val:Val[]):Val{
-        return val[Math.round(Math.random()*val.length-1)]
+        return val[Math.round(Math.random()*(val.length-1))]
     },
     id():ID{
         return Math.round(Math.random() * 65534)+1
@@ -100,7 +100,7 @@ export class SeededRandom {
         return this.next() * (max - min) + min;
     }
     int(min: number, max: number): number {
-        return Math.floor(this.float(min, max + 1));
+        return Math.round(this.next()*(max-min)+min)
     }
     choose<T>(arr: T[]): T {
         return arr[this.int(0, arr.length - 1)];

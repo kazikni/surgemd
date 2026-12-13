@@ -1,8 +1,12 @@
 %level-card {
+    --main-color-1:#ff4fb0;
+    --main-color-2:#ff4fb0;
+    --main-background: linear-gradient(135deg, color-mix(in srgb,var(--main-color-1) 40%, transparent 60%) 0%, color-mix(in srgb,var(--main-color-2) 40%, transparent 60%) 100%);
     box-sizing: border-box;
-    border-radius: 0.3vw;
-    border: 0.13vw solid #07aaee66;
-    background: repeating-linear-gradient(0deg, #0000 0 0.25vw, #0003 0.25vw 0.35vw), linear-gradient(170deg, #1b3f8f 0%, #0b1838 70%, #06101f 100%);
+    border-style: solid;
+    border-width: 0.15vw;
+    border-image: linear-gradient(135deg, var(--main-color-1), var(--main-color-2)) 1;
+    background: var(--main-background);
     font-family: "Russo-One";
     color: white;
     .num {
@@ -10,11 +14,16 @@
         top: 0.6vw;
         left: 0.8vw;
         font-size: 2.6vw;
-        color: #ffffff33;
+
+        background: linear-gradient(135deg, var(--main-color-1), var(--main-color-2));
+        background-clip: text;
+        color: transparent;
     }
     .date {
         font-size: 0.8vw;
-        color: #ff4fb0;
+        background: linear-gradient(135deg, var(--main-color-1), var(--main-color-2));
+        background-clip: text;
+        color: transparent;
     }
 }
 
@@ -285,10 +294,6 @@
     }
 
     .mp-section-campaign {
-        overflow: hidden;
-        > * {
-            transition: opacity 0.25s ease, filter 0.25s ease;
-        }
         &.details-open > :not(.level-details) {
             opacity: 0.25;
             filter: blur(0.15vw);
@@ -369,24 +374,14 @@
                         line-height: 1.15;
                     }
                     &.focused {
-                        border-color: #ff4fb0;
-                        box-shadow: 0 0 2.5vw #ff4fb066, 0 1vw 2vw #0008;
-                        .num {
-                            color: #ff4fb0aa;
-                        }
-                    }
-                    &.completed::after {
-                        content: "\2714";
-                        position: absolute;
-                        top: 0.6vw;
-                        right: 0.8vw;
-                        color: #33ffbb;
-                        font-size: 1.2vw;
+                        box-shadow: 0 0 2.5vw color-mix(in srgb, var(--main-color-1) 90%, transparent 10%), 0 1vw 2vw #0008;
                     }
                 }
             }
         }
         .dots {
+            --main-color-1:#ff4fb0;
+            --main-color-2:#ff4fb0;
             flex: none;
             display: flex;
             justify-content: center;
@@ -401,8 +396,8 @@
                 background: #ffffff33;
                 cursor: pointer;
                 &.active {
-                    background: #ff4fb0;
-                    box-shadow: 0 0 0.6vw #ff4fb0;
+                    background: linear-gradient(90deg,var(--main-color-1),var(--main-color-2));
+                    box-shadow: 0px 0px 10px var(--main-color-1);
                 }
             }
         }
@@ -412,21 +407,19 @@
             inset: 0;
             margin: auto;
             z-index: 20;
-            width: min(42vw, 90%);
-            height: min(30vw, 80%);
+            width: 60vw;
+            height: 35vw;
             display: none;
             flex-direction: column;
             gap: 0.8vw;
             padding: 4vw 2vw 2vw;
-            border-color: #ff4fb0;
-            box-shadow: 0 0 3vw #ff4fb055, 0 1vw 3vw #000a;
+            box-shadow: 0 0 3vw color-mix(in srgb, var(--main-color-1) 50%, transparent 50%), 0 1vw 3vw #000a;
             transform-origin: 0 0;
             &.open {
                 display: flex;
             }
             .num {
                 font-size: 4vw;
-                color: #ff4fb0;
             }
             .close {
                 position: absolute;

@@ -5,7 +5,10 @@
         "description": "After A Misterious Call. You Decide Go To The Marked Place.",
         "date":"12:29 - 15/06/1976",
         "size": "medium",
-        "dificulty": "easy"
+        "dificulty": "easy",
+        "card":{
+            "color":"#85d2d4"
+        }
     },
     "assets": {
         "load": {

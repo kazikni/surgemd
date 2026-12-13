@@ -121,7 +121,7 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             rank:ItemRank.E,
             frame:{
                 front:{
-                    position:v2(-0.15,0)
+                    position:v2(-0.2,0)
                 }
             }
         },

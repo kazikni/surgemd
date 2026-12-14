@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 import { Numeric, parseJSONC, Replay, TranslationManager } from "common/engine/core.ts";
-import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement } from "common/engine/web.ts";
+import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement, SettingsSaveManager } from "common/engine/web.ts";
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
 import { LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
@@ -458,7 +458,7 @@ function item_stats(def:GameItem,definitions:GameDefinition):[string,string|numb
             break
         }
         case GameItemType.scope:
-            stats.push(["View",n((def as ScopeDef).scope_view)])
+            stats.push(["View",n(0.87/(def as ScopeDef).scope_view)])
             break
         case GameItemType.helmet:
         case GameItemType.vest:{
@@ -475,7 +475,7 @@ function item_stats(def:GameItem,definitions:GameDefinition):[string,string|numb
     }
     return stats
 }
-export function make_items_viewer(definitions:GameDefinition,resources:ResourcesManager,translation:TranslationManager,on_item_click?:(def:GameItem)=>void){
+export function make_items_viewer(definitions:GameDefinition,resources:ResourcesManager,translation:TranslationManager,settings:SettingsSaveManager,on_item_click?:(def:GameItem)=>void){
     return (parent:HTMLDivElement)=>{
         parent.style.height="100%"
         parent.innerHTML=`
@@ -539,7 +539,7 @@ export function make_items_viewer(definitions:GameDefinition,resources:Resources
             const group=document.createElement("div")
             group.className="loadout-icons-group"
             for(const def of items){
-                if(def.rank===ItemRank.Developer||(def.item_type===GameItemType.gun&&def.dual_from))continue
+                if(!settings.get_var("debug_enabled")&&(def.rank===ItemRank.Developer||(def.item_type===GameItemType.gun&&def.dual_from)))continue
                 const el=document.createElement("div")
                 el.className="litem"
                 el.dataset.id_string=def.id_string
@@ -738,7 +738,7 @@ export function make_loadout_menu(menu:MenuScene,on_emote_click?:(def:EmoteDef|B
                 })()
             },
             "items":{
-                generate:make_items_viewer(definitions,resources,translation,on_item_click)
+                generate:make_items_viewer(definitions,resources,translation,menu.app.save.settings,on_item_click)
             },
         }
     }

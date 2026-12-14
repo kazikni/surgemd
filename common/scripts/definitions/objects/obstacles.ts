@@ -1296,7 +1296,7 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             no_collision:true,
             passable_by_bullets:true,
             collider:new RectCollider2D(v2(-0.85,-1.2),v2(0.85,1.2)),
-            loot_table:[{weight:1,item:"bonesaw"}],
+            loot_table:[{weight:1,item:"bonesaw_bloody"}],
             scale:{
                 destroy:0.9
             },
@@ -1309,11 +1309,11 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                     }
                 },
                 aditional_sprites:[{
-                    image:"bonesaw",
+                    image:"bonesaw_bloody",
                     hotspot:v2.half_one,
                     position:v2(-0.2,0.5),
                     rotation:2,
-                    scale:2
+                    scale:2.5
                 }],
                 particles:{
                     particle:"plank_particle",

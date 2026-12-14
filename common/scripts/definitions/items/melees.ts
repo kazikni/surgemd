@@ -376,6 +376,7 @@ export const melees_factorys={
         return mergeDeep({
             id_string:id,
             rank:ItemRank.S,
+            description:true,
             offset:v2(0.55,0),
             radius:0.4,
             damage:25,
@@ -413,6 +414,7 @@ export function Melees_Default_Init():MeleeDef[]{
     return [{
             id_string:"fist",
             rank:ItemRank.E,
+            description:true,
             offset:v2(0.5,0),
             radius:0.3,
             damage:20,
@@ -463,6 +465,7 @@ export function Melees_Default_Init():MeleeDef[]{
         },
         {
             id_string:"survival_knife",
+            description:true,
             rank:ItemRank.D,
             offset:v2(0.5,0),
             radius:0.3,
@@ -558,6 +561,7 @@ export function Melees_Default_Init():MeleeDef[]{
         },
         {
             id_string:"sledgehammer",
+            description:true,
             rank:ItemRank.A,
             offset:v2(0.7,0),
             radius:0.4,
@@ -594,6 +598,7 @@ export function Melees_Default_Init():MeleeDef[]{
         },
         {
             id_string:"shovel",
+            description:true,
             rank:ItemRank.D,
             offset:v2(0.7,0),
             radius:0.4,
@@ -704,6 +709,7 @@ export function Melees_Default_Init():MeleeDef[]{
         {
             id_string:"katana",
             rank:ItemRank.B,
+            description:true,
             offset:v2(0.8,0.25),
             radius:1,
             damage:37,
@@ -926,6 +932,7 @@ export function Melees_Default_Init():MeleeDef[]{
         {
             id_string:"chainsaw",
             rank:ItemRank.S,
+            description:true,
             offset:v2(1,0.15),
             radius:0.4,
             damage:5,

@@ -50,7 +50,7 @@ export const LootTables={
         {table:"legendary_guns",weight:0.2}
     ],
     melees:[
-        {item:"survival_knife",weight:15},
+        {item:"survival_knife",weight:20},
         {item:"shovel",weight:15},
         {item:"baseball_bat",weight:15},
         {item:"axe",weight:10},
@@ -58,14 +58,13 @@ export const LootTables={
         {item:"katana",weight:3},
         {item:"sledgehammer",weight:3},
         {item:"pan",weight:2},
-        {item:"bonesaw",weight:1},
-        {item:"bonesaw_bloody",weight:1},
+        {item:"bonesaw",weight:2},
     ],
     advanced_melees:[
+        {item:"katana",weight:3},
         {item:"sledgehammer",weight:3},
         {item:"pan",weight:2},
-        {item:"bonesaw",weight:1},
-        {item:"bonesaw_bloody",weight:1},
+        {item:"bonesaw",weight:2},
     ],
     //Consumibles
     consumibles:[

@@ -105,7 +105,6 @@ export const play_modes:PlayModeDef[]=[
                 return
             }
 
-            const translation=scene.app.menu.app.translation
             section.innerHTML=`
 <h2 class="span-text-base section-title">${esc(scene.app.menu.app.translation.get("menu.play.select-mode"))}</h2>
 <div class="online-modes"></div>
@@ -118,8 +117,8 @@ export const play_modes:PlayModeDef[]=[
                     card.className="btn-green-adv online-mode"
                     card.classList.toggle("active",list.children.length===selected)
                     card.innerHTML=`
-<span class="name">${esc(translation.get(option.tname??"",{},option.name??config.name??config.mode))}</span>
-<span class="mp-muted">${esc(translation.get("modes.group_size."+(config.settings?.group_size??1)))}</span>`
+<span class="name">${esc(scene.app.menu.app.translation.get(option.tname??"",{},option.name??config.name??config.mode))}</span>
+<span class="mp-muted">${esc(scene.app.menu.app.translation.get("modes.group_size."+(config.settings?.group_size??1)))}</span>`
                     const index=list.children.length
                     card.onclick=()=>{
                         scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
@@ -128,6 +127,11 @@ export const play_modes:PlayModeDef[]=[
                     }
                     list.appendChild(card)
                 }
+            }
+            const btn_play=section.querySelector(".mp-play-btn") as HTMLButtonElement
+            btn_play.onclick=async()=>{
+                scene.app.menu.app.scene=scene.app.menu.app.loading_scene
+                await scene.app.menu.app.play("online",{mode:selected})
             }
             if(!list.children.length)list.innerHTML=`<div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-modes"))}</div>`
         }
@@ -499,10 +503,12 @@ export class MenuPlayScene extends MenuSubScene{
         this.element.remove()
         HideElement(this.app.menu.app.renderer.canvas)
     }
+    override on_after_set(){
+        ShowElement(this.app.menu.app.renderer.canvas)
+    }
     override update(dt:number){
         this.app.menu.app.renderer.clear()
         this.app.menu.app.renderer.full_canvas()
-        //this.ctx.material=this.cosmic
 
         const matrix=matrix4.projection(v2(this.app.menu.app.renderer.canvas.width/100,this.app.menu.app.renderer.canvas.height/100),500)
         this.ctx.material=this.cosmic

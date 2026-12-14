@@ -1,4 +1,4 @@
-import { ShowElement, Sound } from "common/engine/web.ts";
+import { HideElement, ShowElement, Sound } from "common/engine/web.ts";
 import { BaseGEL, Scene } from "common/engine/core.ts";
 import { type Application } from "../../main/app.ts";
 import { CPopup, CTabs } from "./components.ts";
@@ -83,13 +83,16 @@ export class MenuScene extends Scene{
     }
     override on_set(){
         ShowElement(this.element)
-        this.sub.scene=this.main_scene
+        //this.sub.scene=this.main_scene
+        this.sub.scene?.on_after_set?.()
         const c=this.app.sounds.controllers["music"]
         c?.set?.(this.app.resources.get_sound("menu_music"),{loop:true})
     }
     override on_unset(){
         this.sub.stop_transition()
-        this.sub.scene=this.main_scene
-        ShowElement(this.element)
+        //this.sub.scene=this.main_scene
+        HideElement(this.element)
+        const c=this.app.sounds.controllers["music"]
+        c?.set?.()
     }
 }

@@ -387,7 +387,7 @@ export function select_loadout_item(save: SaveManager,items: string[],slots:stri
     }
 }
 function item_stats(def:GameItem,definitions:GameDefinition):[string,string|number][]{
-    const n=(v:number|undefined,d:number=2)=>v===undefined?"-":Number(v.toFixed(d))
+    const n=(v:number|undefined,d:number=2)=>v===undefined?"-":v.toFixed(d)
     const stats:[string,string|number][]=[["Rank",ItemRank[def.rank]??"-"]]
     switch(def.item_type){
         case GameItemType.gun:{
@@ -437,8 +437,8 @@ function item_stats(def:GameItem,definitions:GameDefinition):[string,string|numb
             const explosion=definitions.explosions.getFromStringSafe(g.explosion??"")
             stats.push(
                 ["Fuse",g.fuse?.time!==undefined?`${n(g.fuse.time)}s`:"-"],
-                ["Cook Time",g.cook_time!==undefined?`${n(g.cook_time)}s`:"-"],
             )
+            if(g.cook_time!==undefined)stats.push(["Cook Time",n(g.cook_time)+"s"])
             if(explosion){
                 stats.push(["Explosion Damage",explosion.damage])
                 stats.push(["Explosion Radius",explosion.size.end])
@@ -463,7 +463,7 @@ function item_stats(def:GameItem,definitions:GameDefinition):[string,string|numb
         case GameItemType.helmet:
         case GameItemType.vest:{
             const e=def as HelmetDef|VestDef
-            stats.push(["Level",e.level],["Reduction",n(e.reduction)])
+            stats.push(["Level",e.level],["Reduction",n(e.reduction*100)])
             if(e.defence>0)stats.push(["Defence",e.defence])
             break
         }

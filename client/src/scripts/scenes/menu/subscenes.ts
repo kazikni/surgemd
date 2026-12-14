@@ -67,6 +67,9 @@ export class MenuSceneManager extends SceneManager<MenuSubScene>{
 }
 export class MenuSubScene extends Scene{
     declare app:MenuSceneManager
+    on_after_set(){
+        
+    }
 }
 
 export class MenuMainScene extends MenuSubScene{

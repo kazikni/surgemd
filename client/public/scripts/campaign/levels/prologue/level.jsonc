@@ -5,7 +5,7 @@
         "description": "Vinii has just reached the age required to enlist in the army.",
         "date":"6:00 - 15/10/1993",
         "size": "medium",
-        "dificulty": "easy"
+        "difficulty": "easy"
     },
     "assets": {
         "load": {

@@ -30,7 +30,7 @@ export interface LevelDefinition{
         name: string
         description: string
         size:"small"|"medium"|"large"
-        dificulty:"easy"|"normal"|"hard"
+        difficulty:"easy"|"normal"|"hard"
         location: string
         date:string
     }

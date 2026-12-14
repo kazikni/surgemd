@@ -47,7 +47,7 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
                     description:meta.description??"",
                     location:meta.location??"",
                     date:meta.date??"",
-                    difficulty:meta.dificulty??"",
+                    difficulty:meta.difficulty??"",
                     card_color:meta.card?.color??"#fff",
                     card_color2:meta.card?.color2,
                     card_background:meta.card?.background,
@@ -321,7 +321,6 @@ export const play_modes:PlayModeDef[]=[
         id:"custom",
         size:"extra",
         color:"blue",
-        regenerate:true,
         generate(scene,section){
             const api=scene.app.menu.app.api_public
             let popup_from:HTMLElement|undefined
@@ -345,8 +344,7 @@ export const play_modes:PlayModeDef[]=[
 <div class="mp-popup menu-panel-blue">
     <button class="btn-red close">X</button>
     <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.local-session"))}</h2>
-    <p>${esc(scene.app.menu.app.translation.get("menu.play.local-session-desc"))}</p>
-    <details class="advanced">
+    <details class="advanced mp-card">
         <summary class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.advanced-settings"))}</summary>
         <textarea class="text-input-blue" spellcheck="false"></textarea>
         <span class="error"></span>
@@ -423,17 +421,6 @@ export const play_modes:PlayModeDef[]=[
                 scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
                 scene.app.menu.app.scene=scene.app.menu.app.loading_scene
                 await scene.app.menu.app.play("worker",{mode:custom_config.mode,settings:custom_config.settings})
-            }
-            section.onclick=(e)=>{
-                if(popup_from&&!popup.contains(e.target as Node))close()
-            }
-
-            return {
-                on_key(e){
-                    if(e.key==="Escape"&&popup_from)close()
-                    else return false
-                    return true
-                }
             }
         }
     },

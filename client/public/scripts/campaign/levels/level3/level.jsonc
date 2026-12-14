@@ -5,7 +5,7 @@
         "description": "We can make it if we try.",
         "date": "05/10/2003 12:25",
         "size": "medium",
-        "dificulty": "easy",
+        "difficulty": "easy",
         "card":{
             "color":"#612262",
             "color2":"#3d3c62",

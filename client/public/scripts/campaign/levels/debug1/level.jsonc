@@ -4,7 +4,7 @@
         "location": "Debug Island",
         "description": "Debug",
         "size":"medium",
-        "dificulty":"easy"
+        "difficulty":"easy"
     },
     "mode":{
         "mode":"debug",

@@ -5,7 +5,7 @@
         "description": "Test Of Levels",
         "size": "small",
         "date": "02/12/2000 00:25",
-        "dificulty": "easy",
+        "difficulty": "easy",
         "card":{
             "color":"#e71818"
         }

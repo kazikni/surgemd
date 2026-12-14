@@ -1,11 +1,13 @@
 import { random } from "common/engine/core.ts";
 import { type ApiServer } from "../server.ts";
 import { Router } from "common/engine/server/server.ts";
+import { GameConfig } from "common/scripts/config/config.ts";
 
 export class RoomPlayer {
     room:Room
     id = crypto.randomUUID()
 
+    connected:boolean=false
     name:string
     badge?:string
     constructor(room:Room,public socket: WebSocket,name:string="Player",badge?:string){
@@ -21,7 +23,7 @@ export class RoomPlayer {
             type:"snapshot",
             code:this.room.code,
             locked:this.room.locked,
-            autofill:this.room.autofill,
+            p2p:this.room.p2p,
             leader:this.room.players_ids.indexOf(this.room.leader.id),
             self:this.room.players_ids.indexOf(this.id),
             players:this.room.players.map(p=>({
@@ -44,7 +46,7 @@ export class Room {
         token: string
     }
     locked = false
-    autofill = true
+    p2p = true
 
     constructor(public manager:RoomsManager){}
     get leader(){
@@ -53,7 +55,6 @@ export class Room {
     add_player(player:RoomPlayer){
         this.players.push(player)
         this.players_ids.push(player.id)
-        this.send_snapshot()
         player.socket.onmessage=(e)=>{
             this.on_message(player,JSON.parse(e.data))
         }
@@ -85,14 +86,38 @@ export class Room {
             p.send(msg)
         }
     }
-    async on_message(player:RoomPlayer,msg:any){
+    play(settings:GameConfig){
+        // Start The Server
+
+        // Connect The Players
+    }
+    on_message(player:RoomPlayer,msg:any){
         switch(msg.type){
+            case "connect":{
+                if(player.connected)return
+                player.connected=true
+                player.badge=msg.badge
+                player.name=msg.name
+                this.send_snapshot()
+                break
+            }
             case "kick":{
                 if(player!==this.leader)return
                 const target=this.players.find(v=>v.id===msg.id)
                 if(!target)return
                 if(target===this.leader)return
                 target.socket.close()
+                break
+            }
+            case "set_p2p":{
+                if(player!==this.leader)return
+                this.p2p=!!msg.value
+                this.send_snapshot()
+                break
+            }
+            case "play":{
+                if(player!==this.leader)return
+                this.play(msg.settings??{mode:"normal"})
                 break
             }
         }
@@ -115,9 +140,9 @@ export class RoomsManager {
                 return ws.response
             }
             ws.socket.onopen=()=>{
-                const group=this.create()
-                const player = new RoomPlayer(group,ws.socket!)
-                group.add_player(player)
+                const room=this.create()
+                const player = new RoomPlayer(room,ws.socket!)
+                room.add_player(player)
             }
             return ws.response
         })

@@ -2,10 +2,11 @@ import { ApiServerConfig, ApiSettings, game_version, GameConfig } from "common/s
 import { GroupManager } from "./game/groups.ts";
 import { RegionManager } from "./game/regions.ts";
 import { Server, server_factory } from "common/engine/server/server.ts";
+import { RoomsManager } from "./game/room.ts";
 export class ApiServer {
     server: Server
     groups = new GroupManager(this)
-    rooms = new RegionManager(this)
+    rooms = new RoomsManager(this)
     regions = new RegionManager(this)
 
     modes:GameConfig[]=[]

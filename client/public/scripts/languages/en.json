@@ -379,6 +379,15 @@
 
                 "status-offline": "Offline",
 
+                "room-failed": "Could not join the room. Check the code.",
+                "room-disconnected": "You left the room.",
+                "players": "Players",
+                "you": "You",
+                "leader": "Leader",
+                "host": "Host",
+                "kick": "Kick",
+                "p2p": "P2P",
+
                 "unavailable": "Unavailable",
                 "unavailable-desc": "Online play is unavailable right now. Try the other modes.",
                 "select-mode": "Select Mode",

@@ -1,7 +1,7 @@
 import { Casters, GamepadButtonID,is_mobile as is_mobile_test, Key } from "common/engine/web.ts";
 import { IPLocation } from "common/engine/core.ts";
 
-export const api_server=new IPLocation("localhost",8000,false,false,"api")
+export const api_server=new IPLocation("localhost",8000,false,true,"")
 export const api=true
 
 export const Debug_Colliders=false

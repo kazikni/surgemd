@@ -572,12 +572,16 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
             }
             btn_play.onclick=async()=>{
                 if(!validate())return
+                app.sounds.play(scene.app.menu.sounds.click)
                 const settings={mode:custom_config.mode,settings:custom_config.settings}
                 if(kind==="local"){
-                    app.sounds.play(scene.app.menu.sounds.click)
                     app.scene=app.loading_scene
-                    await app.play("worker",settings)
+                    await app.play("worker",{config:settings})
                 }else if(kind==="room"&&room_socket&&room_socket.readyState===room_socket.OPEN){
+                    if(p2p){
+                        app.scene=app.loading_scene
+                        await app.play("worker",{config:settings,p2p:true})
+                    }
                     room_socket.send(JSON.stringify({"type":"play","settings":settings}))
                 }
             }

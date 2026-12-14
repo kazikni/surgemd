@@ -48,6 +48,8 @@ export class Room {
     locked = false
     p2p = true
 
+    happening=false
+
     constructor(public manager:RoomsManager){}
     get leader(){
         return this.players[0]
@@ -87,6 +89,8 @@ export class Room {
         }
     }
     play(settings:GameConfig){
+        if(this.happening)return
+        this.happening=false
         // Start The Server
 
         // Connect The Players

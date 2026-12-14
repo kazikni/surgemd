@@ -333,6 +333,11 @@
         .mp-play-btn {
             align-self: flex-end;
         }
+        &:not(.room){
+            .room-info{
+                display: none;
+            }
+        }
         .room-info {
             .code {
                 font-size: 1.3vw;

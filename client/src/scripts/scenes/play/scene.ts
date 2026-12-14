@@ -14,6 +14,7 @@ import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
 import { type ActiveObject } from "../../gelo/active_object.ts";
+import { type WorkerGameOptions, type WorkerMessage } from "./worker.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -22,12 +23,6 @@ export interface PlaySceneDefs{
 
 export type PlaySceneKind="none"|"worker"|"online"|"replay"
 
-export interface WorkerGameOptions{
-    mode?:string
-    settings?:Record<string,any>
-    tps?:number
-    ntps?:number
-}
 export type OnlineGameOptions={
     token?:string
 }&({
@@ -42,14 +37,6 @@ export type OnlineGameOptions={
 
 export interface ReplayGameOptions{
     replay?:Replay
-}
-
-export type WorkerMessage={
-    type:"init"
-    options:WorkerGameOptions
-}|{
-    type:"set_state"
-    pause?:boolean
 }
 
 export const play_events={

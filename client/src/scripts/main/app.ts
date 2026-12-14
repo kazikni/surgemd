@@ -7,10 +7,11 @@ import { Color, ColorM, FileManager, Language, Matrix, matrix4, Numeric, Path, r
 import { ApiSettings, game_version } from "common/scripts/config/config.ts";
 import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
-import { OnlineGameOptions, PlayScene, ReplayGameOptions, WorkerGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
+import { OnlineGameOptions, PlayScene, ReplayGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
+import { type WorkerGameOptions } from "../scenes/play/worker.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()
@@ -119,8 +120,10 @@ export class Application extends ClientApplication{
             const map=params.get("map")
             await this.play(kind as PlaySceneKind,{
                 url:params.get("server")??undefined,
-                mode,
-                settings:map?{map:{def:map}}:{},
+                config:{
+                    mode:mode??"normal",
+                    settings:map?{map:{def:map}}:{}
+                },
             },undefined,params.get("record")==="true")
         }else{
             this.scene=this.menu_scene

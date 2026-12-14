@@ -4,6 +4,7 @@ import { ConnectionLimitConfig } from "../../engine/core/definition/definitions.
 
 export interface GameConfig{
     mode:string
+    level?:string
     settings?:any
     name?:string
 }

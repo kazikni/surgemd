@@ -5,6 +5,7 @@ import { Server, server_factory } from "common/engine/server/server.ts";
 export class ApiServer {
     server: Server
     groups = new GroupManager(this)
+    rooms = new RegionManager(this)
     regions = new RegionManager(this)
 
     modes:GameConfig[]=[]
@@ -78,7 +79,8 @@ export class ApiServer {
             const game=await this.regions.find_game(body)
             return this.server.default_handlers.cors(this.server.default_handlers.no_cache(Response.json(game??{})))
         })
-        this.groups.routes(this.server.router("group"))
+        this.groups.routes(this.server.router("groups"))
+        this.rooms.routes(this.server.router("rooms"))
         this.regions.routes(this.server.router("regions"))
     }
 

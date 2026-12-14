@@ -79,6 +79,8 @@ export interface PlayModeDef{
     generate(scene:MenuPlayScene,section:HTMLElement,button:HTMLButtonElement):PlayModeView|void
 }
 
+export const custom_config:{mode:string,settings:Record<string,unknown>}={mode:"normal",settings:{}}
+
 export const play_modes:PlayModeDef[]=[
     {
         id:"online",
@@ -319,30 +321,120 @@ export const play_modes:PlayModeDef[]=[
         id:"custom",
         size:"extra",
         color:"blue",
+        regenerate:true,
         generate(scene,section){
+            const api=scene.app.menu.app.api_public
+            let popup_from:HTMLElement|undefined
             section.innerHTML=`
 <div class="mp-card">
     <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.local-session"))}</h3>
     <p>${esc(scene.app.menu.app.translation.get("menu.play.local-session-desc"))}</p>
-    <div class="mp-row"><button class="btn-green">${esc(scene.app.menu.app.translation.get("menu.play.start"))}</button></div>
+    <div class="mp-row"><button class="btn-green open-local">${esc(scene.app.menu.app.translation.get("menu.play.start"))}</button></div>
 </div>
 <div class="mp-card">
     <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.custom-room"))}</h3>
     <p>${esc(scene.app.menu.app.translation.get("menu.play.custom-room-desc"))}</p>
-    <div class="mp-row">
-        <button class="btn-blue">${esc(scene.app.menu.app.translation.get("menu.play.create-p2p"))}</button>
-        <button class="btn-blue">${esc(scene.app.menu.app.translation.get("menu.play.create-online"))}</button>
-    </div>
+    ${api?`
+    <div class="mp-row"><button class="btn-blue">${esc(scene.app.menu.app.translation.get("menu.play.create-room"))}</button></div>
     <div class="mp-row">
         <input class="text-input-blue" placeholder="${esc(scene.app.menu.app.translation.get("menu.play.room-code"))}">
         <button class="btn-green">${esc(scene.app.menu.app.translation.get("menu.play.join"))}</button>
-    </div>
+    </div>`:`
+    <div class="mp-empty"><span class="status">${esc(scene.app.menu.app.translation.get("menu.play.status-offline"))}</span>${esc(scene.app.menu.app.translation.get("menu.play.room-offline"))}</div>`}
 </div>
-<div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.editor-maps"))}</h3>
-    <p>${esc(scene.app.menu.app.translation.get("menu.play.editor-maps-desc"))}</p>
-    <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-editor-maps"))}</div>
+<div class="mp-popup menu-panel-blue">
+    <button class="btn-red close">X</button>
+    <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.local-session"))}</h2>
+    <p>${esc(scene.app.menu.app.translation.get("menu.play.local-session-desc"))}</p>
+    <details class="advanced">
+        <summary class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.advanced-settings"))}</summary>
+        <textarea class="text-input-blue" spellcheck="false"></textarea>
+        <span class="error"></span>
+    </details>
+    <button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.start"))}</button>
 </div>`
+            const popup=section.querySelector(".mp-popup") as HTMLDivElement
+            const textarea=popup.querySelector("textarea") as HTMLTextAreaElement
+            const error=popup.querySelector(".error") as HTMLSpanElement
+            const btn_play=popup.querySelector(".mp-play-btn") as HTMLButtonElement
+
+            const validate=():boolean=>{
+                let valid=false
+                try{
+                    const cfg=parseJSONC(textarea.value)
+                    if(typeof cfg==="object"&&cfg&&typeof cfg.mode==="string"&&(cfg.settings===undefined||(typeof cfg.settings==="object"&&cfg.settings&&!Array.isArray(cfg.settings)))){
+                        custom_config.mode=cfg.mode
+                        custom_config.settings=cfg.settings??{}
+                        valid=true
+                    }
+                }catch{
+                    valid=false
+                }
+                error.textContent=valid?"":scene.app.menu.app.translation.get("menu.play.invalid-settings")
+                btn_play.disabled=!valid
+                return valid
+            }
+            const close=()=>{
+                if(!popup_from)return
+                const from=popup_from
+                popup_from=undefined
+                section.classList.remove("details-open")
+                const a=from.getBoundingClientRect()
+                const b=popup.getBoundingClientRect()
+                popup.animate([
+                    {transform:"none",opacity:1},
+                    {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:0},
+                ],{duration:220,easing:"ease-in"}).finished.then(()=>{
+                    if(!popup_from)popup.classList.remove("open")
+                }).catch(()=>popup.classList.remove("open"))
+            }
+            const open=(from:HTMLElement)=>{
+                popup_from=from
+                textarea.value=JSON.stringify(custom_config,null,4)
+                validate()
+                popup.classList.add("open")
+                section.classList.add("details-open")
+                const a=from.getBoundingClientRect()
+                const b=popup.getBoundingClientRect()
+                popup.animate([
+                    {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:0.5},
+                    {transform:"none",opacity:1},
+                ],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})
+            }
+
+            ;(section.querySelector(".open-local") as HTMLButtonElement).onclick=(e)=>{
+                e.stopPropagation()
+                scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                open((e.currentTarget as HTMLElement).closest(".mp-card") as HTMLElement)
+            }
+            ;(popup.querySelector(".close") as HTMLButtonElement).onclick=()=>{
+                scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                close()
+            }
+            textarea.oninput=validate
+            textarea.onkeydown=(e)=>{
+                if(e.key!=="Tab")return
+                e.preventDefault()
+                textarea.setRangeText("    ",textarea.selectionStart,textarea.selectionEnd,"end")
+                validate()
+            }
+            btn_play.onclick=async()=>{
+                if(!validate())return
+                scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                scene.app.menu.app.scene=scene.app.menu.app.loading_scene
+                await scene.app.menu.app.play("worker",{mode:custom_config.mode,settings:custom_config.settings})
+            }
+            section.onclick=(e)=>{
+                if(popup_from&&!popup.contains(e.target as Node))close()
+            }
+
+            return {
+                on_key(e){
+                    if(e.key==="Escape"&&popup_from)close()
+                    else return false
+                    return true
+                }
+            }
         }
     },
     {
@@ -405,7 +497,8 @@ export class MenuPlayScene extends MenuSubScene{
     campaign:CampaignInfo={chapters:[]}
 
     key_listener=(e:KeyboardEvent)=>{
-        if((e.target as HTMLElement)?.tagName==="INPUT")return
+        const tag=(e.target as HTMLElement)?.tagName
+        if((tag==="INPUT"||tag==="TEXTAREA")&&e.key!=="Escape")return
         if(this.modes[this.mode]?.view?.on_key?.(e))e.preventDefault()
     }
 
@@ -490,6 +583,7 @@ export class MenuPlayScene extends MenuSubScene{
     }
     override on_set(){
         this.app.menu.element.appendChild(this.element)
+        addEventListener("keydown",this.key_listener)
         for(const id in this.modes){
             if(this.modes[id].def.regenerate)this.generate(id)
         }

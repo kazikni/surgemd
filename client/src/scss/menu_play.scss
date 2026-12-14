@@ -67,6 +67,22 @@
         cursor: not-allowed;
         box-shadow: none;
     }
+    .status {
+        display: flex;
+        align-items: center;
+        gap: 0.4vw;
+        font-size: 0.8vw;
+        color: #ff7a52;
+        text-transform: uppercase;
+        &::before {
+            content: "";
+            width: 0.6vw;
+            height: 0.6vw;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0.6vw currentColor;
+        }
+    }
     .mp-muted {
         color: #9fbfd4;
         font-size: 0.9vw;
@@ -191,20 +207,6 @@
                 position: absolute;
                 top: 0.8vw;
                 right: 0.9vw;
-                display: flex;
-                align-items: center;
-                gap: 0.4vw;
-                font-size: 0.8vw;
-                color: #ff7a52;
-                text-transform: uppercase;
-                &::before {
-                    content: "";
-                    width: 0.6vw;
-                    height: 0.6vw;
-                    border-radius: 50%;
-                    background: currentColor;
-                    box-shadow: 0 0 0.6vw currentColor;
-                }
             }
             &.primary {
                 flex: 1.6;
@@ -260,6 +262,72 @@
         .section-title {
             font-size: 1.6vw;
         }
+        &.details-open > :not(.level-details, .mp-popup) {
+            opacity: 0.25;
+            filter: blur(0.15vw);
+            pointer-events: none;
+        }
+    }
+    .mp-section-custom .mp-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5vw;
+    }
+    .mp-popup {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        z-index: 20;
+        width: 50vw;
+        max-height: 100%;
+        height: fit-content;
+        display: none;
+        flex-direction: column;
+        gap: 0.8vw;
+        padding: 2vw;
+        box-sizing: border-box;
+        box-shadow: 0 1vw 3vw #000a;
+        transform-origin: 0 0;
+        &.open {
+            display: flex;
+        }
+        h2 {
+            font-size: 2.4vw;
+        }
+        .close {
+            position: absolute;
+            top: 1vw;
+            right: 1vw;
+            font-size: 1.2vw;
+            padding: 0.3vw 0.9vw;
+        }
+        .advanced {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5vw;
+            summary {
+                cursor: pointer;
+                font-size: 1.2vw;
+            }
+            textarea {
+                width: 100%;
+                height: 12vw;
+                box-sizing: border-box;
+                resize: none;
+                font-family: monospace;
+                font-size: 0.9vw;
+                padding: 0.6vw;
+                white-space: pre;
+            }
+            .error {
+                color: #ff7a52;
+                font-size: 0.9vw;
+            }
+        }
+        .mp-play-btn {
+            align-self: flex-end;
+        }
     }
 
     .mp-unavailable {
@@ -307,11 +375,6 @@
     }
 
     .mp-section-campaign {
-        &.details-open > :not(.level-details) {
-            opacity: 0.25;
-            filter: blur(0.15vw);
-            pointer-events: none;
-        }
         .header {
             display: flex;
             justify-content: space-between;

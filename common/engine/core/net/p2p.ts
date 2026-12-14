@@ -1,30 +1,16 @@
-import { ClientsManager } from "./client.ts";
-import { BasicSocket } from "common/engine/core.ts"
+import { BasicSocket } from "./client.ts"
+
 export interface SignalMessage{
     type:"offer"|"answer"|"ice"|"leave"
     from?:string
     to?:string
     data?:any
 }
-export class P2PSignal{
-    ws:WebSocket
-    ready:Promise<void>
-    on_message?:(m:SignalMessage)=>void
-    constructor(url:string){
-        this.ws=new WebSocket(url)
-        this.ready=new Promise((res,rej)=>{
-            this.ws.onopen=()=>res()
-            this.ws.onerror=()=>rej(new Error("signal failed"))
-        })
-        this.ws.onmessage=(e)=>this.on_message?.(JSON.parse(e.data))
-    }
-    send(m:SignalMessage){
-        this.ws.send(JSON.stringify(m))
-    }
-    close(){
-        this.ws.close()
-    }
+export interface P2PSignaling{
+    send_signal(m:SignalMessage):void
+    on_signal?:(m:SignalMessage)=>void
 }
+
 export class P2PSocket extends BasicSocket{
     constructor(public channel:RTCDataChannel){
         super()
@@ -37,10 +23,12 @@ export class P2PSocket extends BasicSocket{
         channel.onmessage=(ev)=>this.onmessage?.(ev)
         channel.onerror=()=>this.onerror?.(new Error("p2p channel error"))
         channel.onclose=()=>{
+            if(this.readyState===this.CLOSED)return
             this.readyState=this.CLOSED
             this.onclose?.()
         }
         this.close=(code,reason)=>{
+            if(this.readyState===this.CLOSED)return
             this.readyState=this.CLOSED
             channel.close()
             this.onclose?.(code,reason)
@@ -51,99 +39,168 @@ export class P2PSocket extends BasicSocket{
         this.channel.send(data as ArrayBuffer)
     }
 }
-export class AdvClientsManager extends ClientsManager{
-    signal?:P2PSignal
-    ice:RTCIceServer[]=[]
+
+export class PortSocket extends BasicSocket{
+    constructor(public port:MessagePort){
+        super()
+        port.onmessage=(ev)=>{
+            if(ev.data instanceof ArrayBuffer)this.onmessage?.(ev)
+            else if(ev.data?.type==="close")this.closed()
+        }
+        this.close=()=>{
+            if(this.readyState===this.CLOSED)return
+            port.postMessage({type:"close"})
+            this.closed()
+        }
+        this.readyState=this.OPEN
+    }
+    private closed(){
+        if(this.readyState===this.CLOSED)return
+        this.readyState=this.CLOSED
+        this.port.close()
+        this.onclose?.()
+    }
+    override send(data:ArrayBuffer|Uint8Array|SharedArrayBuffer){
+        if(this.readyState!==this.OPEN)return
+        const buffer=data instanceof Uint8Array?data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength) as ArrayBuffer:data as ArrayBuffer
+        this.port.postMessage(buffer,[buffer])
+    }
+}
+
+export function bridge_channel(channel:RTCDataChannel):MessagePort{
+    const {port1,port2}=new MessageChannel()
+    channel.binaryType="arraybuffer"
+    let closed=false
+    const close=()=>{
+        if(closed)return
+        closed=true
+        port1.postMessage({type:"close"})
+        port1.close()
+        if(channel.readyState==="open"||channel.readyState==="connecting")channel.close()
+    }
+    channel.onmessage=(ev)=>{
+        if(ev.data instanceof ArrayBuffer)port1.postMessage(ev.data,[ev.data])
+    }
+    channel.onclose=close
+    port1.onmessage=(ev)=>{
+        if(ev.data instanceof ArrayBuffer){
+            if(channel.readyState==="open")channel.send(ev.data)
+        }else if(ev.data?.type==="close"){
+            close()
+        }
+    }
+    return port2
+}
+
+export class P2PHost{
     peers=new Map<string,RTCPeerConnection>()
     queues=new Map<string,Promise<void>>()
+    closed=false
 
-    async host(signal_url:string,ice:RTCIceServer[]){
-        this.ice=ice
-        this.signal=new P2PSignal(signal_url)
-        await this.signal.ready
-        this.signal.on_message=(m)=>this.enqueue(m)
+    constructor(public signal:P2PSignaling,public ice:RTCIceServer[],public on_peer:(id:string,channel:RTCDataChannel)=>void){
+        signal.on_signal=(m)=>this.enqueue(m)
     }
-    add_peer(socket:BasicSocket){
-        this.fake_connect_other_s(socket)
-    }
-    close_host(){
+    close(){
+        if(this.closed)return
+        this.closed=true
+        this.signal.on_signal=undefined
         for(const pc of this.peers.values())pc.close()
         this.peers.clear()
-        this.signal?.close()
+        this.queues.clear()
     }
-
+    private remove(id:string){
+        this.peers.get(id)?.close()
+        this.peers.delete(id)
+        this.queues.delete(id)
+    }
     private enqueue(m:SignalMessage){
-        const id=m.from!
+        if(this.closed||!m.from)return
+        const id=m.from
         const last=this.queues.get(id)??Promise.resolve()
-        this.queues.set(id,last.then(()=>this.handle(m)).catch(console.error))
+        this.queues.set(id,last.then(()=>this.handle(id,m)).catch(console.error))
     }
-    private async handle(m:SignalMessage){
-        const id=m.from!
-        if(m.type==="offer"){
-            const pc=new RTCPeerConnection({iceServers:this.ice})
-            this.peers.set(id,pc)
-            pc.onicecandidate=(e)=>{
-                if(e.candidate)this.signal!.send({type:"ice",to:id,data:e.candidate.toJSON()})
-            }
-            pc.ondatachannel=(e)=>{
-                const socket=new P2PSocket(e.channel)
-                if(socket.readyState===socket.OPEN)this.add_peer(socket)
-                else e.channel.addEventListener("open",()=>this.add_peer(socket),{once:true})
-            }
-            pc.onconnectionstatechange=()=>{
-                if(pc.connectionState==="failed"||pc.connectionState==="closed"){
-                    pc.close()
-                    this.peers.delete(id)
+    private async handle(id:string,m:SignalMessage){
+        if(this.closed)return
+        switch(m.type){
+            case "offer":{
+                this.remove(id)
+                const pc=new RTCPeerConnection({iceServers:this.ice})
+                this.peers.set(id,pc)
+                pc.onicecandidate=(e)=>{
+                    if(e.candidate)this.signal.send_signal({type:"ice",to:id,data:e.candidate.toJSON()})
                 }
+                pc.ondatachannel=(e)=>{
+                    const channel=e.channel
+                    if(channel.readyState==="open")this.on_peer(id,channel)
+                    else channel.addEventListener("open",()=>this.on_peer(id,channel),{once:true})
+                }
+                pc.onconnectionstatechange=()=>{
+                    if(pc.connectionState==="failed"||pc.connectionState==="closed"){
+                        if(this.peers.get(id)===pc)this.remove(id)
+                    }
+                }
+                await pc.setRemoteDescription(m.data)
+                await pc.setLocalDescription(await pc.createAnswer())
+                this.signal.send_signal({type:"answer",to:id,data:pc.localDescription!.toJSON()})
+                break
             }
-            await pc.setRemoteDescription(m.data)
-            const answer=await pc.createAnswer()
-            await pc.setLocalDescription(answer)
-            this.signal!.send({type:"answer",to:id,data:pc.localDescription!.toJSON()})
-        }else if(m.type==="ice"){
-            await this.peers.get(id)?.addIceCandidate(m.data)
-        }else if(m.type==="leave"){
-            this.peers.get(id)?.close()
-            this.peers.delete(id)
+            case "ice":
+                await this.peers.get(id)?.addIceCandidate(m.data)
+                break
+            case "leave":
+                this.remove(id)
+                break
         }
     }
 }
-export async function connect_p2p(signal_url:string,ice:RTCIceServer[]):Promise<P2PSocket>{
-    const signal=new P2PSignal(signal_url)
-    await signal.ready
 
+export async function connect_p2p(signal:P2PSignaling,ice:RTCIceServer[],timeout:number=15):Promise<P2PSocket>{
     const pc=new RTCPeerConnection({iceServers:ice})
     const channel=pc.createDataChannel("game",{ordered:true})
     const socket=new P2PSocket(channel)
 
     pc.onicecandidate=(e)=>{
-        if(e.candidate)signal.send({type:"ice",to:"host",data:e.candidate.toJSON()})
+        if(e.candidate)signal.send_signal({type:"ice",to:"host",data:e.candidate.toJSON()})
     }
-
     let queue=Promise.resolve()
-    signal.on_message=(m)=>{
+    signal.on_signal=(m)=>{
         queue=queue.then(async()=>{
             if(m.type==="answer")await pc.setRemoteDescription(m.data)
             else if(m.type==="ice")await pc.addIceCandidate(m.data)
+            else if(m.type==="leave")pc.close()
         }).catch(console.error)
+    }
+    const channel_close=socket.close
+    socket.close=(code,reason)=>{
+        channel_close?.call(socket,code,reason)
+        pc.close()
     }
 
     await pc.setLocalDescription(await pc.createOffer())
-    signal.send({type:"offer",to:"host",data:pc.localDescription!.toJSON()})
+    signal.send_signal({type:"offer",to:"host",data:pc.localDescription!.toJSON()})
 
-    await new Promise<void>((res,rej)=>{
-        const timer=setTimeout(()=>rej(new Error("p2p timeout")),15000)
-        channel.addEventListener("open",()=>{
-            clearTimeout(timer)
-            res()
-        },{once:true})
-        pc.addEventListener("connectionstatechange",()=>{
-            if(pc.connectionState==="failed"){
+    try{
+        await new Promise<void>((res,rej)=>{
+            const timer=setTimeout(()=>rej(new Error("p2p timeout")),timeout*1000)
+            channel.addEventListener("open",()=>{
                 clearTimeout(timer)
-                rej(new Error("p2p failed"))
-            }
+                res()
+            },{once:true})
+            pc.addEventListener("connectionstatechange",()=>{
+                if(pc.connectionState==="failed"||pc.connectionState==="closed"){
+                    clearTimeout(timer)
+                    rej(new Error("p2p failed"))
+                }
+            })
         })
-    })
-    signal.close()
+    }catch(e){
+        signal.on_signal=undefined
+        pc.close()
+        throw e
+    }
+    signal.on_signal=undefined
+    pc.onconnectionstatechange=()=>{
+        if(pc.connectionState==="failed"||pc.connectionState==="closed")socket.close?.()
+    }
     return socket
 }

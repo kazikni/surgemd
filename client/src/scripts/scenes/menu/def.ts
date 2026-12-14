@@ -1083,6 +1083,11 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                             step:1,
                             tname:"settings.debug.ping_emulation",
                             var:"debug_ping_emulation",
+                        },
+                        {
+                            type:"input",
+                            tname:"settings.debug.api_replace",
+                            var:"debug_api_replace",
                         }
                     ],translation),
                 },

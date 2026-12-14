@@ -3,6 +3,7 @@ import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
 import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, Sound, WebglRenderer } from "common/engine/web.ts";
 import { api_server } from "../../main/config.ts";
+import { RoomClient, RoomSnapshot } from "../../main/room.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -23,16 +24,6 @@ export interface CampaignLevelInfo{
 export interface CampaignInfo{
     chapters:{name:string,levels:CampaignLevelInfo[]}[]
 }
-export interface RoomSnapshot{
-    type:"snapshot"
-    code:string
-    locked:boolean
-    p2p:boolean
-    leader:number
-    self:number
-    players:{id:string,name:string,badge?:string}[]
-}
-let room_socket:WebSocket|undefined
 
 export async function load_campaign_info(menu:MenuScene,path:string="scripts/campaign"):Promise<CampaignInfo>{
     const info:CampaignInfo={chapters:[]}
@@ -342,9 +333,6 @@ export const play_modes:PlayModeDef[]=[
             const api=app.api_public
             let popup_from:HTMLElement|undefined
             let kind:"local"|"room"="local"
-            let snapshot:RoomSnapshot|undefined
-            room_socket?.close()
-            room_socket=undefined
 
             section.innerHTML=`
 <div class="mp-card">
@@ -394,6 +382,8 @@ export const play_modes:PlayModeDef[]=[
             const room_error=section.querySelector(".room-error") as HTMLSpanElement|null
             const room_buttons=[...section.querySelectorAll<HTMLButtonElement>(".create-room,.join-room")]
 
+            let code=""
+
             const validate=():boolean=>{
                 let valid=false
                 try{
@@ -410,7 +400,7 @@ export const play_modes:PlayModeDef[]=[
                 btn_play.disabled=!valid
                 return valid
             }
-            const render_players=()=>{
+            const render_players=(snapshot?:RoomSnapshot)=>{
                 const players:{id:string,name:string,badge?:string}[]=kind==="room"?snapshot?.players??[]:[{
                     id:"self",
                     name:app.save.settings.get_var("loadout_name")||"Player",
@@ -418,6 +408,7 @@ export const play_modes:PlayModeDef[]=[
                 }]
                 const leader=kind==="room"?snapshot?.leader??0:0
                 const self=kind==="room"?snapshot?.self??0:0
+                const host=kind==="room"?snapshot?.host??0:0
                 const is_leader=self===leader
                 popup.classList.toggle("no-owner",kind!=="local"&&!is_leader)
                 list.replaceChildren()
@@ -430,14 +421,14 @@ ${badge?`<img class="badge" src="${esc(badge)}">`:""}
 <span class="name">${esc(p.name)}</span>
 ${i===self?`<span class="tag">${esc(app.translation.get("menu.play.you"))}</span>`:""}
 ${kind==="room"&&i===leader?`<span class="tag leader">${esc(app.translation.get("menu.play.leader"))}</span>`:""}
-${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.translation.get("menu.play.host"))}</span>`:""}`
+${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.translation.get("menu.play.host"))}</span>`:""}`
                     if(kind==="room"&&is_leader&&i!==leader){
                         const kick=document.createElement("button")
                         kick.className="btn-red kick"
                         kick.textContent=app.translation.get("menu.play.kick")
                         kick.onclick=()=>{
                             app.sounds.play(scene.app.menu.sounds.click)
-                            room_socket?.send(JSON.stringify({type:"kick",id:p.id}))
+                            app.room?.send?.({type:"kick",id:p.id})
                         }
                         row.appendChild(kick)
                     }
@@ -454,14 +445,14 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
             }
             const close=()=>{
                 if(!popup_from)return
+                code=""
                 app.sounds.play((scene.app.menu.sounds as Record<string,Sound>)["card_close_"+random.int(1,2)])
                 const from=popup_from
                 popup_from=undefined
                 section.classList.remove("details-open")
                 if(kind==="room"){
-                    const socket=room_socket
-                    room_socket=undefined
-                    socket?.close()
+                    app.room?.close?.()
+                    app.room=undefined
                 }
                 const a=from.getBoundingClientRect()
                 const b=popup.getBoundingClientRect()
@@ -472,15 +463,16 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
                     if(!popup_from)popup.classList.remove("open")
                 }).catch(()=>popup.classList.remove("open"))
             }
-            const open=(from:HTMLElement,k:"local"|"room")=>{
+            const open=(from:HTMLElement,k:"local"|"room",s?:RoomSnapshot)=>{
                 app.sounds.play((scene.app.menu.sounds as Record<string,Sound>)["card_open_"+random.int(1,2)])
                 kind=k
                 popup_from=from
+                code=s?.code??""
                 popup.classList.toggle("room",k==="room")
                 title.textContent=app.translation.get(k==="room"?"menu.play.custom-room":"menu.play.local-session")
                 textarea.value=JSON.stringify(custom_config,null,4)
                 validate()
-                render_players()
+                render_players(s)
                 popup.classList.add("open")
                 section.classList.add("details-open")
                 const a=from.getBoundingClientRect()
@@ -490,41 +482,28 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
                     {transform:"none",opacity:1},
                 ],{duration:300,easing:"ease"})
             }
-            const connect=(path:"create"|"join",code?:string)=>{
-                if(room_socket)return
-                const url=new URL(`${api_server.toString("http")}/rooms/${path}`,location.href)
-                url.protocol=url.protocol==="https:"?"wss:":"ws:"
-                if(code)url.searchParams.set("code",code)
 
-                const socket=new WebSocket(url)
-                room_socket=socket
-                snapshot=undefined
-                if(room_error)room_error.textContent=""
-                for(const b of room_buttons)b.disabled=true
-
-                socket.onopen=()=>{
-                    socket.send(JSON.stringify({type:"connect",name:app.save.settings.get_var("loadout_name"),badge:app.save.settings.get_var("loadout_badge")}))
+            const bind=(room:RoomClient)=>{
+                room.on_snapshot=(s)=>{
+                    if(popup_from&&kind==="room")render_players(s)
+                    else open(section.querySelector(".room-card") as HTMLElement,"room",s)
                 }
-                socket.onmessage=(e)=>{
-                    if(room_socket!==socket)return
-                    let msg:RoomSnapshot
-                    try{
-                        msg=JSON.parse(e.data)
-                    }catch{
-                        return
-                    }
-                    if(msg.type!=="snapshot")return
-                    snapshot=msg
-                    if(popup_from&&kind==="room")render_players()
-                    else open(section.querySelector(".room-card") as HTMLElement,"room")
-                }
-                socket.onclose=()=>{
+                room.on_close=(had_snapshot)=>{
                     for(const b of room_buttons)b.disabled=false
-                    if(room_socket!==socket)return
-                    room_socket=undefined
-                    if(room_error)room_error.textContent=app.translation.get(snapshot?"menu.play.room-disconnected":"menu.play.room-failed")
+                    if(room_error)room_error.textContent=app.translation.get(had_snapshot?"menu.play.room-disconnected":"menu.play.room-failed")
                     if(popup_from&&kind==="room")close()
                 }
+                room.on_error=(e)=>{
+                    console.error(e)
+                    if(room_error)room_error.textContent=app.translation.get("menu.play.p2p-failed")
+                }
+            }
+            const connect=(path:"create"|"join",code?:string)=>{
+                if(app.room)return
+                if(room_error)room_error.textContent=""
+                for(const b of room_buttons)b.disabled=true
+                app.room=new RoomClient(app,path,code)
+                bind(app.room)
             }
 
             ;(section.querySelector(".open-local") as HTMLButtonElement).onclick=(e)=>{
@@ -554,11 +533,11 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
                 }
             }
             btn_code.onclick=()=>{
-                if(!snapshot)return
-                navigator.clipboard?.writeText(snapshot.code).catch(()=>{})
+                if(!code)return
+                navigator.clipboard?.writeText(code).catch(()=>{})
                 app.sounds.play(scene.app.menu.sounds.click)
             }
-            p2p.onchange=()=>room_socket?.send(JSON.stringify({type:"set_p2p",value:p2p.checked}))
+            p2p.onchange=()=>app.room?.set_p2p?.(p2p.checked)
             ;(popup.querySelector(".close") as HTMLButtonElement).onclick=()=>{
                 app.sounds.play(scene.app.menu.sounds.click)
                 close()
@@ -577,13 +556,14 @@ ${kind==="room"&&snapshot?.p2p&&i===leader?`<span class="tag host">${esc(app.tra
                 if(kind==="local"){
                     app.scene=app.loading_scene
                     await app.play("worker",{config:settings})
-                }else if(kind==="room"&&room_socket&&room_socket.readyState===room_socket.OPEN){
-                    if(p2p){
-                        app.scene=app.loading_scene
-                        await app.play("worker",{config:settings,p2p:true})
-                    }
-                    room_socket.send(JSON.stringify({"type":"play","settings":settings}))
+                }else if(kind==="room"){
+                    app.room?.play?.(settings)
                 }
+            }
+            if(app.room){
+                bind(app.room)
+                for(const b of room_buttons)b.disabled=true
+                if(app.room.snapshot)app.room.on_snapshot?.(app.room.snapshot)
             }
         }
     },

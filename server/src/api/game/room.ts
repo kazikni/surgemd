@@ -24,6 +24,8 @@ export class RoomPlayer {
             code:this.room.code,
             locked:this.room.locked,
             p2p:this.room.p2p,
+            happening:this.room.happening,
+            host:this.room.host?this.room.players_ids.indexOf(this.room.host.id):this.room.players_ids.indexOf(this.room.leader.id),
             leader:this.room.players_ids.indexOf(this.room.leader.id),
             self:this.room.players_ids.indexOf(this.id),
             players:this.room.players.map(p=>({
@@ -49,6 +51,9 @@ export class Room {
     p2p = true
 
     happening=false
+    host?:RoomPlayer
+    host_ready=false
+    ice:RTCIceServer[]=[{urls:"stun:stun.l.google.com:19302"}]
 
     constructor(public manager:RoomsManager){}
     get leader(){
@@ -71,12 +76,17 @@ export class Room {
         }
         i=this.players_ids.indexOf(player.id)
         if(i!==-1){
-            this.players.splice(i,1)
+            this.players_ids.splice(i,1)
         }
-        this.send_snapshot()
+        if(this.happening){
+            if(player===this.host)this.end()
+            else this.host?.send({type:"signal",signal:{type:"leave",from:player.id}})
+        }
         if(this.players.length<=0){
             this.manager.rooms.delete(this.code)
+            return
         }
+        this.send_snapshot()
     }
     send_snapshot(){
         for(const p of this.players){
@@ -88,12 +98,25 @@ export class Room {
             p.send(msg)
         }
     }
-    play(settings:GameConfig){
-        if(this.happening)return
+    play(config:GameConfig){
+        if(this.happening||!this.p2p)return
+        this.happening=true
+        this.host=this.leader
+        this.host_ready=false
+        this.host.send({type:"start",config,ice:this.ice})
+        this.send_snapshot()
+    }
+    end(){
+        if(!this.happening)return
         this.happening=false
-        // Start The Server
-
-        // Connect The Players
+        this.host=undefined
+        this.host_ready=false
+        this.send({type:"end"})
+        this.send_snapshot()
+    }
+    join_host(player:RoomPlayer){
+        if(!this.happening||!this.host_ready||player===this.host)return
+        player.send({type:"join_host",ice:this.ice})
     }
     on_message(player:RoomPlayer,msg:any){
         switch(msg.type){
@@ -121,7 +144,31 @@ export class Room {
             }
             case "play":{
                 if(player!==this.leader)return
-                this.play(msg.settings??{mode:"normal"})
+                const config=msg.config
+                if(typeof config!=="object"||!config||typeof config.mode!=="string")return
+                this.play({mode:config.mode,settings:config.settings??{}})
+                break
+            }
+            case "host_ready":{
+                if(!this.happening||player!==this.host||this.host_ready)return
+                this.host_ready=true
+                for(const p of this.players)this.join_host(p)
+                break
+            }
+            case "end":{
+                if(player!==this.host)return
+                this.end()
+                break
+            }
+            case "signal":{
+                if(!this.happening||!this.host||typeof msg.signal!=="object"||!msg.signal)return
+                const signal={type:msg.signal.type,data:msg.signal.data}
+                if(player===this.host){
+                    const target=this.players.find(v=>v.id===msg.signal.to)
+                    target?.send({type:"signal",signal:{...signal,from:"host"}})
+                }else{
+                    this.host.send({type:"signal",signal:{...signal,from:player.id}})
+                }
                 break
             }
         }

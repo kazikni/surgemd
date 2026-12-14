@@ -1,4 +1,4 @@
-import { BaseGELO, BasicSocket, Client, DefaultSignals, GELODecoder, Numeric, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
+import { BaseGELO, BasicSocket, bridge_channel, Client, connect_p2p, DefaultSignals, GELODecoder, Numeric, P2PHost, P2PSignaling, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ReverbSend, ShowElement, UIRoot } from "common/engine/web.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
@@ -9,7 +9,6 @@ import { type CC_GameMap } from "../../gelo/map.ts";
 import { type CC_Deadzone } from "../../gelo/deadzone.ts";
 import { net_scene_defs } from "./netdefs.ts";
 import { cc_freecam } from "../../gelo/free_cam.ts";
-import { api_server } from "../../main/config.ts";
 import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
 import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
@@ -21,7 +20,7 @@ export interface PlaySceneDefs{
     gelo:Record<number|string,(...args: any)=>GameGELO>
 }
 
-export type PlaySceneKind="none"|"worker"|"online"|"replay"
+export type PlaySceneKind="none"|"worker"|"online"|"p2p"|"replay"
 
 export type OnlineGameOptions={
     token?:string
@@ -34,6 +33,10 @@ export type OnlineGameOptions={
     mode?:number
     region?:string
 })
+export interface P2PGameOptions{
+    signal:P2PSignaling
+    ice:RTCIceServer[]
+}
 
 export interface ReplayGameOptions{
     replay?:Replay
@@ -59,6 +62,7 @@ export class PlayScene extends GameScene {
 
     client?:Client
     worker?:Worker
+    p2p_host?:P2PHost
 
     active_id?:number
     active?:ActiveObject
@@ -162,8 +166,18 @@ export class PlayScene extends GameScene {
             worker.postMessage(msg)
         })
     }
+    host_p2p(signal:P2PSignaling,ice:RTCIceServer[]){
+        const worker=this.worker
+        if(this.kind!=="worker"||!worker)throw new Error("P2P host needs a worker game")
+        this.p2p_host?.close()
+        this.p2p_host=new P2PHost(signal,ice,(_id,channel)=>{
+            const port=bridge_channel(channel)
+            worker.postMessage({type:"peer",port} as WorkerMessage,[port])
+        })
+        return this.p2p_host
+    }
     async online_initialize(options:OnlineGameOptions={type:"find"}){
-        let url=options.url??api_server.toString("http")
+        let url=options.url??("http"+this.app.api_url)
         let token=options.token??undefined
 
         if(!options.type||options.type==="find"){
@@ -190,6 +204,12 @@ export class PlayScene extends GameScene {
             ws.addEventListener("error",()=>reject(new Error(`${url}`)))
         })
         await Promise.race([this.attach_client(ws as unknown as BasicSocket),failed])
+    }
+    async p2p_initialize(options:P2PGameOptions){
+        await this.close()
+        this.kind="p2p"
+        const socket=await connect_p2p(options.signal,options.ice)
+        await this.attach_client(socket)
     }
 
     async replay_initialize(options:ReplayGameOptions={}){

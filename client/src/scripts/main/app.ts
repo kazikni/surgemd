@@ -1,5 +1,5 @@
 import { ClientApplication, HideElement, Renderer, ShowElement, Sound } from "common/engine/web.ts"
-import { api, api_server, ConfigCasters, ConfigDefaultActions, ConfigDefaultValues, sources } from "./config.ts"
+import { api, ConfigCasters, ConfigDefaultActions, ConfigDefaultValues, sources } from "./config.ts"
 import { LoadingScreenScene } from "../scenes/loading_screen.ts";
 import { MenuScene } from "../scenes/menu/scene.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts"
@@ -7,11 +7,12 @@ import { Color, ColorM, FileManager, Language, Matrix, matrix4, Numeric, Path, r
 import { ApiSettings, game_version } from "common/scripts/config/config.ts";
 import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
-import { OnlineGameOptions, PlayScene, ReplayGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
+import { OnlineGameOptions, P2PGameOptions, PlayScene, ReplayGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type WorkerGameOptions } from "../scenes/play/worker.ts";
+import { RoomClient } from "./room.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()
@@ -26,6 +27,9 @@ export class Application extends ClientApplication{
     translation:TranslationManager=new TranslationManager()
 
     api_public?:ApiSettings
+    api_url:string=api.url
+
+    room?:RoomClient
 
     world_shadow:{
         enabled:boolean
@@ -148,7 +152,7 @@ export class Application extends ClientApplication{
             wrapping:this.save.settings.get_var("loadout_wrapping_weapons"),
         }
     }
-    async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions,join?:JoinData,record:boolean=false){
+    async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions|P2PGameOptions,join?:JoinData,record:boolean=false){
         if(kind==="none")return
         const game=this.play_scene
         switch(kind){
@@ -161,6 +165,9 @@ export class Application extends ClientApplication{
                 break
             case "online":
                 await game.online_initialize(options as OnlineGameOptions)
+                break
+            case "p2p":
+                await game.p2p_initialize(options as P2PGameOptions)
                 break
         }
         if(record)game.toggle_record()
@@ -214,10 +221,11 @@ export class Application extends ClientApplication{
         this.resources.load_reverb("different_floor",{sound:"reverb_1",volume:0.4,lowpass:1200,dry_volume:0.6,dry_lowpass:900})
     }
     async update_api(){
-        if(api){
+        this.api_url=this.save.settings.get_var("debug_api_replace")||api.url
+        if(api.enabled){
             let js=this.api_public
             try{
-                js=await(await fetch(`${api_server.toString("http")}/get-public`,{ signal: AbortSignal.timeout(4000) })).json()
+                js=await(await fetch(`http${this.api_url}/get-public`,{ signal: AbortSignal.timeout(4000) })).json()
                 if(js?.game_version!==game_version){
                     js=undefined
                     await this.menu_scene.popup.popup(warning_popup("Invalid Game Version. Please Update the game To play online"))

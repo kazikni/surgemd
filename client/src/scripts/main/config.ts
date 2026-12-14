@@ -1,8 +1,9 @@
 import { Casters, GamepadButtonID,is_mobile as is_mobile_test, Key } from "common/engine/web.ts";
-import { IPLocation } from "common/engine/core.ts";
 
-export const api_server=new IPLocation("localhost",8000,false,true,"")
-export const api=true
+export const api={
+    enabled:true,
+    url:"://localhost:8000"
+}
 
 export const Debug_Colliders=false
 
@@ -97,6 +98,7 @@ export const ConfigCasters=Object.freeze({
 
     debug_enabled:Casters.toBoolean,
     debug_ping_emulation:Casters.toNumber,
+    debug_api_replace:Casters.toString,
 })
 export const ConfigDefaultValues={
     loadout_name:"",
@@ -153,6 +155,7 @@ export const ConfigDefaultValues={
 
     debug_enabled:false,
     debug_ping_emulation:0,
+    debug_api_replace:""
 }
 export const ConfigDefaultActions={
     "move_up":{

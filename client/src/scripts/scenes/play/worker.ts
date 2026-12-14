@@ -1,4 +1,4 @@
-import { AdvClientsManager, WorkerSocket } from "common/engine/core.ts";
+import { ClientsManager, PortSocket, WorkerSocket } from "common/engine/core.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { Game } from "../../../../../server/src/game/main/game.ts";
 import { type GameConfig } from "common/scripts/config/config.ts";
@@ -7,7 +7,6 @@ export interface WorkerGameOptions{
     config?:GameConfig
     tps?:number
     ntps?:number
-    p2p?:boolean
 }
 export type WorkerMessage={
     type:"init"
@@ -15,18 +14,18 @@ export type WorkerMessage={
 }|{
     type:"set_state"
     pause?:boolean
+}|{
+    type:"peer"
+    port:MessagePort
 }
 let game:Game|undefined
+const clients=new ClientsManager(make_packet_manager())
 self.addEventListener("message",async (e:MessageEvent)=>{
     const msg=e.data as WorkerMessage
     if(!msg)return
     switch(msg.type){
         case "init":{
             if(game)return
-            const clients=new AdvClientsManager(make_packet_manager())
-            if(msg.options.p2p??true){
-                //clients.host()
-            }
             const options=msg.options??{}
             game=new Game({
                 tps:options.tps??100,
@@ -35,6 +34,14 @@ self.addEventListener("message",async (e:MessageEvent)=>{
             await game.init(options.config??{mode:"normal"})
             clients.fake_connect_other_s(new WorkerSocket(self as unknown as Worker))
             game.mainloop()
+            break
+        }
+        case "peer":{
+            if(!game){
+                msg.port.close()
+                break
+            }
+            clients.fake_connect_other_s(new PortSocket(msg.port))
             break
         }
         case "set_state":{

@@ -221,7 +221,6 @@ export class ResourcesManager {
                 max:v2((data.x+data.w)/iw,1-(data.y/ih)),
             }
             const frame=this.create_frame(texture,rect,data.src??id)
-            frame.image=image
             frame.id=id
             frame.url=frame.src
             frame.frame_rect={

@@ -142,18 +142,16 @@ export class Obstacle extends StaticBody{
             this.health.value=this.def.health!
         }
 
-        /*for(const s of this.physical.){
-            s.base_hitbox=s.base_hitbox.transform(undefined,undefined,undefined,this.physical_data.side)
-        }*/
-
         this.reset_scale()
         this.load_loot()
 
-        if(this.scene.map.minimap){
+        if(this.scene.map.minimap&&!this.def.invisible_on_map){
             this.scene.map.minimap.id[this.id]={
                 type:MinimapObjectType.Obstacle,
+                def:this.def.id_number!,
+                layer:this.layer,
                 position:this.position,
-                rotation:this.rotation,
+                rotation:this.def.rotation_mode===RotationMode.limited?Angle.side2rad(this.rotation as Orientation):this.rotation,
                 scale:this.scale,
                 variation:this.variation,
             }

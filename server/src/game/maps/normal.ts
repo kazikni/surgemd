@@ -1,5 +1,5 @@
 import { cloneDeep, mergeDeep, RectCollider2D, RotationMode, v2 } from "common/engine/core.ts";
-import { Spawn, zIndexes } from "common/scripts/others/constants.ts";
+import { MinimapObjectType, Spawn, zIndexes } from "common/scripts/others/constants.ts";
 import { FloorType, RiverLayerDef } from "common/scripts/others/terrain.ts";
 import { LootTables } from "common/scripts/definitions/loot_tables.ts";
 import { hit_sounds } from "common/scripts/definitions/utils.ts";
@@ -167,6 +167,7 @@ export const NormalMap:BRMapDef={
                         {def:map_spawns.mushrooms,count:80,spawn:Spawn.grass_only},
                     ],
                     region:{
+                        type:MinimapObjectType.Region,
                         name:"Soul Forest",
                         position:v2(0,0)
                     }
@@ -200,6 +201,7 @@ export const NormalMap:BRMapDef={
                     passes:1,
                     points:10,
                     region:{
+                        type:MinimapObjectType.Region,
                         name:"Sub Island",
                         position:v2(0,0)
                     }

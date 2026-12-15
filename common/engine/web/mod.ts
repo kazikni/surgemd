@@ -18,6 +18,7 @@ export * from "./rendering/batcher.ts"
 export * from "./rendering/context.ts"
 export * from "./rendering/materials.ts"
 export * from "./rendering/renderer.ts"
+export * from "./rendering/surface.ts"
 
 export * from "./resources/resources.ts"
 export * from "./resources/saves.ts"

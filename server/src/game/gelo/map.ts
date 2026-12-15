@@ -29,6 +29,7 @@ export type SI_GameMap=SimulatedGELO&{
     biome:MapBiomeDef
 
     minimap?:{
+        enabled:boolean
         id:Record<number,MinimapObject>
         list:MinimapObject[]
     }
@@ -86,7 +87,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.structures=[]
         },
         [gel_events.net_encode](stream:Stream){
-            stream.write_boolean_group(this.minimap!==undefined)
+            stream.write_boolean_group(this.minimap?.enabled)
             stream.write_uint32(this.seed)
             stream.write_pos2(this.size)
             stream.write_uint8(this.default_floor)
@@ -104,6 +105,8 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                     stream.write_uint8(v.type)
                     switch(v.type){
                         case MinimapObjectType.Obstacle:{
+                            stream.write_uint16(v.def)
+                            stream.write_uint8(v.layer)
                             stream.write_pos2(v.position)
                             stream.write_float32(v.rotation)
                             stream.write_float32(v.scale)
@@ -119,7 +122,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                             break
                         }
                     }
-                })
+                },2)
             }
         },
     },
@@ -203,6 +206,11 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.rivers.length=0
             this.structures.length=0
             this.seed=seed
+            this.minimap={
+                enabled:true,
+                id:{},
+                list:[]
+            }
             const random=new SeededRandom(definition.seed??seed)
             this.random=random
 
@@ -265,23 +273,6 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             for(const spawn of definition.generation.spawn??[]){
                 this.generate_objects(spawn)
             }
-            /*for(const b of definition.generation.objects?.buildings??[]){
-                const obj=this.add_building(this.scene.game.definitions.buildings.getFromString(b.def),b.layer)
-                obj.init(b.side)
-                obj.generate(b.position)
-            }
-            for(const i of definition.generation.objects?.items??[]){
-                const obj=this.scene.add_loot(i.position,{count:i.count,item:this.scene.game.definitions.game_items.valueString[i.def],skin:i.skin},i.layer)
-                if(i.velocity)obj.velocity=v2.clone(i.velocity)
-            }
-
-            this.scene.game.start_settings.textures.push(...definition.assets?.textures??[])
-            this.scene.game.start_settings.textures.push(...definition.biome.textures)
-            this.scene.game.start_settings.musics.push(...definition.biome.musics)
-
-            this.map_stream.clear(true)
-            this.encode(this.map_stream)
-            this.map_stream.lock()*/
 
             this.net_dirty=true
         },

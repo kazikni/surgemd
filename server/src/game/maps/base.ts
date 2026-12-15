@@ -1,13 +1,13 @@
-import { FloorType, type MapBiomeDef, type MapRegion, RiversDef, type TerrainShapeDef } from "common/scripts/others/terrain.ts";
-import { LootAditional, SpawnMode, type Layers } from "common/scripts/others/constants.ts";
-import { Collider2D, LootTable, Orientation, Random1, Rect,  tdm,  Vec2, WeightDefinition } from "common/engine/core.ts";
+import { FloorType, type MapBiomeDef, RiversDef, type TerrainShapeDef } from "common/scripts/others/terrain.ts";
+import { LootAditional, MinimapObject, MinimapObjectType, SpawnMode, type Layers } from "common/scripts/others/constants.ts";
+import { Collider2D, LootTable, Orientation, Random1, Rect,  Vec2, WeightDefinition } from "common/engine/core.ts";
 import { type GameADefinitions } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 
 export type MapObjectGeneration={def:string|(WeightDefinition&{def:string})[],count:Random1,layer?:Layers,spawn?:SpawnMode}
 export interface MapStructureDef extends TerrainShapeDef{
     spawn?:MapObjectGeneration[]
-    region?:MapRegion
+    region?:MinimapObject&{type:MinimapObjectType.Region}
 }
 export interface IslandDef{
     position?:Vec2

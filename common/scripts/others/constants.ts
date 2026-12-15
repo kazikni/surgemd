@@ -334,6 +334,8 @@ export enum MinimapObjectType{
 }
 export type MinimapObject={
     type:MinimapObjectType.Obstacle
+    def:number
+    layer:number
     position:Vec2
     rotation:number
     scale:number

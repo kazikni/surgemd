@@ -80,7 +80,6 @@ export class MinimapUI extends UIModule<Application>{
 
     toggle_fullscreen(value:boolean=!this.fullscreen){
         this.fullscreen=value
-        this.canvas.classList.toggle("fullscreen",value)
         if(!value){
             this.canvas.style.width=""
             this.canvas.style.height=""
@@ -112,6 +111,7 @@ export class MinimapUI extends UIModule<Application>{
             HideElement(this.canvas)
             return
         }
+        this.canvas.classList.toggle("fullscreen",this.fullscreen)
 
         if(this.fullscreen){
             this.canvas.style.width=`${45*Math.max(map.size.x/Math.max(map.size.y,1),0)}vw`

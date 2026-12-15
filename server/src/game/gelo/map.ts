@@ -1,7 +1,8 @@
 import { CircleCollider2D, Collider2D, gel_events, GELComponent, Orientation, Polygon2D, PolygonCollider2D, random, Rect, RectCollider2D, SeededRandom, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { MapDef, MapObjectGeneration, MapStructureDef } from "../maps/base.ts";
+import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
-import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
+import { Layers, MinimapObject, MinimapObjectType, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
 import { FloorType, generate_terrain_shape, type MapBiomeDef, River, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GELONet, SimulatedGELO, SimulatedObject, SimulatedScene } from "../main/base.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
@@ -68,11 +69,10 @@ export type SI_GameMap=SimulatedGELO&{
     add_river(river:River):River
 
 }
-export const si_gamemap:GELComponent<SI_GameMap>={
+export const si_gamemap:ComponentDef<SI_GameMap>={
     id_string:"si_gamemap",
     events:{
         [gel_events.bind]:function(){
-            this.instance_type=gelo_instance_type.map
             this.net_type=GELONet.Start
             this.terrain=new TerrainManager()
             this.seed=0

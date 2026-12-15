@@ -1,6 +1,7 @@
 import { gel_events, Numeric, v2, v2m, Vec2, GELComponent } from "common/engine/core.ts";
 import { InputEvent, InputEventType } from "common/engine/web.ts";
 import { GameGELO } from "../main/gel.ts";
+import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export type CC_FreeCam = GameGELO & {
     _input_f: any
@@ -13,7 +14,7 @@ export type CC_FreeCam = GameGELO & {
     zoom_speed: number
 }
 
-export const cc_freecam: GELComponent<CC_FreeCam> = {
+export const cc_freecam: ComponentDef<CC_FreeCam> = {
     id_string: "cc_freecam",
     events: {
         [gel_events.bind]: function(){

@@ -1,8 +1,6 @@
-import { BaseGELO, CheckpointSettings, gel_component, GELComponent, Scene2D, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { BaseGELO, CheckpointSettings, Scene2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { type SimApplication, GELONet, SimObject, type SimulatedScene } from "./base.ts";
-import { si_deadzone } from "../gelo/deadzone.ts";
-import { si_rain, si_snow_rain } from "../gelo/ambient/rain.ts";
-import { si_gamemap, type SI_GameMap } from "../gelo/map.ts";
+import { type SI_GameMap } from "../gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
 import { PlayersManager } from "../players/players.ts";
 import { Loot } from "../objects/loot.ts";
@@ -12,7 +10,7 @@ import { Explosion } from "../objects/projectile/explosion.ts";
 import { Grenade } from "../objects/projectile/grenade.ts";
 import { Decal } from "../objects/decal.ts";
 import { SyncedParticle } from "../objects/synced_particle.ts";
-import { gelo_instance_type, object_instance_type } from "common/scripts/others/constants.ts";
+import { object_instance_type } from "common/scripts/others/constants.ts";
 import { DamageSplash } from "../objects/damage_splash.ts";
 import { Plane } from "../objects/global/plane.ts";
 import { Parachute } from "../objects/parachute.ts";
@@ -32,14 +30,6 @@ export interface SimulationDefs{
     objects:Record<number|string,(...args:any[])=>ServerObject>
     gelo:Record<number|string,(...args:any[])=>ServerGELO>
 }
-function gelo(component:GELComponent<any>){
-    const merged=gel_component.merge_deep(component)
-    return ()=>{
-        const g=new ServerGELO()
-        g.add_component(merged)
-        return g
-    }
-}
 
 export const simulation_defs:SimulationDefs={
     objects:{
@@ -57,12 +47,7 @@ export const simulation_defs:SimulationDefs={
         [object_instance_type.wall]:()=>new Walls(),
         [object_instance_type.building]:()=>new Building(),
     },
-    gelo:{
-        [gelo_instance_type.map]:gelo(si_gamemap),
-        [gelo_instance_type.deadzone]:gelo(si_deadzone),
-        [gelo_instance_type.rain]:gelo(si_rain),
-        [gelo_instance_type.snow_rain]:gelo(si_snow_rain),
-    },
+    gelo:{},
 }
 
 export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements SimulatedScene{
@@ -86,6 +71,21 @@ export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements
         return this.defs.objects[type]?.(...args)
     }
     override make_gelo(type:number|string,...args:any[]):ServerGELO|undefined{
+        const instances=this.app.definitions.instances
+        const def=typeof type==="string"?instances.getFromStringSafe(type):instances.getFromNumberSafe(type)
+        if(def){
+            const gelo=new ServerGELO()
+            gelo.instance_type=def.id_number!
+            for(const c of def.server?.components??[]){
+                const component=typeof c==="string"?this.app.definitions.components.getFromStringSafe(c):c
+                if(!component){
+                    console.warn(`Component "${c}" not found for instance "${def.id_string}"`)
+                    continue
+                }
+                gelo.add_component(component.factory?component.factory():component)
+            }
+            return gelo
+        }
         return this.defs.gelo[type]?.(...args)
     }
 

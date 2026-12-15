@@ -17,6 +17,7 @@ import { Buildings_Default_Init } from "./objects/buildings.ts";
 import { Creatures_Default_Init } from "./objects/creatures.ts";
 import { Decals_Default_Init } from "./objects/decals.ts";
 import { Explosions_Default_Init } from "./objects/explosions.ts";
+import { Instances_Default_Init } from "./main/instances.ts";
 import { Obstacles_Default_Init, obstacles_factory } from "./objects/obstacles.ts";
 import { SyncedParticles_Default_Init } from "./objects/synced_particles.ts";
 import { Vehicles_Default_Init } from "./objects/vehicles.ts";
@@ -24,6 +25,9 @@ import { Boosts_Default_Init } from "./player/boosts.ts";
 import { Effects_Default_Init } from "./player/effects.ts";
 
 export const DefaultDefinitions:GameADefinitions={
+    main:{
+        instances:Instances_Default_Init(),
+    },
     items:{
         guns:Guns_Default_Init(),
         melees:Melees_Default_Init(),
@@ -50,7 +54,7 @@ export const DefaultDefinitions:GameADefinitions={
         explosions:Explosions_Default_Init(),
         obstacles:Obstacles_Default_Init(),
         vehicles:Vehicles_Default_Init(),
-        synced_particles:SyncedParticles_Default_Init()
+        synced_particles:SyncedParticles_Default_Init(),
     },
     others:{
         boosts:Boosts_Default_Init(),

@@ -20,6 +20,7 @@ import { BuildingClientTD, BuildingDef,BuildingTD } from "./objects/buildings_ba
 import { CreatureDef } from "./objects/creatures.ts";
 import { DecalDef } from "./objects/decals.ts";
 import { ExplosionDef} from "./objects/explosions.ts";
+import { ComponentDef, InstanceDef } from "./main/instances.ts";
 import { ObstacleDef } from "./objects/obstacles.ts";
 import { SyncedParticleDef } from "./objects/synced_particles.ts";
 import { VehicleDef} from "./objects/vehicles.ts";
@@ -31,6 +32,9 @@ export type GameItem=GunDef|MeleeDef|GrenadeDef|AmmoDef|ConsumibleDef|VestDef|He
 export type GameObjectDef=GameItem|EmoteDef|BadgeDef|ObstacleDef|ExplosionDef|BuildingDef|VehicleDef|VehicleDef|CreatureDef|SyncedParticleDef|LoadoutItemDef|PingDef
 export type WeaponDef=MeleeDef|GunDef|GrenadeDef
 export type DamageSourceDef=WeaponDef|ObstacleDef
+
+export const DefinitionMainCategoryList:DefinitionMainCategoryType[]=["components","instances"]
+export type DefinitionMainCategoryType="components"|"instances"
 
 export const DefinitionItemCategoryList:DefinitionItemCategoryType[]=["ammos","backpacks","helmets","vests","accessorys","consumibles","grenades","guns","melees","scopes"]
 export type DefinitionItemCategoryType="ammos"|"backpacks"|"helmets"|"vests"|"accessorys"|"consumibles"|"grenades"|"guns"|"melees"|"scopes"
@@ -45,6 +49,10 @@ export const DefinitionOthersCategoryList:DefinitionOthersCategoryType[]=["boost
 export type DefinitionOthersCategoryType="boosts"|"effects"
 
 export interface GameADefinitions{
+    main?:{
+        components?:ComponentDef[]
+        instances?:InstanceDef[]
+    }
     items?:{
         ammos?:AmmoDef[]
         backpacks?:BackpackDef[]
@@ -177,6 +185,9 @@ export class GameDefinition{
         }
     })
 
+    components=new Definitions<ComponentDef,{}>()
+    instances=new Definitions<InstanceDef,{}>()
+
     // Objects
     buildings=new Definitions<BuildingDef,{}>()
     creatures=new Definitions<CreatureDef,{}>()
@@ -240,9 +251,14 @@ export class GameDefinition{
         this.add_definitions(this.default_definitions)
     }
     add_definitions(mm:GameADefinitions){
+        for(const c in mm.main){
+            for(const def of mm.main[c as DefinitionMainCategoryType]??[]){
+                this[c as DefinitionMainCategoryType].insert(def as any)
+            }
+        }
         for(const c in mm.items){
             for(const def of mm.items[c as DefinitionItemCategoryType]??[]){
-                this[c as DefinitionLoadoutCategoryType].insert(def as any)
+                this[c as DefinitionItemCategoryType].insert(def as any)
             }
         }
         for(const c in mm.loadout){

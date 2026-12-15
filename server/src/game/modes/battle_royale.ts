@@ -2,13 +2,11 @@ import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { Stream, v2, Vec2 } from "common/engine/core.ts";
 import { BRMapDef } from "../maps/base.ts";
 import { get_map_def } from "../maps/maps.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type DeadzoneConfig, DefaultDeadzone, type SI_Deadzone } from "../gelo/deadzone.ts";
 import { SI_GameMap } from "../gelo/map.ts";
 import { type Human } from "../objects/human/human.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
-import { ServerGELO } from "../main/scene.ts";
-import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
+import { type SI_Ambient } from "../gelo/ambient/ambient.ts";
 import { ModeManager } from "./mode_manager.ts";
 import { DefaultPlayerStatus, Player, PlayerStatus } from "../players/players.ts";
 
@@ -55,7 +53,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
     override on_initialized(){
         const config=this.settings.deadzone
         if(config===false)return
-        this.deadzone=this.scene.make_gelo(gelo_instance_type.deadzone) as SI_Deadzone
+        this.deadzone=this.scene.make_gelo("deadzone") as SI_Deadzone
         this.deadzone.config={...DefaultDeadzone,...config}
         if(this.deadzone.config.stages)this.deadzone.stages=this.deadzone.config.stages
         this.scene.gelo.registry(this.deadzone,"deadzone")
@@ -209,14 +207,13 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         return sides
     }
     override async generate_map():Promise<void>{
-        const map=this.scene.make_gelo(gelo_instance_type.map) as SI_GameMap
+        const map=this.scene.make_gelo("gamemap") as SI_GameMap
         this.scene.map=map
         this.scene.gelo.registry(map,"map")
         const def=get_map_def(this.settings.map?.def) as BRMapDef
         map.generate(def,this.settings.map?.seed)
 
-        const a=this.scene.gelo.registry(new ServerGELO() as unknown as SI_Ambient) as SI_Ambient
-        a.add_component(si_ambient)
+        const a=this.scene.gelo.registry(this.scene.make_gelo("ambient")!) as unknown as SI_Ambient
         a.set_config(def.ambient??{})
     }
 }

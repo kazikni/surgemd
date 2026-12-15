@@ -5,7 +5,8 @@ import { type InputPacket } from "common/scripts/net/input_packet.ts";
 import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
-import { mode_events, type ModeManager, type Player } from "../modes/mode_manager.ts";
+import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
+import { type Player } from "./players.ts";
 
 export const PlayerViewSize=v2(26,16)
 

@@ -1,7 +1,7 @@
-import { gel_events, GELComponent, ParticlesEmitter2D, Stream, v2, Vec2 } from "common/engine/core.ts";
-import { ClientParticle2D, SoundController } from "common/engine/web.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
-import { GameGELO } from "../../main/gel.ts";
+import { gel_events, ParticlesEmitter2D, Stream, v2, Vec2 } from "common/engine/core.ts"
+import { ClientParticle2D, SoundController } from "common/engine/web.ts"
+import { GameGELO } from "../../main/gel.ts"
+import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export type CC_Ambient=GameGELO&{
     emitter:ParticlesEmitter2D<ClientParticle2D>
@@ -13,11 +13,10 @@ export type CC_Ambient=GameGELO&{
     make_emitter():ParticlesEmitter2D<ClientParticle2D>
 }
 
-export const cc_ambient:GELComponent<CC_Ambient>={
+export const cc_ambient:ComponentDef<CC_Ambient>={
     id_string:"cc_ambient",
     events:{
         [gel_events.bind](){
-            this.instance_type=gelo_instance_type.ambient
         },
         [gel_events.registry](){
             this.emitter=this.make_emitter()

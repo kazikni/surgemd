@@ -1,5 +1,5 @@
 import { gel_events, GELComponent, Numeric, random, Stream } from "common/engine/core.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
+import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { GELONet, SimulatedGELO } from "../../main/base.ts";
 import { type SI_Ambient } from "./ambient.ts";
 
@@ -38,11 +38,10 @@ export type SI_Rain=SimulatedGELO&{
 
     set_rain(rain:number):void
 }
-export const si_rain:GELComponent<SI_Rain>={
+export const si_rain:ComponentDef<SI_Rain>={
     id_string:"si_rain",
     events:{
         [gel_events.bind](){
-            this.instance_type=gelo_instance_type.rain
             this.net_type=GELONet.General
             this.rain=0
             this.thunder_storm=0
@@ -120,11 +119,10 @@ export const si_rain:GELComponent<SI_Rain>={
         },
     },
 }
-export const si_snow_rain:GELComponent<SI_Rain>={
+export const si_snow_rain:ComponentDef<SI_Rain>={
     id_string:"si_snow_rain",
     events:{
         [gel_events.bind](){
-            this.instance_type=gelo_instance_type.snow_rain
             this.config=DefaultSnowRain
         },
     },

@@ -1,9 +1,10 @@
-import { Angle, ColorM, ease, FrameDef, gel_events, GELComponent, Numeric, ParticlesEmitter2D, random, Random1, Stream, v2, v2m } from "common/engine/core.ts";
-import { ABParticle2D, ClientParticle2D, RainParticle2D, SoundController, Sprite2D } from "common/engine/web.ts";
-import { gelo_instance_type, Layers, zIndexes } from "common/scripts/others/constants.ts";
+import { Angle, ease, FrameDef, gel_events, Numeric, ParticlesEmitter2D, random, Random1, Stream, v2, v2m } from "common/engine/core.ts";
+import { ClientParticle2D, RainParticle2D, SoundController, Sprite2D } from "common/engine/web.ts";
+import { Layers, zIndexes } from "common/scripts/others/constants.ts";
 import { type GameGELO, type GameScene } from "../../main/gel.ts";
 import { type Application } from "../../main/app.ts";
 import { CC_Ambient } from "./ambient.ts";
+import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 export interface FogParticle2Config{
     frame:FrameDef
     on_tick?(dt:number):void
@@ -90,11 +91,10 @@ export type CC_Rain=GameGELO&{
     ambience_sound:(thunder_storm:number)=>string
 }
 
-export const cc_rain:GELComponent<CC_Rain>={
+export const cc_rain:ComponentDef<CC_Rain>={
     id_string:"cc_rain",
     events:{
         [gel_events.bind](){
-            this.instance_type=gelo_instance_type.rain
             this.rain=0
             this.thunder_storm=0
             this.active=false
@@ -209,7 +209,7 @@ export const cc_rain:GELComponent<CC_Rain>={
         },
     },
 }
-
+/*
 const snow_color1=ColorM.number(0xededff)
 snow_color1.a=0
 const snow_color2=ColorM.number(0xededff)
@@ -258,3 +258,4 @@ export const cc_snow_rain:GELComponent<CC_Rain>={
     },
     extensions:[cc_rain],
 }
+*/

@@ -1,8 +1,9 @@
 import { CircleCollider2D, Color, ColorM, ease, gel_events, GELComponent, model2d, Numeric, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { Graphics2D, Sound, SoundController } from "common/engine/web.ts";
-import { DeadzoneState, gelo_instance_type, zIndexes } from "common/scripts/others/constants.ts";
+import { DeadzoneState, zIndexes } from "common/scripts/others/constants.ts";
 import { GameGELO } from "../main/gel.ts";
 import { MinimapLayer } from "../ui/minimap.ts";
+import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export type CC_Deadzone = GameGELO & {
     collider: CircleCollider2D
@@ -30,12 +31,11 @@ export type CC_Deadzone = GameGELO & {
     minimap_layer: MinimapLayer
 }
 
-export const cc_deadzone: GELComponent<CC_Deadzone> = {
+export const cc_deadzone: ComponentDef<CC_Deadzone> = {
     id_string: "cc_deadzone",
 
     events: {
         [gel_events.bind]: function () {
-            this.instance_type=gelo_instance_type.deadzone
             this.state=DeadzoneState.Deenabled
             this.position=v2.zero()
             this.radius=100

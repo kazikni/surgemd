@@ -1,6 +1,7 @@
 import { CircleCollider2D, gel_events, GELComponent, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { DeadzoneState, gelo_instance_type, Layers, Spawn } from "common/scripts/others/constants.ts";
+import { DeadzoneState, Layers, Spawn } from "common/scripts/others/constants.ts";
 import { GELONet, SimulatedGELO } from "../main/base.ts";
+import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export function MakeDeadzoneStages(settings: MakeDeadzoneSettings): DeadzoneStage[] {
     const stages: DeadzoneStage[] = []
@@ -149,11 +150,10 @@ export type SI_Deadzone=SimulatedGELO&{
     is_on_deadzone(position: Vec2): boolean
     damage_at(position: Vec2): number
 }
-export const si_deadzone: GELComponent<SI_Deadzone> = {
+export const si_deadzone: ComponentDef<SI_Deadzone> = {
     id_string:"si_deadzone",
     events: {
         [gel_events.bind]: function () {
-            this.instance_type=gelo_instance_type.deadzone
             this.net_type=GELONet.General
             this.state=DeadzoneState.Deenabled
             this.position=v2.zero()

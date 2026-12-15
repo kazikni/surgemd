@@ -1,6 +1,5 @@
 import { BaseGELO, BasicSocket, bridge_channel, Client, connect_p2p, DefaultSignals, GELODecoder, Numeric, P2PHost, P2PSignaling, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ReverbSend, ShowElement, UIRoot } from "common/engine/web.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO, GameObject, GameScene } from "../../main/gel.ts";
@@ -129,15 +128,30 @@ export class PlayScene extends GameScene {
         return this.defs.objects[type]?.(...args)
     }
     override make_gelo(type: number | string, ...args:any[]): GameGELO | undefined {
+        const instances=this.app.definitions.instances
+        const def=typeof type==="string"?instances.getFromStringSafe(type):instances.getFromNumberSafe(type)
+        if(def){
+            const gelo=new GameGELO()
+            gelo.instance_type=def.id_number!
+            for(const c of def.client?.components??[]){
+                const component=typeof c==="string"?this.app.definitions.components.getFromStringSafe(c):c
+                if(!component){
+                    console.warn(`Component "${c}" not found for instance "${def.id_string}"`)
+                    continue
+                }
+                gelo.add_component(component.factory?component.factory():component)
+            }
+            return gelo
+        }
         return this.defs.gelo[type]?.(...args)
     }
     override _registry_gelo(gelo:GameGELO){
         super._registry_gelo(gelo)
-        switch((gelo as BaseGELO).instance_type){
-            case gelo_instance_type.map:
+        switch(this.app.definitions.instances.getFromNumberSafe(gelo.instance_type)?.id_string){
+            case "gamemap":
                 this.map=gelo as unknown as CC_GameMap
                 break
-            case gelo_instance_type.deadzone:
+            case "deadzone":
                 this.deadzone=gelo as unknown as CC_Deadzone
                 break
         }

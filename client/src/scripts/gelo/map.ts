@@ -1,10 +1,11 @@
 import { Container2D, Graphics2D, Grid2D, Sprite2D, Surface, WebglRenderer } from "common/engine/web.ts";
 import { ColorM, gel_events, GELComponent, hash, matrix4, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, zIndexes } from "common/scripts/others/constants.ts";
+import { Layers, MinimapObject, MinimapObjectType, zIndexes } from "common/scripts/others/constants.ts";
 import { Floor, Floors, FloorType, type MapBiomeDef, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../main/gel.ts";
 import { GetObstacleBaseFrame } from "../objects/static_body/obstacle.ts";
 import { MinimapLayer } from "../ui/minimap.ts";
+import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export const MINIMAP_METER_SIZE=10
 export const MINIMAP_TILE_SIZE=2048
@@ -54,12 +55,11 @@ export type CC_GameMap=GameGELO&{
     draw_minimap(objects?:MinimapObject[]):Promise<void>
 }
 
-export const cc_gamemap:GELComponent<CC_GameMap>={
+export const cc_gamemap:ComponentDef<CC_GameMap>={
     id_string:"cc_gamemap",
 
     events:{
         [gel_events.bind]:function(){
-            this.instance_type=gelo_instance_type.map
             this.terrain=new TerrainManager()
 
             this.grid_gfx=new Grid2D()

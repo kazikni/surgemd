@@ -7,6 +7,7 @@ import { mode_events } from "../modes/mode_manager.ts";
 import { setup_game_scene } from "../modes/modes.ts";
 import { simulation_defs, SimulationDefs, SimulationScene } from "./scene.ts";
 import { NetPlayerManager } from "../players/conn.ts";
+import { components } from "./components.ts";
 
 export interface GameData extends GameDataBase{
     initialized:boolean
@@ -59,6 +60,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
         this.game_config=game_config
         this.initialized=false
         this.definitions.reset()
+        this.definitions.add_definitions({main:{components}})
 
         const mode=await setup_game_scene(this.sim,game_config)
         this.players.bind_mode(mode)

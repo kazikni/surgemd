@@ -1,9 +1,8 @@
 import { gel_events, GELComponent, Stream, v2, Vec2 } from "common/engine/core.ts";
-import { gelo_instance_type } from "common/scripts/others/constants.ts";
+import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { AmbientManager, GELONet, type SimulatedGELO } from "../../main/base.ts";
-import { DefaultRain, si_rain, SI_Rain } from "./rain.ts";
+import { DefaultRain, SI_Rain } from "./rain.ts";
 import { type AmbientSettings } from "../../maps/base.ts";
-import { ServerGELO } from "../../main/scene.ts";
 
 export interface SI_Ambient extends SimulatedGELO,AmbientManager{
     rain?:SI_Rain
@@ -15,11 +14,10 @@ export interface SI_Ambient extends SimulatedGELO,AmbientManager{
     get_acceleration(position:Vec2):number
     get_traction(position:Vec2):number
 }
-export const si_ambient:GELComponent<SI_Ambient>={
+export const si_ambient:ComponentDef<SI_Ambient>={
     id_string:"si_ambient",
     events:{
         [gel_events.bind](){
-            this.instance_type=gelo_instance_type.ambient
             this.net_type=GELONet.None
             if(this.scene)this.scene.ambient=this
         },
@@ -44,9 +42,8 @@ export const si_ambient:GELComponent<SI_Ambient>={
             this.settings=config
             if(config.rain?.enabled){
                 if(!this.rain){
-                    this.rain=new ServerGELO() as unknown as SI_Rain
+                    this.rain=this.scene.make_gelo("rain") as unknown as SI_Rain
                     this.rain.ambient=this
-                    this.rain.add_component(si_rain)
                     this.rain=this.scene.gelo.registry(this.rain) as SI_Rain
                     this.rain.config={...DefaultRain,...config.rain}
                 }

@@ -13,6 +13,7 @@ import { JoinData } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type WorkerGameOptions } from "../scenes/play/worker.ts";
 import { RoomClient } from "./room.ts";
+import { components } from "./components.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()
@@ -106,6 +107,7 @@ export class Application extends ClientApplication{
         this.translation.load_language(await(await fetch(`/scripts/languages/${this.save.settings.get_var("ui_translation")}.json`)).json() as Language,"main")
 
         this.definitions.reset()
+        this.definitions.add_definitions({main:{components}})
 
         
         await this.load_resources(["/assets/kspr/common"])

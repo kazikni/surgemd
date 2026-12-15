@@ -73,8 +73,7 @@ export class Surface{
         }
         obj.draw(cam)
     }
-
-    render(clear:boolean=true){
+    render(clear:boolean=true,matrix?:Matrix){
         if(!this.texture)return
         const r=this.renderer
         const gl=r.gl
@@ -87,27 +86,57 @@ export class Surface{
         }
         gl.enable(gl.BLEND)
         gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
-        this.ctx.render(r)
-        this.ctx.clear()
+        this.ctx.render(r,matrix)
         gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
         r.unbind_texture()
     }
 
-    read_pixels():Uint8ClampedArray<ArrayBuffer>{
-        const pixels=new Uint8ClampedArray(new ArrayBuffer(this.size.x*this.size.y*4))
+    read_pixels(size:Vec2=this.size):Uint8ClampedArray<ArrayBuffer>{
+        const w=Math.max(1,Math.min(this.size.x,Math.floor(size.x)))
+        const h=Math.max(1,Math.min(this.size.y,Math.floor(size.y)))
+        const pixels=new Uint8ClampedArray(new ArrayBuffer(w*h*4))
         if(!this.texture)return pixels
         const r=this.renderer
         r.unbind_texture()
         r.bind_texture(this.texture)
-        r.gl.readPixels(0,0,this.size.x,this.size.y,r.gl.RGBA,r.gl.UNSIGNED_BYTE,pixels)
+        r.gl.readPixels(0,0,w,h,r.gl.RGBA,r.gl.UNSIGNED_BYTE,pixels)
         r.unbind_texture()
         return pixels
     }
-
-    to_canvas_source(canvas:HTMLCanvasElement=document.createElement("canvas")):Promise<HTMLCanvasElement>{
-        canvas.width=this.size.x
-        canvas.height=this.size.y
-        canvas.getContext("2d")!.putImageData(new ImageData(this.read_pixels(),this.size.x,this.size.y),0,0)
+    to_image(size:Vec2=this.size):Promise<HTMLImageElement>{
+        const w=Math.max(1,Math.min(this.size.x,Math.floor(size.x)))
+        const h=Math.max(1,Math.min(this.size.y,Math.floor(size.y)))
+        const pixels=this.read_pixels(v2(w,h))
+        const header=122
+        const buffer=new ArrayBuffer(header+pixels.length)
+        const view=new DataView(buffer)
+        view.setUint16(0,0x4d42,true)
+        view.setUint32(2,buffer.byteLength,true)
+        view.setUint32(10,header,true)
+        view.setUint32(14,108,true)
+        view.setInt32(18,w,true)
+        view.setInt32(22,-h,true)
+        view.setUint16(26,1,true)
+        view.setUint16(28,32,true)
+        view.setUint32(30,3,true)
+        view.setUint32(34,pixels.length,true)
+        view.setUint32(54,0x000000ff,true)
+        view.setUint32(58,0x0000ff00,true)
+        view.setUint32(62,0x00ff0000,true)
+        view.setUint32(66,0xff000000,true)
+        view.setUint32(70,0x73524742,true)
+        new Uint8Array(buffer,header).set(pixels)
+        const url=URL.createObjectURL(new Blob([buffer],{type:"image/bmp"}))
+        const image=new Image()
+        image.src=url
+        return image.decode().then(()=>image).finally(()=>URL.revokeObjectURL(url))
+    }
+    to_canvas_source(canvas:HTMLCanvasElement=document.createElement("canvas"),size:Vec2=this.size):Promise<HTMLCanvasElement>{
+        const w=Math.max(1,Math.min(this.size.x,Math.floor(size.x)))
+        const h=Math.max(1,Math.min(this.size.y,Math.floor(size.y)))
+        canvas.width=w
+        canvas.height=h
+        canvas.getContext("2d")!.putImageData(new ImageData(this.read_pixels(v2(w,h)),w,h),0,0)
         return Promise.resolve(canvas)
     }
 

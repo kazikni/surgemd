@@ -422,7 +422,7 @@ export abstract class Context2D{
     abstract draw_batcher(batcher:Batcher,matrix?:Matrix):void
 
     abstract sub_context():Context2D
-    abstract render(renderer:Renderer):void
+    abstract render(renderer:Renderer,matrix?:Matrix):void
     abstract clear():void
     abstract free():void
     abstract save_batcher():Batcher
@@ -597,9 +597,9 @@ export class GLContext2D extends BatcherContext2D{
         this.state.current_material=this.default_material
     }
 
-    override render(renderer: WebglRenderer): void {
+    override render(renderer: WebglRenderer,matrix?:Matrix): void {
         super.render(renderer)
-        this.batcher.render(renderer,this.base_matrix)
+        this.batcher.render(renderer,matrix??this.base_matrix)
     }
 
     override bind_texture(texture:GLTexture):void{

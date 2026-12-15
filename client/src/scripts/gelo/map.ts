@@ -1,9 +1,12 @@
 import { Container2D, Graphics2D, Grid2D, Sprite2D, Surface, WebglRenderer } from "common/engine/web.ts";
-import { ColorM, gel_events, GELComponent, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { ColorM, gel_events, GELComponent, hash, matrix4, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, zIndexes } from "common/scripts/others/constants.ts";
 import { Floor, Floors, FloorType, type MapBiomeDef, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../main/gel.ts";
 import { GetObstacleBaseFrame } from "../objects/static_body/obstacle.ts";
+
+export const MINIMAP_METER_SIZE=10
+export const MINIMAP_TILE_SIZE=2048
 
 export interface CC_GameMapConfig{
     seed?:number
@@ -17,13 +20,23 @@ export type CC_GameMap=GameGELO&{
     terrain:TerrainManager
     seed:number
     size:Vec2
-    biome:MapBiomeDef
-        minimap:{
+    biome:MapBiomeDef    
+    minimap:{
         enabled:boolean
-        canvas:HTMLCanvasElement
-        images:Map<number,HTMLImageElement>
         surface?:Surface
+        objects:MinimapObject[]
+        images:Record<number,HTMLImageElement>
+        tiles:Vec2
         meter_size:number
+        tile_size:number
+        conv:{
+            meter2pixel:number
+            pixel2meter:number
+            map2pixel:number
+            pixel2map:number
+            meter2map:number
+            map2meter:number
+        }
     }
 
     default_layer:number
@@ -36,7 +49,7 @@ export type CC_GameMap=GameGELO&{
     draw_terrain():void
 
     floor_color(type:FloorType,tint?:number):string
-    draw_minimap(objects?:MinimapObject[]):void
+    draw_minimap(objects?:MinimapObject[]):Promise<void>
 }
 
 export const cc_gamemap:GELComponent<CC_GameMap>={
@@ -55,9 +68,19 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.grid_gfx.layer=Layers.Normal
             this.minimap={
                 enabled:false,
-                canvas:document.createElement("canvas"),
-                images:new Map(),
-                meter_size:10,
+                objects:[],
+                images:{},
+                tiles:v2.zero(),
+                meter_size:MINIMAP_METER_SIZE,
+                tile_size:MINIMAP_TILE_SIZE,
+                conv:{
+                    meter2pixel:1,
+                    pixel2meter:1,
+                    map2pixel:1,
+                    pixel2map:1,
+                    meter2map:1,
+                    map2meter:1
+                },
             }
 
             this.seed=0
@@ -218,13 +241,26 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
                 ctx.fill()
             }
         },
-        draw_minimap(objects:MinimapObject[]=[]){
-            this.minimap.images.clear()
-            const surface=this.minimap.surface??=new Surface(this.scene.camera.renderer as WebglRenderer)
-            const ms=Math.min(5,Math.min(4096,surface.max_size)/Math.max(this.size.x,this.size.y,1))
-            this.minimap.meter_size=ms
+        draw_minimap(objects?:MinimapObject[]){
+            if(objects)this.minimap.objects=objects
+            const minimap=this.minimap
+            const surface=minimap.surface??=new Surface(this.scene.camera.renderer as WebglRenderer)
+            const tile_size=Math.min(MINIMAP_TILE_SIZE,surface.max_size)
+            minimap.meter_size=MINIMAP_METER_SIZE
+            minimap.tile_size=tile_size
+            minimap.conv={
+                    meter2pixel:minimap.meter_size,
+                    pixel2meter:1/minimap.meter_size,
+                    map2pixel:tile_size,
+                    pixel2map:1/tile_size,
+                    meter2map:minimap.meter_size/tile_size,
+                    map2meter:tile_size/minimap.meter_size,
+            }
+            minimap.images={}
+            minimap.tiles=v2(Math.ceil(this.size.x*minimap.conv.meter2map),Math.ceil(this.size.y*minimap.conv.meter2map))
+
             surface.clear_color=ColorM.number(this.biome.floors[FloorType.Void]??Floors[FloorType.Void].default_color)
-            surface.set_size(v2.scale(this.size,ms),this.size)
+            surface.set_size(v2(tile_size,tile_size),v2(minimap.conv.map2meter,minimap.conv.map2meter))
 
             const ctx=surface.ctx
             ctx.clear()
@@ -233,7 +269,7 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
 
             ctx.save()
             ctx.stroke_color=ColorM.rgba(0,0,0,25)
-            ctx.line_width=Math.max(0.05,1/ms)
+            ctx.line_width=Math.max(0.05,minimap.conv.pixel2meter)
             ctx.begin_path()
             ctx.grid(0,0,Math.floor(this.size.x/5),Math.floor(this.size.y/5),5)
             ctx.stroke()
@@ -241,7 +277,7 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
 
             const defs=this.app.definitions.obstacles
             const root=new Container2D()
-            for(const o of objects??[]){
+            for(const o of minimap.objects){
                 if(o.type!==MinimapObjectType.Obstacle||o.layer!==this.default_layer)continue
                 const def=defs.getFromNumberSafe(o.def)
                 if(!def)continue
@@ -270,24 +306,23 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             surface.draw_object(root)
             root.destroy()
 
-            surface.render()
-            surface.to_canvas_source(this.minimap.canvas).then((canvas)=>{
-                const c2d=canvas.getContext("2d")!
-                c2d.setTransform(ms,0,0,ms,0,0)
-                c2d.textAlign="center"
-                c2d.textBaseline="middle"
-                c2d.font="bold 8px Arial"
-                c2d.lineJoin="round"
-                c2d.lineWidth=0.8
-                c2d.strokeStyle="rgba(0,0,0,0.7)"
-                c2d.fillStyle="rgba(255,255,255,0.8)"
-                for(const o of objects){
-                    if(o.type!==MinimapObjectType.Region)continue
-                    c2d.strokeText(o.name,o.position.x,o.position.y)
-                    c2d.fillText(o.name,o.position.x,o.position.y)
+            const images:Promise<HTMLImageElement>[]=[]
+            const keys:number[]=[]
+            for(let y=0;y<minimap.tiles.y;y++){
+                for(let x=0;x<minimap.tiles.x;x++){
+                    const min=v2.scale(v2(x,y),minimap.conv.map2meter)
+                    const size=v2(
+                        Math.min(tile_size,Math.ceil((this.size.x-min.x)*minimap.conv.meter2pixel)),
+                        Math.min(tile_size,Math.ceil((this.size.y-min.y)*minimap.conv.meter2pixel))
+                    )
+                    surface.render(true,matrix4.mul(surface.matrix,matrix4.translation_2d(v2.neg(min))))
+                    images.push(surface.to_image(size))
+                    keys.push(hash.hash_2d(x,y))
                 }
-                c2d.setTransform(1,0,0,1,0,0)
-                console.log(canvas.toDataURL("image/png"))
+            }
+            ctx.clear()
+            return Promise.all(images).then((loaded)=>{
+                for(let i=0;i<keys.length;i++)minimap.images[keys[i]]=loaded[i]
             })
         },
     },

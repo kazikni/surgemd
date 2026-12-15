@@ -100,7 +100,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 if(f.tint!==undefined)stream.write_uint32(f.tint)
                 stream.write_collider(f.hb)
             },3)
-            if(this.minimap!==undefined){
+            if(this.minimap?.enabled){
                 stream.write_array([...Object.values(this.minimap.id),...this.minimap.list],(v)=>{
                     stream.write_uint8(v.type)
                     switch(v.type){

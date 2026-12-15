@@ -151,7 +151,7 @@ export class Obstacle extends StaticBody{
                 def:this.def.id_number!,
                 layer:this.layer,
                 position:this.position,
-                rotation:this.def.rotation_mode===RotationMode.limited?Angle.side2rad(this.rotation as Orientation):this.rotation,
+                rotation:this.def.rotation_mode===RotationMode.limited?Angle.side2rad(this.rotation as Orientation):this.def.rotation_mode===RotationMode.full?this.rotation:0,
                 scale:this.scale,
                 variation:this.variation,
             }

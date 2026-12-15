@@ -326,3 +326,22 @@ export interface LootAditional{
 }
 
 export type LootTable<A=LootAditional>=LootTableBase<A>
+
+export enum MinimapObjectType{
+    Obstacle=1,
+    Building,
+    Region
+}
+export type MinimapObject={
+    type:MinimapObjectType.Obstacle
+    position:Vec2
+    rotation:number
+    scale:number
+    variation:number
+}|{
+    type:MinimapObjectType.Building
+}|{
+    type:MinimapObjectType.Region
+    name:string
+    position:Vec2
+}

@@ -191,10 +191,6 @@ export interface TerrainShapeDef {
 
     floors:TerrainLayerDef[]
 }
-export interface MapRegion{
-    name:string
-    position:Vec2
-}
 export interface MapBiomeDef{
     skin?:string
     skin_chance?:number

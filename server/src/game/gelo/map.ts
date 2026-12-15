@@ -1,8 +1,8 @@
 import { CircleCollider2D, Collider2D, gel_events, GELComponent, Orientation, Polygon2D, PolygonCollider2D, random, Rect, RectCollider2D, SeededRandom, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { MapDef, MapObjectGeneration, MapStructureDef } from "../maps/base.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
-import { gelo_instance_type, Layers, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
-import { FloorType, generate_terrain_shape, type MapBiomeDef, type MapRegion, River, TerrainManager } from "common/scripts/others/terrain.ts";
+import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
+import { FloorType, generate_terrain_shape, type MapBiomeDef, River, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GELONet, SimulatedGELO, SimulatedObject, SimulatedScene } from "../main/base.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { type StaticBody } from "../objects/static_body/static_body.ts";
@@ -27,7 +27,13 @@ export type SI_GameMap=SimulatedGELO&{
     seed:number
     size:Vec2
     biome:MapBiomeDef
-    regions:MapRegion[]
+
+    minimap?:{
+        id:Record<number,MinimapObject>
+        list:MinimapObject[]
+    }
+    rivers:River[]
+    structures:MapStructure[]
 
     default_layer:number
     default_floor:FloorType
@@ -38,9 +44,6 @@ export type SI_GameMap=SimulatedGELO&{
     default_spawn_mode:SpawnMode
 
     random:SeededRandom
-
-    rivers:River[]
-    structures:MapStructure[]
 
     clamp_collider(position:Vec2,col:Collider2D):Vec2
     clamp(v:Vec2):void
@@ -73,7 +76,6 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.terrain=new TerrainManager()
             this.seed=0
             this.size=v2.zero()
-            this.regions=[]
             this.default_layer=Layers.Normal
             this.default_floor=FloorType.Void
             this.biome={floors:{},musics:[],textures:[]}
@@ -84,12 +86,12 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.structures=[]
         },
         [gel_events.net_encode](stream:Stream){
+            stream.write_boolean_group(this.minimap!==undefined)
             stream.write_uint32(this.seed)
             stream.write_pos2(this.size)
             stream.write_uint8(this.default_floor)
             stream.write_int8(this.default_layer)
             stream.write_any(this.biome,2,2)
-            stream.write_any(this.regions,2,2)
             stream.write_array(this.terrain.floors,(f)=>{
                 stream.write_uint8(f.type)
                 stream.write_int8(f.layer)
@@ -97,6 +99,28 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 if(f.tint!==undefined)stream.write_uint32(f.tint)
                 stream.write_collider(f.hb)
             },3)
+            if(this.minimap!==undefined){
+                stream.write_array([...Object.values(this.minimap.id),...this.minimap.list],(v)=>{
+                    stream.write_uint8(v.type)
+                    switch(v.type){
+                        case MinimapObjectType.Obstacle:{
+                            stream.write_pos2(v.position)
+                            stream.write_float32(v.rotation)
+                            stream.write_float32(v.scale)
+                            stream.write_uint8(v.variation)
+                            break
+                        }
+                        case MinimapObjectType.Building:{
+                            break
+                        }
+                        case MinimapObjectType.Region:{
+                            stream.write_pos2(v.position)
+                            stream.write_string_sized(v.name,1)
+                            break
+                        }
+                    }
+                })
+            }
         },
     },
     methods:{
@@ -178,7 +202,6 @@ export const si_gamemap:GELComponent<SI_GameMap>={
             this.terrain.clear()
             this.rivers.length=0
             this.structures.length=0
-            this.regions.length=0
             this.seed=seed
             const random=new SeededRandom(definition.seed??seed)
             this.random=random
@@ -361,7 +384,7 @@ export const si_gamemap:GELComponent<SI_GameMap>={
                 circle_col:circle_hb,
             }
             this.structures.push(struct)
-            if(def.region)this.regions.push({name:def.region.name,position:v2.add(def.region.position,position)})
+            if(def.region&&this.minimap)this.minimap.list.push({type:MinimapObjectType.Region,name:def.region.name,position:v2.add(def.region.position,position)})
         },
         generate_structure_after(struct:MapStructure){
             for(const spawn of struct.def.spawn??[]){

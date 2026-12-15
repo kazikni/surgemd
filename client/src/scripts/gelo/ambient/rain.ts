@@ -1,4 +1,4 @@
-import { Angle, ColorM, FrameDef, gel_events, GELComponent, Numeric, ParticlesEmitter2D, random, Random1, Stream, v2, v2m } from "common/engine/core.ts";
+import { Angle, ColorM, ease, FrameDef, gel_events, GELComponent, Numeric, ParticlesEmitter2D, random, Random1, Stream, v2, v2m } from "common/engine/core.ts";
 import { ABParticle2D, ClientParticle2D, RainParticle2D, SoundController, Sprite2D } from "common/engine/web.ts";
 import { gelo_instance_type, Layers, zIndexes } from "common/scripts/others/constants.ts";
 import { type GameGELO, type GameScene } from "../../main/gel.ts";
@@ -184,7 +184,7 @@ export const cc_rain:GELComponent<CC_Rain>={
             if(this.active){
                 const len=v2.len(this.scene.camera.size)
                 this.rain_emitter.limit=this.rain*11*len
-                this.fog_emitter.limit=this.rain*1.5*len
+                this.fog_emitter.limit=ease.sexticIn(this.rain)*1.5*len
 
                 const sound=this.active?this.ambience_sound(this.thunder_storm):""
                 if(sound!==this.sound){

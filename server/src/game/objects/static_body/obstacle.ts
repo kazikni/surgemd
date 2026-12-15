@@ -1,7 +1,7 @@
 import { type DamageParams } from "../projectile/projectile.ts";
 import { Angle, CircleCollider2D, Numeric, Orientation, random, RotationMode, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
-import { LootData, object_instance_type } from "common/scripts/others/constants.ts";
+import { LootData, MinimapObjectType, object_instance_type } from "common/scripts/others/constants.ts";
 import { type Inventory } from "../human/inventory/inventory.ts";
 import { type Human } from "../human/human.ts";
 import { type Loot } from "../loot.ts"
@@ -148,6 +148,20 @@ export class Obstacle extends StaticBody{
 
         this.reset_scale()
         this.load_loot()
+
+        if(this.scene.map.minimap){
+            this.scene.map.minimap.id[this.id]={
+                type:MinimapObjectType.Obstacle,
+                position:this.position,
+                rotation:this.rotation,
+                scale:this.scale,
+                variation:this.variation,
+            }
+        }
+    }
+
+    on_destroy(){
+        if(this.scene.map.minimap?.id?.[this.id])delete this.scene.map.minimap.id[this.id]
     }
     set_position(position:Vec2):void{
         this.position=position

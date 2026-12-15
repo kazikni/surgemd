@@ -1,7 +1,7 @@
 import { Graphics2D, Grid2D } from "common/engine/web.ts";
 import { ColorM, gel_events, GELComponent, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { gelo_instance_type, Layers, zIndexes } from "common/scripts/others/constants.ts";
-import { Floor, Floors, FloorType, type MapBiomeDef, type MapRegion, TerrainManager } from "common/scripts/others/terrain.ts";
+import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, zIndexes } from "common/scripts/others/constants.ts";
+import { Floor, Floors, FloorType, type MapBiomeDef, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../main/gel.ts";
 
 export interface CC_GameMapConfig{
@@ -10,7 +10,6 @@ export interface CC_GameMapConfig{
     default_layer?:number
     default_floor?:FloorType
     biome?:MapBiomeDef
-    regions?:MapRegion[]
     terrain?:Floor[]
 }
 export type CC_GameMap=GameGELO&{
@@ -18,7 +17,10 @@ export type CC_GameMap=GameGELO&{
     seed:number
     size:Vec2
     biome:MapBiomeDef
-    regions:MapRegion[]
+    minimap:{
+        enabled:boolean
+        canvas:HTMLCanvasElement
+    }
 
     default_layer:number
     default_floor:FloorType
@@ -28,6 +30,8 @@ export type CC_GameMap=GameGELO&{
 
     set_map(config:CC_GameMapConfig):void
     draw_terrain():void
+
+    draw_minimap(objects:MinimapObject[]):void
 }
 
 export const cc_gamemap:GELComponent<CC_GameMap>={
@@ -44,13 +48,16 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.grid_gfx.stroke=ColorM.rgba(0,0,0,25)
             this.grid_gfx.zIndex=zIndexes.Grid
             this.grid_gfx.layer=Layers.Normal
+            this.minimap={
+                enabled:false,
+                canvas:document.createElement("canvas")
+            }
 
             this.seed=0
             this.size=v2.zero()
             this.default_layer=Layers.Normal
             this.default_floor=FloorType.Void
             this.biome={floors:{},musics:[],textures:[]}
-            this.regions=[]
         },
 
         [gel_events.registry]:function(){
@@ -91,13 +98,13 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
         },
 
         [gel_events.net_decode](stream:Stream){
+            const [minimap_enabled]=stream.read_boolean_group()
             this.seed=stream.read_uint32()
             this.size=stream.read_pos2()
             this.default_floor=stream.read_uint8()
             this.default_layer=stream.read_int8()
             this.grid_gfx.layer=this.default_layer
             this.biome=stream.read_any(2,2)
-            this.regions=stream.read_any(2,2)??[]
             this.terrain.clear()
             stream.read_array(()=>{
                 const type=stream.read_uint8()
@@ -108,6 +115,35 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
                 this.terrain.add_floor({type,layer,smooth,visible,tint,hb})
             },3)
             this.draw_terrain()
+            this.minimap.enabled=minimap_enabled
+            if(minimap_enabled){
+                const objects:MinimapObject[]=stream.read_array(()=>{
+                    const type=stream.read_uint8()
+                    switch(type){
+                        case MinimapObjectType.Obstacle:{
+                            return {
+                                type,
+                                position:stream.read_pos2(),
+                                rotation:stream.read_float32(),
+                                scale:stream.read_float32(),
+                                variation:stream.read_uint8()
+                            }
+                        }
+                        case MinimapObjectType.Building:{
+                            return {type}
+                        }
+                        case MinimapObjectType.Region:{
+                            return {
+                                type,
+                                position:stream.read_pos2(),
+                                name:stream.read_string_sized(1)
+                            }
+                        }
+                    }
+                    return {type:0}
+                }) as MinimapObject[]
+                this.draw_minimap(objects)
+            }
         },
     },
 
@@ -119,7 +155,6 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
             this.default_floor=FloorType.Void
             this.grid_gfx.layer=this.default_layer
             this.biome={floors:{},musics:[],textures:[]}
-            this.regions=config.regions??[]
 
             this.terrain.clear()
             for(const f of config.terrain??[]){

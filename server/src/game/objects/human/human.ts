@@ -18,7 +18,6 @@ import { decode_visual, encode_visual, type HumanVisual } from "common/scripts/n
 import { SimObject } from "../../main/base.ts";
 import { MovingBody } from "../moving_body.ts";
 import { human_events } from "./events.ts";
-import { type HumanScript } from "./script.ts";
 import { ScopeDef } from "common/scripts/definitions/items/scopes.ts";
 import { type SyncedParticle } from "../synced_particle.ts";
 import { HumanInventoryLayout } from "./inventory/layouts.ts";
@@ -113,8 +112,6 @@ export class Human extends MovingBody implements InventoryOwner{
 
     animations:HumanAnimation[]=[]
 
-    script?:HumanScript
-
     constructor(){
         super()
         this.object_type=ObjectType.Human
@@ -145,9 +142,6 @@ export class Human extends MovingBody implements InventoryOwner{
         this.inventory.initialize(args.inventory_loadout??HumanInventoryLayout())
         this.inventory.hold_ammo=this.scene.mode.rules.humans.hold_ammo
     }
-    on_destroy(){
-        this.set_script(undefined)
-    }
 
     get_modifier(name:string):number{
         return (this.modifiers[name]??1)*(this.scene.mode.rules.humans.modifiers[name]??1)
@@ -168,8 +162,6 @@ export class Human extends MovingBody implements InventoryOwner{
 
     on_tick(dt:number){
         if(this.dead)return
-        this.script?.tick(dt)
-        this.controlled=this.script!==undefined&&this.script.take_control
 
         this.inventory.emit_event("tick",dt)
         this.inventory.update(dt)
@@ -442,10 +434,9 @@ export class Human extends MovingBody implements InventoryOwner{
     }
 
     can_interact(_user:Human):boolean{
-        return !this.dead&&!this.destroyed&&this.script?.interactable===true
+        return !this.dead
     }
-    on_interact(user:Human){
-        this.script?.on_interact(user)
+    on_interact(_user:Human){
     }
 
     get_reflect_collider():Collider2D|undefined{
@@ -498,7 +489,6 @@ export class Human extends MovingBody implements InventoryOwner{
             this.scene.add_object(this.scene.make_object(object_instance_type.damage_splash),this.layer,undefined,{owner:params.owner,victim:this,count:health_damage,position:params.position,critical:params.critical})
         }
         this.emit_event(human_events.damaged,params,health_damage,shield_damage)
-        this.script?.on_damaged(params,health_damage)
         this.boost.def.se?.on_hitted?.(this)
         this.inventory.emit_event("damage",{params,player:this})
 
@@ -521,7 +511,6 @@ export class Human extends MovingBody implements InventoryOwner{
         const fist=this.inventory.hand_slots[0]
         if(fist)this.inventory.set_hand(fist.index)
         this.set_dirty_full()
-        this.script?.on_knocked(params)
         this.emit_event(human_events.knocked,params)
         this.scene.mode.on_human_knocked(this,params)
     }
@@ -550,11 +539,6 @@ export class Human extends MovingBody implements InventoryOwner{
         this.actions.cancel()
         this.animations.push({type:HumanAnimationType.Die})
         this.stop_momentary(false)
-        const script=this.script
-        if(script){
-            script.on_die(params)
-            if(this.script===script)this.set_script(undefined)
-        }
         this.set_dirty_full()
         ;(params.owner as Human|undefined)?.inventory?.emit_event("kill",{...params,owner:params.owner})
         this.emit_event(human_events.die,params)
@@ -638,14 +622,6 @@ export class Human extends MovingBody implements InventoryOwner{
         return true
     }
 
-    set_script(script?:HumanScript){
-        const old=this.script
-        if(old===script)return
-        this.script=script
-        this.controlled=script?.take_control===true
-        old?.stop()
-        script?.start(this)
-    }
     override push(speed:number,direction:number){
         v2m.add(this.secondary_velocity,this.secondary_velocity,v2.from_RadAngle(direction,speed))
     }

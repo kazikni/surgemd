@@ -4,6 +4,7 @@ import { si_deadzone } from "../gelo/deadzone.ts";
 import { si_rain, si_snow_rain } from "../gelo/ambient/rain.ts";
 import { si_gamemap, type SI_GameMap } from "../gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
+import { PlayersManager } from "../players/players.ts";
 import { Loot } from "../objects/loot.ts";
 import { Human } from "../objects/human/human.ts";
 import { Bullet } from "../objects/projectile/bullet.ts";
@@ -68,6 +69,7 @@ export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements
     declare app:SimApplication
     map!:SI_GameMap&ServerGELO
     mode!:ModeManager<any,any>
+    players:PlayersManager<any>=new PlayersManager()
 
     defs:SimulationDefs
 

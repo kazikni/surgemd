@@ -4,6 +4,7 @@ import { gelo_instance_type, Layers, MinimapObject, MinimapObjectType, zIndexes 
 import { Floor, Floors, FloorType, type MapBiomeDef, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../main/gel.ts";
 import { GetObstacleBaseFrame } from "../objects/static_body/obstacle.ts";
+import { MinimapLayer } from "../ui/minimap.ts";
 
 export const MINIMAP_METER_SIZE=10
 export const MINIMAP_TILE_SIZE=2048
@@ -37,6 +38,7 @@ export type CC_GameMap=GameGELO&{
             meter2map:number
             map2meter:number
         }
+        layer:MinimapLayer
     }
 
     default_layer:number
@@ -81,6 +83,26 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
                     meter2map:1,
                     map2meter:1
                 },
+                layer:{
+                    zIndex:0,
+                    draw:(ctx,ui)=>{
+                        const minimap=this.minimap
+                        const tile=minimap.conv.map2meter
+                        ctx.fillStyle=ColorM.number2hex(this.biome.floors[FloorType.Void]??Floors[FloorType.Void].default_color)
+                        ctx.fillRect(ui.view.min.x,ui.view.min.y,ui.view.max.x-ui.view.min.x,ui.view.max.y-ui.view.min.y)
+                        const x0=Math.max(0,Math.floor(ui.view.min.x/tile))
+                        const y0=Math.max(0,Math.floor(ui.view.min.y/tile))
+                        const x1=Math.min(minimap.tiles.x-1,Math.floor(ui.view.max.x/tile))
+                        const y1=Math.min(minimap.tiles.y-1,Math.floor(ui.view.max.y/tile))
+                        for(let y=y0;y<=y1;y++){
+                            for(let x=x0;x<=x1;x++){
+                                const image=minimap.images[hash.hash_2d(x,y)]
+                                if(!image)continue
+                                ctx.drawImage(image,x*tile,y*tile,image.naturalWidth*minimap.conv.pixel2meter,image.naturalHeight*minimap.conv.pixel2meter)
+                            }
+                        }
+                    }
+                }
             }
 
             this.seed=0
@@ -92,10 +114,12 @@ export const cc_gamemap:GELComponent<CC_GameMap>={
 
         [gel_events.registry]:function(){
             this.scene.camera.add_object(this.grid_gfx)
+            this.scene.minimap?.add_layer?.(this.minimap.layer)
         },
 
         [gel_events.unregistry]:function(){
             this.grid_gfx.destroy()
+            this.scene.minimap?.remove_layer?.(this.minimap.layer)
 
             for(const key in this.terrain_gfx){
                 this.terrain_gfx[key].destroy()

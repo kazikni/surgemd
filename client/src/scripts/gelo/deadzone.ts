@@ -2,6 +2,7 @@ import { CircleCollider2D, Color, ColorM, ease, gel_events, GELComponent, model2
 import { Graphics2D, Sound, SoundController } from "common/engine/web.ts";
 import { DeadzoneState, gelo_instance_type, zIndexes } from "common/scripts/others/constants.ts";
 import { GameGELO } from "../main/gel.ts";
+import { MinimapLayer } from "../ui/minimap.ts";
 
 export type CC_Deadzone = GameGELO & {
     collider: CircleCollider2D
@@ -25,6 +26,8 @@ export type CC_Deadzone = GameGELO & {
     v_old_radius?: number
     v_old_position?: Vec2
     v_old_state?: DeadzoneState
+
+    minimap_layer: MinimapLayer
 }
 
 export const cc_deadzone: GELComponent<CC_Deadzone> = {
@@ -45,6 +48,30 @@ export const cc_deadzone: GELComponent<CC_Deadzone> = {
             this.sprite.zIndex = zIndexes.Deadzone
 
             this.color = ColorM.hex("#21f2")
+
+            this.minimap_layer={
+                zIndex:10,
+                draw:(ctx,ui)=>{
+                    if(this.state===DeadzoneState.Deenabled)return
+                    const color=ColorM.rgba2hex(this.color)
+                    ctx.beginPath()
+                    ctx.rect(ui.view.min.x,ui.view.min.y,ui.view.max.x-ui.view.min.x,ui.view.max.y-ui.view.min.y)
+                    ctx.arc(this.position.x,this.position.y,Math.max(this.radius,0),0,Math.PI*2,true)
+                    ctx.fillStyle=color
+                    ctx.fill("evenodd")
+
+                    ctx.lineWidth=ui.px(2)
+                    ctx.beginPath()
+                    ctx.arc(this.position.x,this.position.y,Math.max(this.radius,0),0,Math.PI*2)
+                    ctx.strokeStyle=color.substring(0,7)
+                    ctx.stroke()
+
+                    ctx.beginPath()
+                    ctx.arc(this.new_position.x,this.new_position.y,Math.max(this.new_radius,0),0,Math.PI*2)
+                    ctx.strokeStyle="#ffffff88"
+                    ctx.stroke()
+                }
+            }
         },
 
         [gel_events.registry]: function () {
@@ -56,8 +83,13 @@ export const cc_deadzone: GELComponent<CC_Deadzone> = {
             this.ambience_sound = this.app.resources.get_sound("deadzone_ambience")
 
             this.set_current(DeadzoneState.Deenabled, v2(0, 0), 10)
+            this.scene.minimap?.add_layer?.(this.minimap_layer)
         },
-
+        [gel_events.unregistry]: function () {
+            this.sprite.destroy()
+            this.ambience_controller.destroyed = true
+            this.scene.minimap?.remove_layer?.(this.minimap_layer)
+        },
         [gel_events.net_decode](stream:Stream){
             const state=stream.read_uint8() as DeadzoneState
             const position=stream.read_pos2()
@@ -67,12 +99,6 @@ export const cc_deadzone: GELComponent<CC_Deadzone> = {
             this.timer=stream.read_float32()
             this.set_current(state,position,radius)
         },
-
-        [gel_events.unregistry]: function () {
-            this.sprite.destroy()
-            this.ambience_controller.destroyed = true
-        },
-
         [gel_events.tick]: function (_dt: number) {
             this.sprite.position = this.position
 

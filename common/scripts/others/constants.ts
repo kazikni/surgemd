@@ -277,31 +277,6 @@ export interface ObstacleVisualData{
     skin:number
     variation:number
 }
-export enum ScoreApplyerType{
-    Kill,
-    BounceKill,
-    LeaderKill,
-    Win,
-    Rank,
-    DamageTaken,
-    DamageDealth,
-}
-export type ScoreApplyer={
-    type:number
-    amount:number
-    multiplier:number
-}
-export interface HumanStatus{
-    damage:number
-    damage_taken:number
-    kills:number
-    score:number
-}
-export interface PlayerStatus extends HumanStatus{
-    id:number
-    time_alive:number
-    score_applyer:ScoreApplyer[]
-}
 export interface LootData{
     count:number
     item:GameItem

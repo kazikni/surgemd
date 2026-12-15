@@ -6,14 +6,14 @@ import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type DeadzoneConfig, DefaultDeadzone, type SI_Deadzone } from "../gelo/deadzone.ts";
 import { SI_GameMap } from "../gelo/map.ts";
 import { type Human } from "../objects/human/human.ts";
-import { DefaultPlayerStatus, ModeManager, type Player, type PlayerStatus } from "./mode_manager.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
 import { ServerGELO } from "../main/scene.ts";
 import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
+import { ModeManager } from "./mode_manager.ts";
+import { DefaultPlayerStatus, Player, PlayerStatus } from "../players/players.ts";
 
 export interface BattleRoyaleSettings{
     join_time?:number
-    min_players?:number
     teams?:number
     group_size?:number
     group_spawn?:boolean
@@ -64,12 +64,10 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
     override can_join():boolean{
         if(!super.can_join())return false
         const limit=this.settings.players?.limit
-        return limit===undefined||this.players.living().length<limit
+        return limit===undefined||this.scene.players.living().length<limit
     }
     override can_start():boolean{
-        const min=this.settings.min_players??2
-        if(this.players.living().length<min)return false
-        return min<=1||this.get_living_sides().size>1
+        return this.get_living_sides().size>1
     }
     override on_player_disconnect(p:Player<BattleRoyaleStatus>){
         if(!this.started)super.on_player_disconnect(p)
@@ -139,8 +137,8 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         membership(this.groups)
     }
     override on_human_die(h:Human,params:DamageParams){
-        const p=this.players.of(h)
-        if(p)p.status.rank=this.players.living().length+1
+        const p=this.scene.players.of(h)
+        if(p)p.status.rank=this.scene.players.living().length+1
         super.on_human_die(h,params)
         this.groups?.of(h)?.clear_knocked()
         this.teams?.of(h)?.clear_knocked()
@@ -203,7 +201,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
     }
     get_living_sides():Map<object,Player<BattleRoyaleStatus>[]>{
         const sides=new Map<object,Player<BattleRoyaleStatus>[]>()
-        for(const p of this.players.living()){
+        for(const p of this.scene.players.living()){
             const side:object=this.get_side(p.human!)??p
             if(!sides.has(side))sides.set(side,[])
             sides.get(side)!.push(p)

@@ -19,7 +19,7 @@ export const DefaultRain:RainConfig={
     rain_cycle:1,
     rain_lerp_speed:1,
     rain_stop_chance:0.2,
-    rain_chance:1,
+    rain_chance:0.01,
 }
 export const DefaultSnowRain:RainConfig={
     ...DefaultRain,

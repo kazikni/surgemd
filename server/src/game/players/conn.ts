@@ -1,14 +1,75 @@
-import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../objects/human/human.ts";
-import { PlayerConn } from "./player_conn.ts";
 import { type InputPacket } from "common/scripts/net/input_packet.ts";
-import { type JoinPacket } from "common/scripts/net/main_packet.ts";
+import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
+import { mode_events, type ModeManager, type Player } from "../modes/mode_manager.ts";
 
 export const PlayerViewSize=v2(26,16)
+
+
+export abstract class PlayerConn{
+    private static _next_id=1
+
+    id:number
+    human?:Human
+    join?:JoinData
+
+    connected:boolean=true
+    is_bot:boolean=false
+    spectating:boolean=false
+
+    constructor(id?:number){
+        this.id=id??PlayerConn._next_id++
+    }
+
+    get name():string{
+        return this.join?.name??""
+    }
+
+    set_human(human?:Human){
+        this.human=human
+        this.spectating=false
+    }
+    spectate(human?:Human){
+        this.human=human
+        this.spectating=true
+    }
+
+    tick(_dt:number):void{}
+
+    disconnect(){
+        if(!this.connected)return
+        this.connected=false
+    }
+
+    on_encode_self(stream:Stream,full:boolean){
+        if(!this.human)return
+        const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
+        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors)
+        stream.write_float32(this.human.zoom)
+
+        stream.write_uint16(Math.round(this.human.health.value))
+        stream.write_uint16(Math.round(this.human.health.max))
+
+        stream.write_uint8(this.human.boost.def.id_number!)
+        stream.write_uint16(Math.round(this.human.boost.value))
+        stream.write_uint16(Math.round(this.human.boost.max))
+
+        if(this.human.actions.dirty&&this.human.actions.current_action!==undefined)stream.write_float32(this.human.actions.current_delay)
+
+        if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
+        this.human.inventory.encode_self(stream,full)
+    }
+}
+
+export class LocalPlayerConn extends PlayerConn{
+    constructor(id?:number){
+        super(id)
+    }
+}
 
 export class NetPlayerConn extends PlayerConn{
     game:Game
@@ -33,13 +94,6 @@ export class NetPlayerConn extends PlayerConn{
         super.set_human(human)
         this.full=true
     }
-    override on_human_die(_params: DamageParams): void {
-        this.spectating=true
-    }
-    override on_game_finish(win: boolean): void {
-        this.client.emit("game_over",{win})
-    }
-
     net_update(geloc:GELOEncoder<ServerGELO>,general_stream?:Stream){
         if(!this.client.opened)return
         const sim=this.game.sim
@@ -139,11 +193,24 @@ export class NetPlayerManager{
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(conn.human)console.log(`[GAME-${game.id}] ${conn.human.name} Disconnected`)
             this.conns.delete(client.ID)
+            game.sim.mode.disconnect(conn)
             conn.disconnect()
         })
 
         this.start_encode()
         if(this.start_stream)client.send_stream(this.start_stream)
+    }
+    bind_mode(mode:ModeManager<any,any>){
+        mode.signals.on(mode_events.human_die,(h:Human)=>{
+            for(const conn of this.conns.values()){
+                if(conn.human===h)conn.spectating=true
+            }
+        })
+        mode.signals.on(mode_events.finish,(winners:Player<any>[])=>{
+            for(const conn of this.conns.values()){
+                conn.client.emit("game_over",{win:winners.some((w)=>w.conn===conn)})
+            }
+        })
     }
     start_encode(){
         if(this.start_stream)this.start_stream.clear()

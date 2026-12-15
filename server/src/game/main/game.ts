@@ -6,7 +6,7 @@ import { type SimApplication } from "./base.ts";
 import { mode_events } from "../modes/mode_manager.ts";
 import { setup_game_scene } from "../modes/modes.ts";
 import { simulation_defs, SimulationDefs, SimulationScene } from "./scene.ts";
-import { NetPlayerManager } from "../players/net_player_conn.ts";
+import { NetPlayerManager } from "../players/conn.ts";
 
 export interface GameData extends GameDataBase{
     initialized:boolean
@@ -61,6 +61,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
         this.definitions.reset()
 
         const mode=await setup_game_scene(this.sim,game_config)
+        this.players.bind_mode(mode)
 
         mode.signals.on(mode_events.closed,()=>{
             console.log(`[GAME-${this.id}] Closed`)
@@ -85,7 +86,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
             finished:!!mode&&mode.finished,
             closed:!mode||mode.closed,
             can_join:initialized&&this.running&&mode.can_connect(),
-            living_count:mode?mode.get_living_count():0,
+            living_count:this.sim.players.living().length,
         }
     }
     update_data(force:boolean=false){

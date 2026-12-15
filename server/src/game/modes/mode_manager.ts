@@ -1,15 +1,15 @@
 import { type DamageParams } from "../objects/projectile/projectile.ts";
 import { cloneDeep, LootTableGetItemCallback, LootTablesManager, SignalManager, Stream, Vec2 } from "common/engine/core.ts";
-import { type LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type JoinData } from "common/scripts/net/main_packet.ts";
 import { GameConstants, Layers, object_instance_type, Spawn, type SpawnMode, type LootAditional, type LootData, type LootSetting, type LootTable } from "common/scripts/others/constants.ts";
 import { loot_table_get_item } from "common/scripts/others/functions.ts";
 import { type SimObject, type SimApplication, type SimulatedScene } from "../main/base.ts";
 import { human_events } from "../objects/human/events.ts";
 import { type Human } from "../objects/human/human.ts";
-import { type PlayerConn } from "../players/player_conn.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
+import { type PlayerConn } from "../players/conn.ts";
+import { DefaultHumanLoadout, Player, PlayerStatus } from "../players/players.ts";
 
 export const mode_events={
     map_generated:"map_generated",
@@ -26,93 +26,6 @@ export const mode_events={
     finish:"finish",
     closed:"closed",
 } as const
-
-export interface PlayerStatus{
-    kills:number
-    deaths:number
-    damage:number
-    damage_taken:number
-    score:number
-    time_alive:number
-}
-export function DefaultPlayerStatus():PlayerStatus{
-    return {kills:0,deaths:0,damage:0,damage_taken:0,score:0,time_alive:0}
-}
-
-export const DefaultHumanLoadout:LoadoutPreset={
-    body:"body_1",
-    body_tint:0xf0a93f,
-    hair:"hair_1",
-    hair_tint:0x222222,
-    eyes:"eyes_1",
-    shirt:"blue_shirt",
-    legs:"blue_jeans_pants",
-    foot:"black_shoes",
-}
-
-export class Player<S extends object=PlayerStatus>{
-    human?:Human
-    name:string=""
-    join?:JoinData
-    connected:boolean=true
-    constructor(public conn:PlayerConn,public status:S){}
-    get id():number{
-        return this.conn.id
-    }
-    get is_bot():boolean{
-        return this.conn.is_bot
-    }
-    get alive():boolean{
-        return this.human!==undefined&&!this.human.dead&&!this.human.destroyed
-    }
-}
-
-export class PlayersManager<S extends object=PlayerStatus>{
-    players=new Map<number,Player<S>>()
-    by_human=new Map<number,Player<S>>()
-
-    get count():number{
-        return this.players.size
-    }
-    add(p:Player<S>){
-        this.players.set(p.id,p)
-        if(p.human)this.by_human.set(p.human.id,p)
-    }
-    remove(p:Player<S>){
-        this.players.delete(p.id)
-        if(p.human&&this.by_human.get(p.human.id)===p)this.by_human.delete(p.human.id)
-    }
-    get(id:number):Player<S>|undefined{
-        return this.players.get(id)
-    }
-    of(h:Human|number):Player<S>|undefined{
-        return this.by_human.get(typeof h==="number"?h:h.id)
-    }
-    set_human(p:Player<S>,h?:Human){
-        if(p.human&&this.by_human.get(p.human.id)===p)this.by_human.delete(p.human.id)
-        p.human=h
-        if(h)this.by_human.set(h.id,p)
-        p.conn.set_human(h)
-    }
-    list():Player<S>[]{
-        return [...this.players.values()]
-    }
-    living():Player<S>[]{
-        return this.list().filter((p)=>p.alive)
-    }
-    connected():Player<S>[]{
-        return this.list().filter((p)=>p.connected)
-    }
-    clear(){
-        this.players.clear()
-        this.by_human.clear()
-    }
-    add_status(p:Player<S>|undefined,key:string,amount:number){
-        if(!p)return
-        const s=p.status as Record<string,unknown>
-        if(typeof s[key]==="number")s[key]=(s[key] as number)+amount
-    }
-}
 
 export interface GameRules{
     auto_start:boolean
@@ -147,7 +60,6 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
     rules:GameRules
 
     loot_tables:LootTablesManager<LootData,LootAditional,LootSetting>
-    players:PlayersManager<S>=new PlayersManager<S>()
 
     spawn_mode:SpawnMode=Spawn.grass
     spawn_layer:number=Layers.Normal
@@ -224,7 +136,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         return this.open
     }
     can_start():boolean{
-        return this.players.connected().length>0
+        return this.scene.players.connected().length>0
     }
 
     can_knock(h:Human):boolean{
@@ -234,10 +146,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         return false
     }
     is_player(h:Human):boolean{
-        return this.players.of(h)!==undefined
-    }
-    get_living_count():number{
-        return this.players.living().length
+        return this.scene.players.of(h)!==undefined
     }
 
     get_spawn_position(h:Human):Vec2|undefined{
@@ -245,18 +154,17 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
     }
 
     connect(conn:PlayerConn):Player<S>|undefined{
-        const old=this.players.get(conn.id)
+        const old=this.scene.players.get(conn.id)
         if(old)return old
         if(!this.can_connect())return undefined
-        conn.mode=this
         const p=new Player<S>(conn,this.create_status())
-        this.players.add(p)
+        this.scene.players.add(p)
         this.on_player_connect(p)
         this.signals.emit(mode_events.player_connect,p)
         return p
     }
     disconnect(conn:PlayerConn){
-        const p=this.players.get(conn.id)
+        const p=this.scene.players.get(conn.id)
         if(!p||!p.connected)return
         p.connected=false
         conn.connected=false
@@ -268,16 +176,16 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         const p=this.connect(conn)
         if(!p||p.alive||!this.can_join())return undefined
         p.join=data
-        p.name=data.name.length>0?data.name:`${GameConstants.player.defaultName}#${this.players.count}`
+        p.name=data.name.length>0?data.name:`${GameConstants.player.defaultName}#${this.scene.players.count}`
         this.on_player_join(p)
         const h=this.spawn_player(p)
         this.signals.emit(mode_events.player_join,p)
         return h
     }
-    leave(p:Player<S>){
+    leave(p:Player<S>){ 
         const h=p.human
-        this.players.set_human(p,undefined)
-        this.players.remove(p)
+        this.scene.players.set_human(p,undefined)
+        this.scene.players.remove(p)
         if(h){
             if(!h.destroyed)h.destroy()
         }
@@ -289,10 +197,10 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
             name:p.name,
             loadout:p.join?.loadout??DefaultHumanLoadout,
         }) as Human
-        this.players.set_human(p,h)
+        this.scene.players.set_human(p,h)
         h.on(human_events.damaged,(params:DamageParams,health_damage:number)=>{
-            this.players.add_status(p,"damage_taken",health_damage)
-            if(params.owner&&params.owner.id!==h.id)this.players.add_status(this.players.of(params.owner.id),"damage",health_damage)
+            this.scene.players.add_status(p,"damage_taken",health_damage)
+            if(params.owner&&params.owner.id!==h.id)this.scene.players.add_status(this.scene.players.of(params.owner.id),"damage",health_damage)
         })
         this.on_player_spawn(p,h)
         this.signals.emit(mode_events.player_spawn,p,h)
@@ -304,13 +212,13 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
     respawn_player(p:Player<S>,delay:number=0){
         const run=()=>{
             if(this.destroyed)return
-            if(!this.players.get(p.id)||this.finished)return
+            if(!this.scene.players.get(p.id)||this.finished)return
             const h=p.human
             if(h&&h.dead){
                 h.revive()
                 const pos=this.get_spawn_position(h)
                 if(pos)h.position=pos
-                this.players.set_human(p,h)
+                this.scene.players.set_human(p,h)
             }else if(!h){
                 this.spawn_player(p)
             }
@@ -329,20 +237,18 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
     on_player_respawn(_p:Player<S>){}
 
     on_human_knocked(h:Human,params:DamageParams){
-        this.players.of(h)?.conn.on_human_knocked(params)
         this.signals.emit(mode_events.human_knocked,h,params)
     }
     on_human_die(h:Human,params:DamageParams){
         if(this.rules.humans.drop_inventory&&h.drop_on_death_enabled)h.inventory?.drop_all()
-        const p=this.players.of(h)
-        const killer=params.owner&&params.owner.id!==h.id?this.players.of(params.owner.id):undefined
+        const p=this.scene.players.of(h)
+        const killer=params.owner&&params.owner.id!==h.id?this.scene.players.of(params.owner.id):undefined
         if(killer&&killer.human&&!this.is_ally(h,killer.human)){
-            this.players.add_status(killer,"kills",1)
-            this.players.add_status(killer,"score",this.rules.score.kill)
+            this.scene.players.add_status(killer,"kills",1)
+            this.scene.players.add_status(killer,"score",this.rules.score.kill)
         }
         if(p){
-            this.players.add_status(p,"deaths",1)
-            p.conn.on_human_die(params)
+            this.scene.players.add_status(p,"deaths",1)
         }
         this.signals.emit(mode_events.human_die,h,params)
         this.check_finish()
@@ -354,7 +260,6 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         if(!force&&!this.can_start())return
         this.started=true
         this.time=0
-        for(const p of this.players.list())p.conn.on_game_start()
         this.on_start()
         this.signals.emit(mode_events.start)
     }
@@ -371,21 +276,18 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         this.finished=true
         this.close()
         this.on_finish(winners)
-        for(const p of this.players.list()){
-            p.conn.on_game_finish(winners.includes(p))
-        }
         this.signals.emit(mode_events.finish,winners)
     }
     on_finish(winners:Player<S>[]){
-        for(const w of winners)this.players.add_status(w,"score",this.rules.score.win)
+        for(const w of winners)this.scene.players.add_status(w,"score",this.rules.score.win)
     }
 
     tick(dt:number){
         if(this.started&&!this.finished){
             this.time+=dt
-            for(const p of this.players.living())this.players.add_status(p,"time_alive",dt)
+            for(const p of this.scene.players.living())this.scene.players.add_status(p,"time_alive",dt)
         }
-        for(const p of this.players.list())p.conn.tick(dt)
+        for(const p of this.scene.players.list())p.conn.tick(dt)
         this.on_tick(dt)
         if(!this.started&&this.rules.auto_start&&this.can_start())this.start()
     }
@@ -395,7 +297,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
 
     destroy(){
         this.destroyed=true
-        this.players.clear()
+        this.scene.players.clear()
     }
 
     spawn_airdrop(position:Vec2,obstacle?:ObstacleDef){
@@ -422,7 +324,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
     encode_checkpoint(stream:Stream){
         stream.write_boolean_group(this.started,this.finished,this.closed)
         stream.write_float32(this.time)
-        stream.write_array(this.players.list(),(p)=>{
+        stream.write_array(this.scene.players.list(),(p)=>{
             stream.write_id(p.id)
             stream.write_id(p.human?.id??0)
             stream.write_string(p.name,1)
@@ -440,12 +342,12 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
             const human_id=stream.read_id()
             const name=stream.read_string(1)
             const status=stream.read_any(2,2) as S
-            const p=this.players.get(id)
+            const p=this.scene.players.get(id)
             if(!p)return
             p.name=name
             p.status=status
             const h=this.scene.objects.get_object(human_id) as Human|undefined
-            this.players.set_human(p,h)
+            this.scene.players.set_human(p,h)
         },2)
     }
 }

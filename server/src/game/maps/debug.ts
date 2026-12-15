@@ -5,7 +5,7 @@ import { FloorType, River, RiverDef } from "common/scripts/others/terrain.ts";
 import { BRMapDef } from "./base.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 import { NormalBiome, NormalMap } from "./normal.ts";
-import { DefaultHumanLoadout } from "../modes/mode_manager.ts";
+import { DefaultHumanLoadout } from "../players/players.ts";
 import { type Human } from "../objects/human/human.ts";
 import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { human_events } from "../objects/human/events.ts";

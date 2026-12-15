@@ -77,7 +77,7 @@ export class StaticBody extends GameObject{
             this.app.sounds.play(random.choose(sounds),{
                 position,
                 max_distance:12,
-                bus:"obstacles",
+                bus:"objects",
                 reverbs:this.scene.get_reverb(this.layer)
             })
         }

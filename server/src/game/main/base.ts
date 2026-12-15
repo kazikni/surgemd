@@ -3,6 +3,7 @@ import { type GameDefinition } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 import { ModeManager } from "../modes/mode_manager.ts";
 import { type DamageSplash } from "../objects/damage_splash.ts";
+import { type PlayersManager } from "../players/players.ts";
 
 export interface AmbientManager{
     get_river_force():number
@@ -19,6 +20,7 @@ export type SimulatedScene={
     app:SimApplication
     map:SI_GameMap
     mode:ModeManager<any,any>
+    players:PlayersManager<any>
     ambient?:AmbientManager
     damage_splashes:Record<number,DamageSplash[]>
     global_objects:Record<number,SimObject>

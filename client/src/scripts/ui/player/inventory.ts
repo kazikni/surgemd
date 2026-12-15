@@ -314,7 +314,7 @@ export class InventoryUI extends UIModule<Application>{
                 this.set_tooltip(el,def)
             }
             const span=el.children[1] as HTMLSpanElement
-            span.innerText=`${amounts[k]}${(def as {liquid?:boolean}).liquid?"L":""}`
+            span.innerText=`${Math.round(amounts[k])}${(def as {liquid?:boolean}).liquid?"L":""}`
             span.classList.toggle("item-maximized",amounts[k]>=inv.item_limit(def))
             this.aitems.appendChild(el)
         }

@@ -5,9 +5,10 @@ import { get_map_def } from "../maps/maps.ts";
 import { gelo_instance_type } from "common/scripts/others/constants.ts";
 import { type SI_GameMap } from "../gelo/map.ts";
 import { type Human } from "../objects/human/human.ts";
-import { DefaultPlayerStatus, ModeManager, type PlayerStatus } from "./mode_manager.ts";
+import { ModeManager } from "./mode_manager.ts";
 import { ServerGELO } from "../main/scene.ts";
 import { si_ambient, SI_Ambient } from "../gelo/ambient/ambient.ts";
+import { DefaultPlayerStatus, PlayerStatus } from "../players/players.ts";
 
 export interface DebugModeSettings{
     respawn_time?:number
@@ -29,7 +30,7 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
     override on_start(){
     }
     override can_start():boolean{
-        return this.players.count>0
+        return this.scene.players.count>0
     }
     override on_player_spawn(_p:unknown,h:Human){
         //h.play_momentary(HumanAnimations.getFromString("sit"),{force:true,duration:2})
@@ -37,7 +38,7 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
     }
     override on_human_die(h:Human,params:DamageParams){
         super.on_human_die(h,params)
-        const p=this.players.of(h)
+        const p=this.scene.players.of(h)
         if(p)this.respawn_player(p,this.settings.respawn_time??2)
     }
     override get_spawn_position(_h:Human):Vec2|undefined{

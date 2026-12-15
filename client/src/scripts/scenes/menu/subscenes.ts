@@ -1,9 +1,6 @@
 import { BaseGEL, ColorM, Numeric, random, Scene, SceneManager, sleep, v2 } from "common/engine/core.ts"
 import { HideElement, ShowElement } from "common/engine/web.ts"
 import { type MenuScene } from "./scene.ts"
-import { GameGELO, GameScene } from "../../main/gel.ts";
-import { cc_gamemap, CC_GameMap } from "../../gelo/map.ts";
-import { cc_human_name, CC_Human_Name, Human } from "../../objects/human/human.ts";
 import { LoadoutBodyDef, LoadoutEyesDef, LoadoutFootDef, LoadoutHairDef, LoadoutLegDef, LoadoutShirtDef } from "common/scripts/definitions/loadout/skins.ts";
 import { HumanAnimationType } from "common/scripts/others/constants.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
@@ -11,6 +8,9 @@ import { make_loadout_menu, MenuInitDefault } from "./def.ts";
 import { CBackgrounds, CFeaturedLinks, CSocialLinks, CTabs, CVersion } from "./components.ts";
 import { backgrounds } from "common/scripts/config/background_effect.ts";
 import { socials } from "../../main/config.ts";
+import { GameGELO, GameScene } from "../../instances/gel.ts";
+import { cc_human_name, CC_Human_Name, Human } from "../../instances/objects/human/human.ts";
+import { cc_gamemap, CC_GameMap } from "../../instances/gelo/map.ts";
 export class MenuSceneManager extends SceneManager<MenuSubScene>{
     overlay?:HTMLDivElement
     transitioning:boolean=false

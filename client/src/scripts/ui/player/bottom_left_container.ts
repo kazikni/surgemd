@@ -2,8 +2,8 @@ import { HideElement, ShowElement, UIModule } from "common/engine/web.ts";
 import { BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { Numeric } from "common/engine/core.ts";
 import { type Application } from "../../main/app.ts";
-import { SelfStateUpdate } from "../../objects/human/active_human.ts";
-import { ClientInventory } from "../../objects/human/inventory.ts";
+import { SelfStateUpdate } from "../../instances/objects/human/active_human.ts";
+import { ClientInventory } from "../../instances/objects/human/inventory.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { GunDef } from "common/scripts/definitions/items/guns.ts";
 

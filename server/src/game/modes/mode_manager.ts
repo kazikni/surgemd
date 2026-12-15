@@ -1,11 +1,11 @@
-import { type DamageParams } from "../objects/projectile/projectile.ts";
+import { type DamageParams } from "../instances/objects/projectile/projectile.ts";
 import { cloneDeep, LootTableGetItemCallback, LootTablesManager, SignalManager, Stream, Vec2 } from "common/engine/core.ts";
 import { type JoinData } from "common/scripts/net/main_packet.ts";
 import { GameConstants, Layers, object_instance_type, Spawn, type SpawnMode, type LootAditional, type LootData, type LootSetting, type LootTable } from "common/scripts/others/constants.ts";
 import { loot_table_get_item } from "common/scripts/others/functions.ts";
 import { type SimObject, type SimApplication, type SimulatedScene } from "../main/base.ts";
-import { human_events } from "../objects/human/events.ts";
-import { type Human } from "../objects/human/human.ts";
+import { human_events } from "../instances/objects/human/events.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { type PlayerConn } from "../players/conn.ts";

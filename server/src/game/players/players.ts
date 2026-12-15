@@ -1,5 +1,5 @@
 import { type LoadoutPreset } from "common/scripts/definitions/utils.ts";
-import { type Human } from "../objects/human/human.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
 import { type PlayerConn } from "./conn.ts";
 

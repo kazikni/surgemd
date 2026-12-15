@@ -1,7 +1,7 @@
 import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
 import { Rect, v2, Vec2 } from "common/engine/core.ts";
 import { type Application } from "../main/app.ts";
-import { type GameScene } from "../main/gel.ts";
+import { type GameScene } from "../instances/gel.ts";
 
 export interface MinimapLayer{
     zIndex:number

@@ -1,6 +1,6 @@
 import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { GELONet, type SimObject } from "../main/base.ts";
-import { type Human } from "../objects/human/human.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 import { type InputPacket } from "common/scripts/net/input_packet.ts";
 import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { type Game } from "../main/game.ts";
@@ -209,7 +209,7 @@ export class NetPlayerManager{
         })
         mode.signals.on(mode_events.finish,(winners:Player<any>[])=>{
             for(const conn of this.conns.values()){
-                conn.client.emit("game_over",{win:winners.some((w)=>w.conn===conn)})
+                //conn.client.emit("game_over",{win:winners.some((w)=>w.conn===conn)})
             }
         })
     }

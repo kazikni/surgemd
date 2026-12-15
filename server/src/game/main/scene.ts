@@ -1,22 +1,22 @@
 import { BaseGELO, CheckpointSettings, Scene2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { type SimApplication, GELONet, SimObject, type SimulatedScene } from "./base.ts";
-import { type SI_GameMap } from "../gelo/map.ts";
+import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
 import { PlayersManager } from "../players/players.ts";
-import { Loot } from "../objects/loot.ts";
-import { Human } from "../objects/human/human.ts";
-import { Bullet } from "../objects/projectile/bullet.ts";
-import { Explosion } from "../objects/projectile/explosion.ts";
-import { Grenade } from "../objects/projectile/grenade.ts";
-import { Decal } from "../objects/decal.ts";
-import { SyncedParticle } from "../objects/synced_particle.ts";
+import { Loot } from "../instances/objects/loot.ts";
+import { Human } from "../instances/objects/human/human.ts";
+import { Bullet } from "../instances/objects/projectile/bullet.ts";
+import { Explosion } from "../instances/objects/projectile/explosion.ts";
+import { Grenade } from "../instances/objects/projectile/grenade.ts";
+import { Decal } from "../instances/objects/decal.ts";
+import { SyncedParticle } from "../instances/objects/synced_particle.ts";
 import { object_instance_type } from "common/scripts/others/constants.ts";
-import { DamageSplash } from "../objects/damage_splash.ts";
-import { Plane } from "../objects/global/plane.ts";
-import { Parachute } from "../objects/parachute.ts";
-import { Obstacle } from "../objects/static_body/obstacle.ts";
-import { Walls } from "../objects/static_body/walls.ts";
-import { Building } from "../objects/static_body/building.ts";
+import { DamageSplash } from "../instances/objects/damage_splash.ts";
+import { Plane } from "../instances/objects/global/plane.ts";
+import { Parachute } from "../instances/objects/parachute.ts";
+import { Obstacle } from "../instances/objects/static_body/obstacle.ts";
+import { Walls } from "../instances/objects/static_body/walls.ts";
+import { Building } from "../instances/objects/static_body/building.ts";
 
 export type ServerObject=SimObject
 export class ServerGELO extends BaseGELO{

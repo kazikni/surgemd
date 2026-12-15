@@ -1,11 +1,11 @@
-import { type DamageParams } from "../objects/projectile/projectile.ts";
+import { type DamageParams } from "../instances/objects/projectile/projectile.ts";
 import { random, v2, Vec2 } from "common/engine/core.ts";
 import { type MapDef } from "../maps/base.ts";
 import { get_map_def } from "../maps/maps.ts";
-import { type SI_GameMap } from "../gelo/map.ts";
-import { type Human } from "../objects/human/human.ts";
+import { type SI_GameMap } from "../instances/gelo/map.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 import { ModeManager } from "./mode_manager.ts";
-import { type SI_Ambient } from "../gelo/ambient/ambient.ts";
+import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { DefaultPlayerStatus, PlayerStatus } from "../players/players.ts";
 
 export interface DebugModeSettings{

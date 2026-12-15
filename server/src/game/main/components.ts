@@ -1,8 +1,8 @@
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
-import { si_gamemap } from "../gelo/map.ts";
-import { si_deadzone } from "../gelo/deadzone.ts";
-import { si_ambient } from "../gelo/ambient/ambient.ts";
-import { si_rain, si_snow_rain } from "../gelo/ambient/rain.ts";
+import { si_gamemap } from "../instances/gelo/map.ts";
+import { si_deadzone } from "../instances/gelo/deadzone.ts";
+import { si_ambient } from "../instances/gelo/ambient/ambient.ts";
+import { si_rain, si_snow_rain } from "../instances/gelo/ambient/rain.ts";
 
 export const components:ComponentDef[]=[
     si_gamemap,

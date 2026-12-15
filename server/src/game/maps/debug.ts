@@ -1,15 +1,15 @@
 import { RectCollider2D, v2 } from "common/engine/core.ts";
 import { HumanAnimationType, Layers, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
-import { type Obstacle } from "../objects/static_body/obstacle.ts";
+import { type Obstacle } from "../instances/objects/static_body/obstacle.ts";
 import { FloorType, River, RiverDef } from "common/scripts/others/terrain.ts";
 import { BRMapDef } from "./base.ts";
-import { type SI_GameMap } from "../gelo/map.ts";
+import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { NormalBiome, NormalMap } from "./normal.ts";
 import { DefaultHumanLoadout } from "../players/players.ts";
-import { type Human } from "../objects/human/human.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
-import { human_events } from "../objects/human/events.ts";
-import { type DamageParams } from "../objects/projectile/projectile.ts";
+import { human_events } from "../instances/objects/human/events.ts";
+import { type DamageParams } from "../instances/objects/projectile/projectile.ts";
 
 export const DebugMap:BRMapDef={
     biome:NormalBiome,

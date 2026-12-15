@@ -4,9 +4,9 @@ import { type InputData } from "common/scripts/net/input_packet.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { GameConstants, zIndexes } from "common/scripts/others/constants.ts";
 import { type Application } from "../main/app.ts";
-import { type GameObject } from "../main/gel.ts";
-import { type ClientInventory } from "../objects/human/inventory.ts";
-import { type ActiveHuman, type SelfStateUpdate } from "../objects/human/active_human.ts";
+import { type GameObject } from "../instances/gel.ts";
+import { type ClientInventory } from "../instances/objects/human/inventory.ts";
+import { type ActiveHuman, type SelfStateUpdate } from "../instances/objects/human/active_human.ts";
 
 interface JoystickElement extends HTMLElement{
     active:boolean

@@ -127,9 +127,18 @@ export class Surface{
         view.setUint32(70,0x73524742,true)
         new Uint8Array(buffer,header).set(pixels)
         const url=URL.createObjectURL(new Blob([buffer],{type:"image/bmp"}))
-        const image=new Image()
-        image.src=url
-        return image.decode().then(()=>image).finally(()=>URL.revokeObjectURL(url))
+        return new Promise<HTMLImageElement>((resolve,reject)=>{
+            const image=new Image()
+            image.onload=()=>{
+                URL.revokeObjectURL(url)
+                resolve(image)
+            }
+            image.onerror=()=>{
+                URL.revokeObjectURL(url)
+                reject(new Error(`Surface image could not be decoded (${w}x${h})`))
+            }
+            image.src=url
+        })
     }
     to_canvas_source(canvas:HTMLCanvasElement=document.createElement("canvas"),size:Vec2=this.size):Promise<HTMLCanvasElement>{
         const w=Math.max(1,Math.min(this.size.x,Math.floor(size.x)))

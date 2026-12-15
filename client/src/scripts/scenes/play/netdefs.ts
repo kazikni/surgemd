@@ -1,18 +1,18 @@
 import { object_instance_type } from "common/scripts/others/constants.ts";
-import { Loot } from "../../objects/loot.ts";
-import { Human } from "../../objects/human/human.ts";
-import { Bullet } from "../../objects/projectile/bullet.ts";
-import { Explosion } from "../../objects/projectile/explosion.ts";
-import { Grenade } from "../../objects/projectile/grenade.ts";
-import { Decal } from "../../objects/decal.ts";
-import { SyncedParticle } from "../../objects/synced_particle.ts";
+import { Loot } from "../../instances/objects/loot.ts";
+import { Human } from "../../instances/objects/human/human.ts";
+import { Bullet } from "../../instances/objects/projectile/bullet.ts";
+import { Explosion } from "../../instances/objects/projectile/explosion.ts";
+import { Grenade } from "../../instances/objects/projectile/grenade.ts";
+import { Decal } from "../../instances/objects/decal.ts";
+import { SyncedParticle } from "../../instances/objects/synced_particle.ts";
 import { type PlaySceneDefs } from "./scene.ts";
-import { DamageSplash } from "../../objects/damage_splash.ts";
-import { Plane } from "../../objects/air/plane.ts";
-import { Parachute } from "../../objects/air/parachute.ts";
-import { Obstacle } from "../../objects/static_body/obstacle.ts";
-import { Walls } from "../../objects/static_body/walls.ts";
-import { Building } from "../../objects/static_body/building.ts";
+import { DamageSplash } from "../../instances/objects/damage_splash.ts";
+import { Plane } from "../../instances/objects/air/plane.ts";
+import { Parachute } from "../../instances/objects/air/parachute.ts";
+import { Obstacle } from "../../instances/objects/static_body/obstacle.ts";
+import { Walls } from "../../instances/objects/static_body/walls.ts";
+import { Building } from "../../instances/objects/static_body/building.ts";
 
 
 export const net_scene_defs:PlaySceneDefs={

@@ -1,5 +1,5 @@
 import { Numeric, random } from "common/engine/core.ts";
-import { type Human } from "../objects/human/human.ts";
+import { type Human } from "../instances/objects/human/human.ts";
 
 export class Team{
     id:number=0

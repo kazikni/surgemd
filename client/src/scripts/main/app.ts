@@ -13,7 +13,7 @@ import { JoinData } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type WorkerGameOptions } from "../scenes/play/worker.ts";
 import { RoomClient } from "./room.ts";
-import { components } from "./components.ts";
+import { components } from "../instances/components.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()

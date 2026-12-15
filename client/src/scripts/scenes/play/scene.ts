@@ -1,17 +1,16 @@
-import { BaseGELO, BasicSocket, bridge_channel, Client, connect_p2p, DefaultSignals, GELODecoder, Numeric, P2PHost, P2PSignaling, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
+import { BasicSocket, bridge_channel, Client, connect_p2p, DefaultSignals, GELODecoder, Numeric, P2PHost, P2PSignaling, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ReverbSend, ShowElement, UIRoot } from "common/engine/web.ts";
 import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
-import { GameGELO, GameObject, GameScene } from "../../main/gel.ts";
+import { GameGELO, GameObject, GameScene } from "../../instances/gel.ts";
 import { type Application } from "../../main/app.ts";
-import { type CC_GameMap } from "../../gelo/map.ts";
-import { type CC_Deadzone } from "../../gelo/deadzone.ts";
+import { type CC_GameMap } from "../../instances/gelo/map.ts";
 import { net_scene_defs } from "./netdefs.ts";
-import { cc_freecam } from "../../gelo/free_cam.ts";
+import { cc_freecam } from "../../instances/gelo/free_cam.ts";
 import { FindGameData, FindGameResult } from "common/scripts/config/config.ts";
-import { ReplayRecorder, ReplayWatcher } from "../../gelo/replay.ts";
+import { ReplayRecorder, ReplayWatcher } from "../../instances/gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
-import { type ActiveObject } from "../../gelo/active_object.ts";
+import { type ActiveObject } from "../../instances/gelo/active_object.ts";
 import { type WorkerGameOptions, type WorkerMessage } from "./worker.ts";
 import { MinimapUI } from "../../ui/minimap.ts";
 
@@ -44,7 +43,6 @@ export interface ReplayGameOptions{
 
 export const play_events={
     joined:"joined",
-    game_over:"game_over",
     active_die:"active_die",
     disconnected:"disconnected",
     closed:"closed",
@@ -53,7 +51,6 @@ export class PlayScene extends GameScene {
     game_div:HTMLDivElement=document.querySelector("#game") as HTMLDivElement
 
     declare map:CC_GameMap
-    deadzone?:CC_Deadzone
 
     defs:PlaySceneDefs=net_scene_defs
 
@@ -144,17 +141,6 @@ export class PlayScene extends GameScene {
             return gelo
         }
         return this.defs.gelo[type]?.(...args)
-    }
-    override _registry_gelo(gelo:GameGELO){
-        super._registry_gelo(gelo)
-        switch(this.app.definitions.instances.getFromNumberSafe(gelo.instance_type)?.id_string){
-            case "gamemap":
-                this.map=gelo as unknown as CC_GameMap
-                break
-            case "deadzone":
-                this.deadzone=gelo as unknown as CC_Deadzone
-                break
-        }
     }
 
     /*async local_initialize(options:WorkerGameOptions={}){
@@ -251,7 +237,6 @@ export class PlayScene extends GameScene {
 
         client.on("packet",(p:Packet)=>this.packets_queue.push(p))
         client.on("ss",(p:Packet)=>this.packets_queue.push(p))
-        client.on("game_over",(msg:{win:boolean})=>this.events.emit(play_events.game_over,msg))
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(this.client===client)this.events.emit(play_events.disconnected)
         })
@@ -315,7 +300,6 @@ export class PlayScene extends GameScene {
         for(const id of Object.keys(this.gelo.content)){
             this.gelo.unregistry(id)
         }
-        this.deadzone=undefined
 
         this.kind="none"
         this.events.emit(play_events.closed)

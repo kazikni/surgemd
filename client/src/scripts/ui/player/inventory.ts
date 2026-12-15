@@ -4,9 +4,9 @@ import { type HelmetDef } from "common/scripts/definitions/items/equipaments.ts"
 import { InputActionType, type InputAction } from "common/scripts/net/input_packet.ts";
 import { InventoryDisplay } from "common/scripts/others/constants.ts";
 import { type Application } from "../../main/app.ts";
-import { type ClientInventory, type ClientInventorySlot } from "../../objects/human/inventory.ts";
+import { type ClientInventory, type ClientInventorySlot } from "../../instances/objects/human/inventory.ts";
 import { mobile_ui_enabled } from "../mobile.ts";
-import { type SelfStateUpdate } from "../../objects/human/active_human.ts";
+import { type SelfStateUpdate } from "../../instances/objects/human/active_human.ts";
 
 export class InventoryUI extends UIModule<Application>{
     push_action:(action:InputAction)=>void

@@ -4,11 +4,11 @@ import { type ActiveHuman } from "../../instances/objects/human/active_human.ts"
 
 export abstract class HumanUIModule extends UIModule<Application>{
     human?:ActiveHuman
-    element!:HTMLElement
+    element?:HTMLElement
 
     override init(app:Application,root:UIRoot<Application>){
         super.init(app,root)
-        HideElement(this.element)
+        if(this.element)HideElement(this.element)
     }
     override update(dt:number){
         if(this.human)this.on_update(dt)
@@ -17,7 +17,7 @@ export abstract class HumanUIModule extends UIModule<Application>{
         if(this.human===human)return
         if(this.human)this.deactivate()
         this.human=human
-        ShowElement(this.element)
+        if(this.element)ShowElement(this.element)
         this.on_activate()
     }
     deactivate(){
@@ -25,7 +25,7 @@ export abstract class HumanUIModule extends UIModule<Application>{
         this.on_deactivate()
         this.human=undefined
         this.clear()
-        HideElement(this.element)
+        if(this.element)HideElement(this.element)
     }
     on_activate(){}
     on_deactivate(){}

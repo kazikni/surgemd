@@ -6,6 +6,7 @@ import { ClientInventory } from "../../instances/objects/human/inventory.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { GunDef } from "common/scripts/definitions/items/guns.ts";
 import { HumanUIModule } from "./human_ui.ts";
+import { InputActionType } from "common/scripts/net/input_packet.ts";
 
 export class BottomLeftModule extends HumanUIModule{
     declare element:HTMLDivElement
@@ -71,32 +72,16 @@ export class BottomLeftModule extends HumanUIModule{
         }
     }
     override on_init(): void {
-        this.element=document.createElement("div")
-        this.element.id="bottom-left-container"
-        this.element.innerHTML=`
-<div id="action-info" class="ui-panel">
-    <span id="action-info-delay"></span>
-</div>
-<div id="hand-info" class="ui-panel">
-    <img id="hand-info-consume-type"></img>
-    <span id="hand-info-count"></span>
-</div>
-<div id="boost-bar-container" class="ui-panel">
-    <div id="boost-bar-animation"></div>
-    <div id="boost-bar"></div>
-    <span id="boost-bar-amount"></span>
-</div>
-<div id="health-bar-container" class="ui-panel">
-    <div id="health-bar-basic-heal"></div>
-    <div id="health-bar-animation"></div>
-    <div id="health-bar"></div>
-    <span id="health-bar-amount"></span>
-</div>`
-        this.root.parent.appendChild(this.element)
+        this.element=this.root.parent.querySelector("#bottom-left-container") as HTMLDivElement
 
         this.hand_info_container=this.element.querySelector("#hand-info") as HTMLDivElement
         this.hand_info_count=this.element.querySelector("#hand-info-count") as HTMLDivElement
         this.hand_info_consume_type=this.element.querySelector("#hand-info-consume-type") as HTMLImageElement
+        this.hand_info_consume_type.onclick=(e)=>{
+            const def=this.app.definitions.game_items.keysString[this.hand_info_consume_type.dataset.item_id as string]
+            if(!def)return
+            this.human?.active.actions.push?.({type:InputActionType.emote,id:this.app.definitions.game_objects.keysString[this.hand_info_consume_type.dataset.item_id as string]})
+        }
 
         this.action_container=this.element.querySelector("#action-info") as HTMLDivElement
         this.action_text=this.element.querySelector("#action-info-delay") as HTMLSpanElement
@@ -127,7 +112,6 @@ export class BottomLeftModule extends HumanUIModule{
         }
     }
     override on_destroy(): void {
-        this.element.remove()
     }
     render_hand_info(){
         const slot=this.inventory?.hand_slot

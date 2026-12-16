@@ -21,6 +21,7 @@ export class MobileUI extends HumanUIModule{
     right_joystick!:JoystickElement
     btn_interact!:HTMLButtonElement
     btn_reload!:HTMLButtonElement
+    btn_emotes!:HTMLButtonElement
 
     movement={dir:0,scale:0}
     aim={angle:0,distance:0}
@@ -49,6 +50,7 @@ export class MobileUI extends HumanUIModule{
             <div id="mobile-action-buttons">
                 <button id="btn-mobile-interact"></button>
                 <button id="btn-mobile-reload"></button>
+                <button id="btn-mobile-emotes"></button>
             </div>
         `
         const q=<T extends HTMLElement>(s:string)=>this.element.querySelector(s) as T
@@ -56,7 +58,8 @@ export class MobileUI extends HumanUIModule{
         this.right_joystick=q("#right-joystick")
         this.btn_interact=q("#btn-mobile-interact")
         this.btn_reload=q("#btn-mobile-reload")
-        for(const e of [this.left_joystick,this.right_joystick,this.btn_interact,this.btn_reload])e.style.pointerEvents="auto"
+        this.btn_emotes=q("#btn-mobile-emotes")
+        for(const e of [this.left_joystick,this.right_joystick,this.btn_interact,this.btn_reload,this.btn_emotes])e.style.pointerEvents="auto"
 
         this.left_joystick.addEventListener("joystickmove",(e)=>{
             const d=(e as JoystickEvent).detail
@@ -87,8 +90,15 @@ export class MobileUI extends HumanUIModule{
 
         this.btn_interact.addEventListener("pointerdown",()=>{this.interact=true})
         this.btn_reload.addEventListener("pointerdown",()=>{this.reload=true})
+        this.btn_emotes.addEventListener("pointerdown",(e)=>{
+            e.stopPropagation()
+            const wheel=this.human?.scene.emote_wheel
+            if(wheel?.mode)wheel.close(false)
+            else wheel?.open("touch")
+        })
         this.load_icon(this.btn_interact,"/assets/img/menu/gui/buttons/interaction_button.svg")
         this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
+        this.load_icon(this.btn_emotes,"/assets/img/menu/gui/emote_wheel.svg")
         HideElement(this.btn_interact)
         HideElement(this.btn_reload)
         this.root.parent.appendChild(this.element)

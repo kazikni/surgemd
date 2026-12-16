@@ -30,36 +30,16 @@ export class InventoryUI extends HumanUIModule{
     keys=new WeakMap<HTMLElement,string>()
 
     on_init(){
-        this.element=document.createElement("div")
-        this.element.style.pointerEvents="none"
-        this.element.innerHTML=`
-            <div id="bottom-center-container">
-                <div id="ui-weapons"></div>
-                <div id="ui-items"></div>
-            </div>
-            <div id="ui-aitems"></div>
-            <div id="ui-iitems"></div>
-            <div id="ui-equipment"></div>
-            <div id="item-tooltip">
-                <div id="item-tooltip-title"></div>
-                <div id="item-tooltip-description"></div>
-            </div>
-        `
-        this.weapons=this.element.querySelector("#ui-weapons") as HTMLDivElement
-        this.items=this.element.querySelector("#ui-items") as HTMLDivElement
-        this.aitems=this.element.querySelector("#ui-aitems") as HTMLDivElement
-        this.iitems=this.element.querySelector("#ui-iitems") as HTMLDivElement
-        this.equipment=this.element.querySelector("#ui-equipment") as HTMLDivElement
-        this.tooltip=this.element.querySelector("#item-tooltip") as HTMLDivElement
+        this.weapons=this.root.parent.querySelector("#ui-weapons") as HTMLDivElement
+        this.items=this.root.parent.querySelector("#ui-items") as HTMLDivElement
+        this.aitems=this.root.parent.querySelector("#ui-aitems") as HTMLDivElement
+        this.iitems=this.root.parent.querySelector("#ui-iitems") as HTMLDivElement
+        this.equipment=this.root.parent.querySelector("#ui-equipment") as HTMLDivElement
+        this.tooltip=this.root.parent.querySelector("#item-tooltip") as HTMLDivElement
         HideElement(this.equipment)
-        this.root.parent.appendChild(this.element)
-    }
-    override on_activate(){
-        this.element.style.pointerEvents="none"
     }
     on_destroy(){
         this.tooltip_cancel_press()
-        this.element.remove()
     }
     on_clear(){
         this.inventory=undefined
@@ -194,7 +174,7 @@ export class InventoryUI extends HumanUIModule{
     }
     on_slot_drop(el:HTMLElement,kind:number){
         const value=parseInt(el.dataset.item_value??"-1")
-        if(value<0)return
+        if(value<0||!this.human?.scene.can_act)return
         this.push_action({type:InputActionType.drop,drop_kind:kind,drop:value})
     }
     on_slot_click(e:MouseEvent,el:HTMLElement,kind:number){
@@ -209,7 +189,12 @@ export class InventoryUI extends HumanUIModule{
     }
     on_slot_touch(el:HTMLElement,kind:number){
         const value=parseInt(el.dataset.item_value??"-1")
-        if(value<0)return
+        const scene=this.human?.scene
+        if(value<0||!scene?.can_act)return
+        if(scene.comunication_mode){
+            this.emote_slot(kind,value)
+            return
+        }
         switch(kind){
             case 1:
                 this.push_action({type:InputActionType.set_hand,hand:value})
@@ -223,6 +208,33 @@ export class InventoryUI extends HumanUIModule{
         }
     }
 
+    emote_slot(kind:number,value:number){
+        const inv=this.inventory
+        let def:GameItem|undefined
+        switch(kind){
+            case 1:{
+                const s=inv?.hand_slots[value]
+                if(s&&s.count>0)def=s.item
+                break
+            }
+            case 3:{
+                const s=inv?.item_slots[value]
+                if(s&&s.count>0)def=s.item
+                break
+            }
+            case 6:{
+                const s=inv?.equipment_slots[value]
+                if(s&&s.count>0&&!s.is_default)def=s.item
+                break
+            }
+            case 2:
+            case 5:
+                def=this.app.definitions.game_items.valueNumber[value]
+                break
+        }
+        if(!def)return
+        this.push_action({type:InputActionType.emote,id:this.app.definitions.game_objects.keysString[def.id_string]})
+    }
     tooltip_start_press(el:HTMLElement){
         this.tooltip_cancel_press()
         if(!el.dataset.item_name)return

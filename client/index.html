@@ -32,13 +32,53 @@
         <div id="tiltshift-gfx"></div>
         <div id="game" style="display: none;">
             <div id="game-ui">
-                 <div id="top-right-container">
+                <div id="bottom-left-container">
+                    <div id="action-info" class="ui-panel">
+                        <span id="action-info-delay"></span>
+                    </div>
+                    <div id="hand-info" class="ui-panel">
+                        <img id="hand-info-consume-type"></img>
+                        <span id="hand-info-count"></span>
+                    </div>
+                    <div id="boost-bar-container" class="ui-panel">
+                        <div id="boost-bar-animation"></div>
+                        <div id="boost-bar"></div>
+                        <span id="boost-bar-amount"></span>
+                    </div>
+                    <div id="health-bar-container" class="ui-panel">
+                        <div id="health-bar-basic-heal"></div>
+                        <div id="health-bar-animation"></div>
+                        <div id="health-bar"></div>
+                        <span id="health-bar-amount"></span>
+                    </div>
+                </div>
+                <div id="bottom-center-container">
+                    <div id="ui-weapons"></div>
+                    <div id="ui-items"></div>
+                </div>
+                <div id="ui-aitems"></div>
+                <div id="ui-iitems"></div>
+                <div id="ui-equipment"></div>
+                
+                <div id="item-tooltip">
+                    <div id="item-tooltip-title"></div>
+                    <div id="item-tooltip-description"></div>
+                </div>
+                
+                <div id="top-right-container">
                     <div id="additional-info-1"></div>
                     <div id="top-info-container">
                         <div id="additional-info-2" class="additional-info"></div>
                         <canvas id="ui-map"></canvas>
                         <div id="additional-info-3" class="additional-info" style="display: none;"></div>
                     </div>
+                </div>
+                <div id="emote-wheel" class="emote-wheel" style="position: fixed;pointer-events: none;display: none;">
+                    <img draggable="false" class="emote-wheel-part wheel-part-right"/>
+                    <img draggable="false" class="emote-wheel-part wheel-part-bottom"/>
+                    <img draggable="false" class="emote-wheel-part wheel-part-left"/>
+                    <img draggable="false" class="emote-wheel-part wheel-part-top"/>
+                    <img draggable="false" class="wheel-hover wheel-hover-center" src="/assets/img/menu/gui/emote_wheel_hover_center.svg"/>
                 </div>
             </div>
         </div>

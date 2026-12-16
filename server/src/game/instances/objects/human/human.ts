@@ -347,7 +347,7 @@ export class Human extends MovingBody implements InventoryOwner{
                     if(this.emote_time>0)break
                     const def=this.app.definitions.game_objects.valueNumber[a.id] as EmoteDef|GameItem|BadgeDef|undefined
                     if(!(def?.def_type===GameObjectDefinitionType.badge||def?.def_type===GameObjectDefinitionType.emote||def?.def_type===GameObjectDefinitionType.item))break
-                    this.emote_time=2.5
+                    this.emote_time=(def.def_type===GameObjectDefinitionType.emote||def.def_type===GameObjectDefinitionType.badge)?0.01:1
                     this.animations.push({type:HumanAnimationType.Emote,id:a.id})
                     break
                 }
@@ -548,6 +548,8 @@ export class Human extends MovingBody implements InventoryOwner{
             this.effects_dirty=true
         }
         this.health.value=0
+        this.boost.value=0
+        this.boost.def=this.app.definitions.boosts.getFromString(GameConstants.human.default_boost)
         this.actions.cancel()
         this.animations.push({type:HumanAnimationType.Die})
         this.stop_momentary(false)

@@ -17,6 +17,7 @@ import { type HumanUIModule } from "../../ui/player/human_ui.ts";
 import { InventoryUI } from "../../ui/player/inventory.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { MobileUI } from "../../ui/mobile.ts";
+import { EmoteWheelUI } from "../../ui/player/emote_wheel.ts";
 import { is_mobile } from "../../main/config.ts";
 
 export interface PlaySceneDefs{
@@ -72,6 +73,7 @@ export class PlayScene extends GameScene {
     ui!:UIRoot<Application>
     human_ui:HumanUIModule[]=[]
     mobile_ui?:MobileUI
+    emote_wheel!:EmoteWheelUI
     gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
@@ -92,7 +94,8 @@ export class PlayScene extends GameScene {
         this.additional_info=new AdditionalInfoUI(this)
         this.ui.add(this.additional_info)
         if(is_mobile)this.mobile_ui=new MobileUI()
-        this.human_ui=[new InventoryUI(),new BottomLeftModule()]
+        this.emote_wheel=new EmoteWheelUI()
+        this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]
         if(this.mobile_ui)this.human_ui.push(this.mobile_ui)
         for(const m of this.human_ui)this.ui.add(m)
         this.gelo_decoder=new GELODecoder(this.gelo)
@@ -102,6 +105,7 @@ export class PlayScene extends GameScene {
 
             switch(e.action){
                 case "replay_startnstop":this.toggle_record();break
+                case "comunication_mode":this.comunication_mode=true;break
                 case "escape":{
                     this.can_act=false
                     this.app.menu_scene.popup.popup(yes_no_popup("Exit?")).then(async(v)=>{
@@ -114,6 +118,9 @@ export class PlayScene extends GameScene {
                     break
                 }
             }
+        })
+        this.app.input.listener.on(InputEventType.ActionUp,(e:InputActionEvent)=>{
+            if(e.action==="comunication_mode")this.comunication_mode=false
         })
     }
     toggle_record(){
@@ -320,6 +327,7 @@ export class PlayScene extends GameScene {
         }
         this.set_active(undefined)
         this.active_id=undefined
+        this.comunication_mode=false
 
         this.clear()
         for(const id of Object.keys(this.gelo.content)){

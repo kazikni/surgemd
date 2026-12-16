@@ -8,7 +8,6 @@ import { apply_ui_theme } from "../../../ui/theme.ts";
 import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
 import { input_popup } from "../../../scenes/menu/def.ts";
 import { type GameObject } from "../../gel.ts";
-import { type PingData } from "common/scripts/definitions/loadout/pings.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -22,7 +21,6 @@ export interface SelfStateUpdate{
     boost:number
     max_boost:number
     inventory:ClientInventory
-    pings:PingData[]
     human:ActiveHuman
 }
 export type ActiveHuman=Human&{
@@ -164,15 +162,13 @@ export const active_human:GELComponent<ActiveHuman>={
                 boost:0,
                 max_boost:0,
                 inventory:this.active.inventory,
-                pings:[],
                 human:this
 
             }
             const [
                 dirty_full,
                 dirty_action,has_action,
-                dirty_colors,
-                has_pings
+                dirty_colors
             ]=stream.read_boolean_group()
             self_state.dirty.full=dirty_full
             self_state.dirty.action=dirty_action||dirty_full
@@ -199,12 +195,6 @@ export const active_human:GELComponent<ActiveHuman>={
             }
             if(dirty_colors||dirty_full)apply_ui_theme(this.app,this.scene.ui.parent)
             this.active.inventory.decode(stream)
-            if(has_pings)self_state.pings=stream.read_array(()=>({
-                def:stream.read_uint16(),
-                position:stream.read_pos2(),
-                id:stream.read_id(),
-                color:stream.read_uint32()
-            }))
             this.scene.ui.signal("self_state",self_state)
         },
         read_input():InputData{

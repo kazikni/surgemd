@@ -287,7 +287,6 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
             this.time+=dt
             for(const p of this.scene.players.living())this.scene.players.add_status(p,"time_alive",dt)
         }
-        for(const p of this.scene.players.list())p.conn.tick(dt)
         this.on_tick(dt)
         if(!this.started&&this.rules.auto_start&&this.can_start())this.start()
     }

@@ -2,7 +2,6 @@ import { BaseSceneObject2D, type AbstractApplication, Scene2D, SceneGELO, Vec2 }
 import { type GameDefinition } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { ModeManager } from "../modes/mode_manager.ts";
-import { type DamageSplash } from "../instances/objects/damage_splash.ts";
 import { type PlayersManager } from "../players/players.ts";
 
 export interface AmbientManager{
@@ -22,7 +21,6 @@ export type SimulatedScene={
     mode:ModeManager<any,any>
     players:PlayersManager<any>
     ambient?:AmbientManager
-    damage_splashes:Record<number,DamageSplash[]>
     global_objects:Record<number,SimObject>
 }&Scene2D<any,any>
 export type SimulatedObject=BaseSceneObject2D&{

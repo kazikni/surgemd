@@ -11,13 +11,15 @@ export interface PingDef extends Definition{
         scale?:number
     }
 
+    allow_player?:boolean
     world_version?:boolean
 }
-export interface PingData{
-    def:number
-    position:Vec2
+export interface MapZone{
     id:number
+    position:Vec2
+    radius:number
     color:number
+    icon?:string
 }
 export function Pings_Default_Init():PingDef[]{
     return [
@@ -26,9 +28,9 @@ export function Pings_Default_Init():PingDef[]{
             lifetime:13
         },
 
-        {id_string:"alert",world_version:true},
-        {id_string:"here",world_version:true},
-        {id_string:"heal",world_version:true},
-        {id_string:"gift",world_version:true},
+        {id_string:"alert",world_version:true,allow_player:true},
+        {id_string:"here",world_version:true,allow_player:true},
+        {id_string:"heal",world_version:true,allow_player:true},
+        {id_string:"gift",world_version:true,allow_player:true},
     ]
 }

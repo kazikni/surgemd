@@ -102,6 +102,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
     override update(dt:number){
         super.update(dt)
         if(!this.initialized)return
+        this.players.tick(dt)
         this.net_timer+=dt
         if(this.net_timer>=1/this.ntps){
             this.net_timer-=1/this.ntps

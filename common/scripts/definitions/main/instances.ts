@@ -28,6 +28,19 @@ export function Instances_Default_Init():InstanceDef[]{
             }
         },
         {
+            id_string:"map_info",
+            client:{
+                components:[
+                    "cc_map_info",
+                ]
+            },
+            server:{
+                components:[
+                    "si_map_info",
+                ]
+            }
+        },
+        {
             id_string:"deadzone",
             client:{
                 components:[

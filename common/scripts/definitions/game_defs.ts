@@ -1,6 +1,5 @@
 // deno-lint-ignore-file ban-types
 import { Definitions, DefinitionsMerge, mergeDeep } from "../../engine/core.ts";
-import { TD, TDType } from "../../engine/core/lang/td.ts";
 import { DefaultDefinitions } from "./default.ts";
 import { AccessoryDef } from "./items/accessorys.ts";
 import { AmmoDef } from "./items/ammo.ts";

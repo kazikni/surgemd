@@ -1,4 +1,4 @@
-import { BaseGELO, CheckpointSettings, Scene2D, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { BaseGELO, CheckpointSettings, gel_events, Scene2D, Stream } from "common/engine/core.ts";
 import { type SimApplication, GELONet, SimObject, type SimulatedScene } from "./base.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
@@ -92,6 +92,10 @@ export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements
     override update(dt:number):void{
         super.update(dt,false,false)
         this.mode?.tick(dt)
+    }
+    override net_update(){
+        super.net_update()
+        this.gelo.call_all(gel_events.net_update)
     }
 
     override make_checkpoint(stream:Stream,settings:CheckpointSettings={}){

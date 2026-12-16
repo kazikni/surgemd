@@ -9,6 +9,7 @@ import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { type StaticBody } from "../objects/static_body/static_body.ts";
 import { type Building } from "../objects/static_body/building.ts";
 import { BuildingDef } from "common/scripts/definitions/objects/buildings_base.ts";
+import { SI_MapInfo } from "./map_info.ts";
 
 export type map_gen_position=(collider:Collider2D,map:SI_GameMap)=>Vec2
 export type map_gen_valid=(collider:Collider2D,id:number,layer:number,mode:SpawnMode,map:SI_GameMap)=>boolean
@@ -28,6 +29,8 @@ export type SI_GameMap=SimulatedGELO&{
     seed:number
     size:Vec2
     biome:MapBiomeDef
+
+    info:SI_MapInfo
 
     minimap?:{
         enabled:boolean
@@ -125,6 +128,13 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 },2)
             }
         },
+        [gel_events.registry](){
+            this.info=this.scene.make_gelo("map_info") as SI_MapInfo
+            this.scene.gelo.registry(this.info,"mapinfo")
+        },
+        [gel_events.unregistry](){
+            this.scene.gelo.unregistry(this.info.id)
+        }
     },
     methods:{
         clamp_collider(position:Vec2,col:Collider2D):Vec2{

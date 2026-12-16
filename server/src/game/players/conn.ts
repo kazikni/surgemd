@@ -2,14 +2,13 @@ import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Str
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { InputActionType, type InputPacket } from "common/scripts/net/input_packet.ts";
-import { type PingData } from "common/scripts/definitions/loadout/pings.ts";
 import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
 import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
 import { type Player } from "./players.ts";
 
-export const PlayerViewSize=v2(26,16)
+export const PlayerViewSize=v2(12,10)
 
 export abstract class PlayerConn{
     private static _next_id=1
@@ -22,9 +21,7 @@ export abstract class PlayerConn{
     is_bot:boolean=false
     spectating:boolean=false
 
-    pings:PingData[]=[]
-    ping_time:number=0
-    ping_color:number=0xffff00
+    ping_delay:number=0
 
     constructor(id?:number){
         this.id=id??PlayerConn._next_id++
@@ -43,15 +40,8 @@ export abstract class PlayerConn{
         this.spectating=true
     }
 
-    tick(dt:number):void{
-        if(this.ping_time>0)this.ping_time-=dt
-    }
-
-    ping(def:number,position:Vec2){
-        if(this.ping_time>0||!this.human)return
-        if(!this.human.app.definitions.pings.getFromNumberSafe(def))return
-        this.ping_time=0.5
-        this.pings.push({def,position:v2.clone(position),id:this.id,color:this.ping_color})
+    on_tick(dt:number):void{
+        if(this.ping_delay>0)this.ping_delay-=dt
     }
 
     disconnect(){
@@ -59,11 +49,27 @@ export abstract class PlayerConn{
         this.connected=false
     }
 
+    on_input(p:InputPacket){
+        if(!this.human||this.human.dead||this.spectating)return
+        for(let i=0;i<p.data.actions.length;i++){
+            const a=p.data.actions[i]
+            if(a.type===InputActionType.ping){
+                const def=this.human.app.definitions.pings.getFromNumberSafe(a.ping)
+                if(def&&def.allow_player&&this.ping_delay<=0){
+                    this.human.scene.map?.info?.add_ping?.(def,0xffff00,a.position,this)
+                    this.ping_delay=0.5
+                }
+                p.data.actions.splice(i,1)
+                i--
+            }
+        }
+        this.human.process_input(p.data)
+    }
+
     on_encode_self(stream:Stream,full:boolean){
         if(!this.human)return
         const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
-        const pings=this.pings.length>0
-        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors,pings)
+        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors)
         stream.write_float32(this.human.zoom)
 
         stream.write_uint16(Math.round(this.human.health.value))
@@ -77,15 +83,6 @@ export abstract class PlayerConn{
 
         if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
         this.human.inventory.encode_self(stream,full)
-        if(pings){
-            stream.write_array(this.pings,(p)=>{
-                stream.write_uint16(p.def)
-                .write_pos2(p.position)
-                .write_id(p.id)
-                .write_uint32(p.color)
-            })
-            this.pings.length=0
-        }
     }
 }
 
@@ -177,6 +174,12 @@ export class NetPlayerManager{
             .define_group(GELONet.Local,{filter:(g,args:{player:NetPlayerConn})=>(g as ServerGELO&{visible_to?:(player:NetPlayerConn)=>boolean}).visible_to?.(args.player)??true})
     }
 
+    tick(dt:number){
+        for(const conn of this.conns.values()){
+            conn.on_tick(dt)
+        }
+    }
+
     connect(client:Client,username:string){
         const game=this.game
         if(!game.initialized||!game.running||!game.sim.mode.can_connect()||this.conns.has(client.ID)){
@@ -209,10 +212,7 @@ export class NetPlayerManager{
         })
         client.on("input",(p:InputPacket)=>{
             try{
-                const h=conn.human
-                if(!h||h.dead||conn.spectating)return
-                for(const a of p.data.actions)if(a.type===InputActionType.ping)conn.ping(a.ping,a.position)
-                h.process_input(p.data)
+                conn.on_input(p)
             }catch{}
         })
         client.on(DefaultSignals.DISCONNECT,()=>{

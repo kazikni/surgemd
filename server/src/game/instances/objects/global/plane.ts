@@ -45,6 +45,7 @@ export class Plane extends AirBody {
             switch (this.type) {
                 case 0:
                     this.scene.add_object(this.scene.make_object(object_instance_type.parachute),this.layer,undefined,{position:this.target_pos,obstacle:this.obstacle!})
+                    this.scene.map.info?.add_ping?.(this.app.definitions.pings.getFromString("ping_airdrop"),0xffffff,this.position)
                     break
                 case 1: {
                     for(let c=0;c<this.count;c++){

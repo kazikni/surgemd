@@ -1,7 +1,8 @@
 import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../instances/objects/human/human.ts";
-import { type InputPacket } from "common/scripts/net/input_packet.ts";
+import { InputActionType, type InputPacket } from "common/scripts/net/input_packet.ts";
+import { type PingData } from "common/scripts/definitions/loadout/pings.ts";
 import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
@@ -9,7 +10,6 @@ import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
 import { type Player } from "./players.ts";
 
 export const PlayerViewSize=v2(26,16)
-
 
 export abstract class PlayerConn{
     private static _next_id=1
@@ -21,6 +21,10 @@ export abstract class PlayerConn{
     connected:boolean=true
     is_bot:boolean=false
     spectating:boolean=false
+
+    pings:PingData[]=[]
+    ping_time:number=0
+    ping_color:number=0xffff00
 
     constructor(id?:number){
         this.id=id??PlayerConn._next_id++
@@ -39,7 +43,16 @@ export abstract class PlayerConn{
         this.spectating=true
     }
 
-    tick(_dt:number):void{}
+    tick(dt:number):void{
+        if(this.ping_time>0)this.ping_time-=dt
+    }
+
+    ping(def:number,position:Vec2){
+        if(this.ping_time>0||!this.human)return
+        if(!this.human.app.definitions.pings.getFromNumberSafe(def))return
+        this.ping_time=0.5
+        this.pings.push({def,position:v2.clone(position),id:this.id,color:this.ping_color})
+    }
 
     disconnect(){
         if(!this.connected)return
@@ -49,7 +62,8 @@ export abstract class PlayerConn{
     on_encode_self(stream:Stream,full:boolean){
         if(!this.human)return
         const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
-        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors)
+        const pings=this.pings.length>0
+        stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors,pings)
         stream.write_float32(this.human.zoom)
 
         stream.write_uint16(Math.round(this.human.health.value))
@@ -63,6 +77,15 @@ export abstract class PlayerConn{
 
         if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
         this.human.inventory.encode_self(stream,full)
+        if(pings){
+            stream.write_array(this.pings,(p)=>{
+                stream.write_uint16(p.def)
+                .write_pos2(p.position)
+                .write_id(p.id)
+                .write_uint32(p.color)
+            })
+            this.pings.length=0
+        }
     }
 }
 
@@ -188,6 +211,7 @@ export class NetPlayerManager{
             try{
                 const h=conn.human
                 if(!h||h.dead||conn.spectating)return
+                for(const a of p.data.actions)if(a.type===InputActionType.ping)conn.ping(a.ping,a.position)
                 h.process_input(p.data)
             }catch{}
         })

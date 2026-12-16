@@ -1,4 +1,4 @@
-import { Definition } from "../../../engine/core.ts";
+import { Definition, type Vec2 } from "../../../engine/core.ts";
 import { GameObjectDefinitionType } from "../utils.ts";
 export interface PingDef extends Definition{
     def_type?:GameObjectDefinitionType.ping
@@ -12,6 +12,12 @@ export interface PingDef extends Definition{
     }
 
     world_version?:boolean
+}
+export interface PingData{
+    def:number
+    position:Vec2
+    id:number
+    color:number
 }
 export function Pings_Default_Init():PingDef[]{
     return [

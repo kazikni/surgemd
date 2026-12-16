@@ -18,6 +18,7 @@ import { InventoryUI } from "../../ui/player/inventory.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { EmoteWheelUI } from "../../ui/player/emote_wheel.ts";
+import { PingsUI } from "../../ui/player/pings.ts";
 import { is_mobile } from "../../main/config.ts";
 
 export interface PlaySceneDefs{
@@ -95,7 +96,7 @@ export class PlayScene extends GameScene {
         this.ui.add(this.additional_info)
         if(is_mobile)this.mobile_ui=new MobileUI()
         this.emote_wheel=new EmoteWheelUI()
-        this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]
+        this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel,new PingsUI()]
         if(this.mobile_ui)this.human_ui.push(this.mobile_ui)
         for(const m of this.human_ui)this.ui.add(m)
         this.gelo_decoder=new GELODecoder(this.gelo)

@@ -23,13 +23,15 @@ export class AdditionalInfoUI extends UIModule<Application>{
     visible:boolean=true
     fullscreen:boolean=false
 
-    zoom:number=0.85
-    zoom_step:number=0.25
-    zoom_min:number=0.1
-    zoom_max:number=3
+    view_size:number=30
+    view_step:number=1.25
+    view_min:number=15
+    view_max:number=300
 
     center:Vec2=v2.zero()
     scale:number=1
+    base_scale:number=1
+    unit:number=1
     view:Rect={min:v2.zero(),max:v2.zero()}
 
     constructor(public scene:GameScene){
@@ -57,7 +59,9 @@ export class AdditionalInfoUI extends UIModule<Application>{
         }
         this.canvas=this.container.querySelector("#ui-map") as HTMLCanvasElement
         this.ctx=this.canvas.getContext("2d")!
-        this.canvas.addEventListener("pointerdown",()=>this.toggle_fullscreen())
+        this.canvas.addEventListener("pointerdown",()=>{
+            if(!this.fullscreen)this.toggle_fullscreen()
+        })
         this.app.input.listener.on(InputEventType.ActionDown,this.action_listener)
         HideElement(this.canvas)
         for(const s of Object.values(this.sections))HideElement(s)
@@ -104,14 +108,10 @@ export class AdditionalInfoUI extends UIModule<Application>{
         }
     }
     zoom_in(){
-        this.zoom=Math.min(this.zoom_max,this.zoom+this.zoom_step)
+        this.view_size=Math.max(this.view_min,this.view_size/this.view_step)
     }
     zoom_out(){
-        this.zoom=Math.max(this.zoom_min,this.zoom-this.zoom_step)
-    }
-
-    px(size:number):number{
-        return size*Math.min(self.devicePixelRatio||1,2)/this.scale
+        this.view_size=Math.min(this.view_max,this.view_size*this.view_step)
     }
     to_world(client:Vec2):Vec2{
         const rect=this.canvas.getBoundingClientRect()
@@ -156,9 +156,12 @@ export class AdditionalInfoUI extends UIModule<Application>{
         if(this.fullscreen){
             this.scale=Math.min(w/Math.max(map.size.x,1),h/Math.max(map.size.y,1))
             this.center=v2.scale(map.size,0.5)
+            this.unit=this.base_scale/this.scale
         }else{
-            this.scale=this.zoom*map.minimap.meter_size*dpr
+            this.scale=h/this.view_size
+            this.base_scale=this.scale
             this.center=v2.clone(this.scene.camera.position)
+            this.unit=1
         }
         const half=v2(w/2/this.scale,h/2/this.scale)
         this.view={min:v2.sub(this.center,half),max:v2.add(this.center,half)}

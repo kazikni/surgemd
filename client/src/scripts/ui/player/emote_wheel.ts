@@ -4,17 +4,20 @@ import { InputActionType } from "common/scripts/net/input_packet.ts";
 import { GameObjectDefinitionType } from "common/scripts/definitions/utils.ts";
 import { type BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
 import { type EmoteDef } from "common/scripts/definitions/loadout/emotes.ts";
+import { type PingDef } from "common/scripts/definitions/loadout/pings.ts";
 import { HumanUIModule } from "./human_ui.ts";
-import { ActiveHuman } from "../../instances/objects/human/active_human.ts";
 
 export type EmoteWheelMode="mouse"|"touch"|"gamepad"
 const SIDES=["right","bottom","left","top"]
+const PING_SIDES=["here","gift","alert","heal"]
 
 export class EmoteWheelUI extends HumanUIModule{
     declare element:HTMLDivElement
     hover!:HTMLImageElement
     parts:HTMLImageElement[]=[]
-    emotes:(EmoteDef|BadgeDef|undefined)[]=[]
+    emotes:(EmoteDef|BadgeDef|PingDef|undefined)[]=[]
+    pinging:boolean=false
+    world_position:Vec2=v2.zero()
 
     mode?:EmoteWheelMode
     side:number=-1
@@ -80,6 +83,8 @@ export class EmoteWheelUI extends HumanUIModule{
         this.mode=mode
         this.side=-1
         this.center=position??this.screen_center()
+        this.pinging=this.human.scene.comunication_mode
+        this.world_position=mode==="mouse"?this.screen_to_world(this.center):v2.clone(this.human.position)
         this.element.style.left=`${this.center.x}px`
         this.element.style.top=`${this.center.y}px`
         this.load_emotes()
@@ -95,12 +100,15 @@ export class EmoteWheelUI extends HumanUIModule{
         const emote=use?this.emotes[this.side]:undefined
         this.side=-1
         if(!emote||!this.human?.scene.can_act)return
-        this.human.active.actions.push({type:InputActionType.emote,id:this.app.definitions.game_objects.keysString[emote.id_string]})
+        if(this.pinging)this.human.active.actions.push({type:InputActionType.ping,ping:emote.id_number!,position:this.world_position})
+        else this.human.active.actions.push({type:InputActionType.emote,id:this.app.definitions.game_objects.keysString[emote.id_string]})
     }
 
     load_emotes(){
-        const defs=this.app.definitions.game_objects
-        this.emotes=SIDES.map((s)=>defs.valueString[this.app.save.settings.get_var(`loadout_emote_${s}`)] as EmoteDef|BadgeDef|undefined)
+        const defs=this.app.definitions
+        this.emotes=this.pinging
+            ?PING_SIDES.map((s)=>defs.pings.getFromStringSafe(`ping_${s}`))
+            :SIDES.map((s)=>defs.game_objects.valueString[this.app.save.settings.get_var(`loadout_emote_${s}`)] as EmoteDef|BadgeDef|undefined)
         for(let i=0;i<this.parts.length;i++){
             const e=this.emotes[i]
             const url=e?this.app.resources.get_frame(e.def_type===GameObjectDefinitionType.badge?e.id_string:`emote_${e.id_string}`)?.url:undefined
@@ -125,6 +133,14 @@ export class EmoteWheelUI extends HumanUIModule{
         const rect=this.app.renderer.canvas.getBoundingClientRect()
         const mouse=this.app.input.real_mouse_position
         return v2(rect.left+mouse.x,rect.top+mouse.y)
+    }
+    screen_to_world(point:Vec2):Vec2{
+        const canvas=this.app.renderer.canvas
+        const rect=canvas.getBoundingClientRect()
+        return this.human!.scene.camera.to_world_camera(v2(
+            (point.x-rect.left)*canvas.width/Math.max(rect.width,1),
+            (point.y-rect.top)*canvas.height/Math.max(rect.height,1)
+        ))
     }
     screen_center():Vec2{
         const rect=this.app.renderer.canvas.getBoundingClientRect()

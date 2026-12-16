@@ -4,6 +4,7 @@ import { type Application } from "../main/app.ts";
 import { type CC_GameMap } from "./gelo/map.ts";
 import { type Human } from "./objects/human/human.ts";
 import { type AdditionalInfoUI } from "../ui/additional_info.ts";
+import { type Ping } from "./objects/ping.ts";
 
 export class GameObject extends ClientSceneObject2D{
     declare app:Application
@@ -24,5 +25,6 @@ export class GameScene extends ClientScene2D<GameObject,GameGELO> {
     ntps:number=32
     can_act:boolean=true
     comunication_mode:boolean=false
+    pings:Map<number,Ping>=new Map()
     get_reverb(layer:number):ReverbSend[]|undefined{return}
 }

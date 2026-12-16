@@ -64,7 +64,7 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.color = ColorM.hex("#21f2")
 
             this.minimap_layer={
-                zIndex:10,
+                zIndex:1,
                 draw:(ctx,ui)=>{
                     if(this.state===DeadzoneState.Deenabled)return
                     const color=ColorM.rgba2hex(this.color)
@@ -74,7 +74,7 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
                     ctx.fillStyle=color
                     ctx.fill("evenodd")
 
-                    ctx.lineWidth=ui.px(2)
+                    ctx.lineWidth=0.4*ui.unit
                     ctx.beginPath()
                     ctx.arc(this.position.x,this.position.y,Math.max(this.radius,0),0,Math.PI*2)
                     ctx.strokeStyle=color.substring(0,7)
@@ -91,7 +91,7 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
                     ctx.beginPath()
                     ctx.moveTo(from.x,from.y)
                     ctx.lineTo(this.new_position.x,this.new_position.y)
-                    ctx.lineWidth=ui.px(2)
+                    ctx.lineWidth=0.4*ui.unit
                     ctx.strokeStyle=this.app.get_theme_color("primary")
                     ctx.stroke()
                 }

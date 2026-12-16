@@ -4,8 +4,9 @@ import { ApiUserDefinition, FindGameData, FindGameResult } from "common/scripts/
 import { Router } from "common/engine/server/server.ts";
 
 export class RegionConnection {
-    pending = new Map<number, { resolve: (value: any) => void }>()
+    pending = new Map<number, { resolve: (value: any) => void, reject: (reason: Error) => void, timer: ReturnType<typeof setTimeout> }>()
     next_request_id = 0
+    request_timeout = 10000
 
     constructor(public socket: WebSocket,public user: ApiUserDefinition) {
         socket.addEventListener("message", (e) => {
@@ -16,6 +17,7 @@ export class RegionConnection {
                     return
                 }
                 this.pending.delete(msg.response_id)
+                clearTimeout(pending.timer)
                 pending.resolve(msg)
             }
         })
@@ -36,14 +38,25 @@ export class RegionConnection {
         if (this.socket.readyState !== WebSocket.OPEN) {
             throw new Error("Socket closed")
         }
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
             const id = this.next_request_id++
-            this.pending.set(id, { resolve })
+            const timer = setTimeout(() => {
+                this.pending.delete(id)
+                reject(new Error("Region request timeout"))
+            }, this.request_timeout)
+            this.pending.set(id, { resolve, reject, timer })
             this.socket.send(JSON.stringify({
                 ...data,
                 request_id: id
             }))
         })
+    }
+    close() {
+        for (const p of this.pending.values()) {
+            clearTimeout(p.timer)
+            p.reject(new Error("Socket closed"))
+        }
+        this.pending.clear()
     }
 }
 
@@ -62,6 +75,7 @@ export class RegionConnections {
         if (idx !== -1) {
             this.sockets.splice(idx, 1)
         }
+        conn.close()
     }
     get random():RegionConnection|undefined{
         if (this.sockets.length === 0) {

@@ -251,32 +251,46 @@ export class PlayScene extends GameScene {
         })
 
         const started=client.wait("state")
+        let on_disconnect=()=>{}
         const disconnected=new Promise<never>((_resolve,reject)=>{
-            client.on(DefaultSignals.DISCONNECT,()=>reject(new Error("Disconnected")))
+            on_disconnect=()=>reject(new Error("Disconnected"))
+            client.on(DefaultSignals.DISCONNECT,on_disconnect)
         })
         after_create?.()
-        await Promise.race([started,disconnected])
+        try{
+            await Promise.race([started,disconnected])
+        }finally{
+            client.signals.off(DefaultSignals.DISCONNECT,on_disconnect)
+        }
     }
 
     async join(data:JoinData={name:""}):Promise<void>{
         if(!this.client)throw new Error("Not Connected")
         const client=this.client
+        let on_update=(_p:StreamSignalPacket)=>{}
         const joined=new Promise<void>((resolve)=>{
-            const f=(p:StreamSignalPacket)=>{
+            on_update=(p:StreamSignalPacket)=>{
                 const [full]=p.stream.read_boolean_group()
                 p.stream.index=0
                 if(!full)return
-                client.signals.off("update",f)
+                client.signals.off("update",on_update)
                 resolve()
             }
-            client.on("update",f)
+            client.on("update",on_update)
         })
+        let on_disconnect=()=>{}
         const disconnected=new Promise<never>((_resolve,reject)=>{
-            client.on(DefaultSignals.DISCONNECT,()=>reject(new Error("Join Failed")))
+            on_disconnect=()=>reject(new Error("Join Failed"))
+            client.on(DefaultSignals.DISCONNECT,on_disconnect)
         })
         client.emit_packet(new JoinPacket(data))
 
-        await Promise.race([joined,disconnected])
+        try{
+            await Promise.race([joined,disconnected])
+        }finally{
+            client.signals.off(DefaultSignals.DISCONNECT,on_disconnect)
+            client.signals.off("update",on_update)
+        }
         this.events.emit(play_events.joined)
     }
     free_cam(){
@@ -298,6 +312,8 @@ export class PlayScene extends GameScene {
         const client=this.client
         this.client=undefined
         client?.disconnect()
+        this.p2p_host?.close()
+        this.p2p_host=undefined
         if(this.worker){
             this.worker.terminate()
             this.worker=undefined

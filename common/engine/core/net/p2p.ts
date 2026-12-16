@@ -95,6 +95,8 @@ export function bridge_channel(channel:RTCDataChannel):MessagePort{
 export class P2PHost{
     peers=new Map<string,RTCPeerConnection>()
     queues=new Map<string,Promise<void>>()
+    timers=new Map<string,number>()
+    disconnect_timeout:number=8000
     closed=false
 
     constructor(public signal:P2PSignaling,public ice:RTCIceServer[],public on_peer:(id:string,channel:RTCDataChannel)=>void){
@@ -105,13 +107,17 @@ export class P2PHost{
         this.closed=true
         this.signal.on_signal=undefined
         for(const pc of this.peers.values())pc.close()
+        for(const t of this.timers.values())clearTimeout(t)
         this.peers.clear()
         this.queues.clear()
+        this.timers.clear()
     }
     private remove(id:string){
         this.peers.get(id)?.close()
         this.peers.delete(id)
         this.queues.delete(id)
+        clearTimeout(this.timers.get(id))
+        this.timers.delete(id)
     }
     private enqueue(m:SignalMessage){
         if(this.closed||!m.from)return
@@ -135,8 +141,15 @@ export class P2PHost{
                     else channel.addEventListener("open",()=>this.on_peer(id,channel),{once:true})
                 }
                 pc.onconnectionstatechange=()=>{
+                    if(this.peers.get(id)!==pc)return
+                    clearTimeout(this.timers.get(id))
+                    this.timers.delete(id)
                     if(pc.connectionState==="failed"||pc.connectionState==="closed"){
-                        if(this.peers.get(id)===pc)this.remove(id)
+                        this.remove(id)
+                    }else if(pc.connectionState==="disconnected"){
+                        this.timers.set(id,setTimeout(()=>{
+                            if(this.peers.get(id)===pc&&pc.connectionState==="disconnected")this.remove(id)
+                        },this.disconnect_timeout) as unknown as number)
                     }
                 }
                 await pc.setRemoteDescription(m.data)

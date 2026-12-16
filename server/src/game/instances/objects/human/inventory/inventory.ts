@@ -1,10 +1,12 @@
-import { ActionsManager, BaseAction, BaseSceneObject2D, CircleCollider2D, random, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { ActionsManager, BaseAction, BaseSceneObject2D, CircleCollider2D, Numeric, random, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { type BackpackDef } from "common/scripts/definitions/items/backpacks.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { HumanAnimationType, type HumanAnimation, InventoryDisplay, type LootData, object_instance_type } from "common/scripts/others/constants.ts";
 import { type SimApplication, type SimulatedScene } from "../../../../main/base.ts";
 import { type Loot } from "../../../objects/loot.ts";
+import { DamageParams } from "../../projectile/projectile.ts";
+import { EquipmentItem } from "./items.ts";
 
 export { InventoryDisplay }
 
@@ -664,6 +666,19 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
             this.select_default_hand()
         }
         this.dirty.full=true
+    }
+
+    armor_damage(params:DamageParams){
+        const penetration=params.penetration??1
+        let mod=this.owner.get_modifier?.("damage_reduction")??1
+        let amount=params.amount
+        for(const type of [GameItemType.vest,GameItemType.helmet]){
+            for(const e of this.get_items<EquipmentItem>(type)){
+                mod-=e.reduction*penetration
+                amount-=e.defence*penetration
+            }
+        }
+        params.amount=Math.max(amount*Numeric.clamp(mod,0,1),0)
     }
 
     update(dt:number){

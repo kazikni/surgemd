@@ -70,8 +70,6 @@ export class PlayScene extends GameScene {
     packets_queue:Packet[]=[]
     timeout:number=10000
 
-    can_act:boolean=true
-
     constructor(){
         super()
     }

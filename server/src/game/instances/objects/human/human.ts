@@ -22,7 +22,7 @@ import { ScopeDef } from "common/scripts/definitions/items/scopes.ts";
 import { type SyncedParticle } from "../synced_particle.ts";
 import { HumanInventoryLayout } from "./inventory/layouts.ts";
 import { Inventory, InventoryAction, type InventoryGroupDef, type InventoryOwner } from "./inventory/inventory.ts";
-import { armor_damage, DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
+import { DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
 import { type Building } from "../static_body/building.ts";
 
 
@@ -44,7 +44,16 @@ export class Human extends MovingBody implements InventoryOwner{
     dead:boolean=false
     downed:boolean=false
     swimming:boolean=false
-    scale:number=1
+
+    _scale:number=1
+    get scale():number{return this._scale}
+    set scale(val:number){
+        if(this._scale===val)return
+        this._scale=val
+        this.base_collider = new CircleCollider2D(v2(0,0),GameConstants.humanoid.radius*this._scale)
+        this.set_dirty_full()
+    }
+
     down_timer:number=0
 
     secondary_velocity:Vec2=v2.zero()
@@ -209,6 +218,10 @@ export class Human extends MovingBody implements InventoryOwner{
             const mods=def?.events?.apply_modifiers?.(this)
             if(mods)apply_modifiers(this.modifiers,mods)
         }
+        this.health.max=100*this.get_modifier("health")
+        this.boost.max=100*this.get_modifier("boost")
+        this.health.value=Math.min(this.health.value,this.health.max)
+        this.scale=this.get_modifier("size")
         if(this.health.invencibility>0)this.health.invencibility=Math.max(this.health.invencibility-dt,0)
 
         if(this.knocked){
@@ -456,8 +469,7 @@ export class Human extends MovingBody implements InventoryOwner{
             const owner=this.scene.objects.get_object(params.owner.id) as Human|undefined
             if(owner?.object_type===ObjectType.Human&&!this.scene.mode.rules.humans.friendly_fire&&this.scene.mode.is_ally(this,owner))return
         }
-        armor_damage(this.inventory,params)
-        params.amount*=this.get_modifier("damage_reduction")
+        this.inventory.armor_damage(params)
         this.piercing_damage(params)
     }
     piercing_damage(params:DamageParams):[number,number]{
@@ -681,13 +693,10 @@ export class Human extends MovingBody implements InventoryOwner{
         .write_boolean_group(this.dead)
         .write_string(this.name,1)
         .write_float32(this.down_timer)
-        .write_float32(this.scale)
         encode_visual(stream,this.visual)
         stream.write_boolean_group(this.knocked)
         .write_float32(this.health.value)
-        .write_float32(this.health.max)
         .write_float32(this.boost.value)
-        .write_float32(this.boost.max)
         .write_uint8(this.boost.def.id_number!)
         .write_array(Array.from(this.effects.values()),(e)=>{
             stream.write_uint16(e.effect.id_number!)
@@ -703,15 +712,12 @@ export class Human extends MovingBody implements InventoryOwner{
         this.dead=stream.read_boolean_group()[0]
         this.name=stream.read_string(1)
         this.down_timer=stream.read_float32()
-        this.scale=stream.read_float32()
         decode_visual(stream,this.app.definitions,this.visual)
         this.visual.dirty=true
         this.set_dirty_full()
         this.knocked=stream.read_boolean_group()[0]
         this.health.value=stream.read_float32()
-        this.health.max=stream.read_float32()
         this.boost.value=stream.read_float32()
-        this.boost.max=stream.read_float32()
         this.boost.def=this.app.definitions.boosts.getFromNumber(stream.read_uint8())
         this.effects.clear()
         stream.read_array(()=>{

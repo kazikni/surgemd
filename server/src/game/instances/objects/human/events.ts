@@ -5,4 +5,6 @@ export const human_events={
     die:"human_die",
     revive:"human_revive",
     side_effect:"human_side_effect",
+    preset:"human_preset",
+    loadout_preset:"human_loadout_preset"
 }

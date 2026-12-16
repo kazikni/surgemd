@@ -16,7 +16,7 @@ import { EmoteDef } from "./loadout/emotes.ts";
 import { PingDef } from "./loadout/pings.ts";
 import { LoadoutItemDef } from "./loadout/skins.ts";
 import { WrappingDef } from "./loadout/wrapping.ts";
-import { BuildingClientTD, BuildingDef,BuildingTD } from "./objects/buildings_base.ts";
+import { BuildingDef } from "./objects/buildings_base.ts";
 import { CreatureDef } from "./objects/creatures.ts";
 import { DecalDef } from "./objects/decals.ts";
 import { ExplosionDef} from "./objects/explosions.ts";
@@ -87,22 +87,6 @@ export interface GameADefinitions{
     }
 }
 export class GameDefinition{
-    static add_td:TD={type:TDType.onu,content:{
-        type: TDType.object,
-        content: [
-            {name: "objects",content: {type:TDType.onu,content:{type:TDType.object,content:[
-                {name:"buildings",content:{type:TDType.array,content:BuildingTD,len_bytes:2}},
-            ]}}}
-        ]
-    }} satisfies TD
-    static add_client_td:TD={type:TDType.onu,content:{
-        type: TDType.object,
-        content: [
-            {name: "objects",content: {type:TDType.onu,content:{type:TDType.object,content:[
-                {name:"buildings",content:{type:TDType.array,content:BuildingClientTD,len_bytes:2}},
-            ]}}}
-        ]
-    }} satisfies TD
     //Items
     ammos=new Definitions<AmmoDef,{}>((i)=>{
         i.def_type=GameObjectDefinitionType.item

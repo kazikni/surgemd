@@ -525,16 +525,3 @@ export const DefaultItemFactories:ItemFactories={
     [GameItemType.backpack]:(_inv,def)=>new EquipmentItem(def),
     [GameItemType.accessory]:(_inv,def)=>new EquipmentItem(def),
 }
-
-export function armor_damage(inventory:{get_items<T extends InventoryItem<any>>(type:GameItemType):T[]},params:DamageParams){
-    const penetration=params.penetration??1
-    let mod=1
-    let amount=params.amount
-    for(const type of [GameItemType.vest,GameItemType.helmet]){
-        for(const e of inventory.get_items<EquipmentItem>(type)){
-            mod-=e.reduction*penetration
-            amount-=e.defence*penetration
-        }
-    }
-    params.amount=Math.max(amount*Numeric.clamp(mod,0,1),0)
-}

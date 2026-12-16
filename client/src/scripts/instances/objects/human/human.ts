@@ -555,7 +555,7 @@ export class Human extends GameObject{
             this.container.add_child(spr)
             this.sprites.accessorys.push(spr)
         }
-        this.container.callmode("reset_pose")
+        //this.container.callmode("reset_pose")
     }
     set_mounth(state:number=0,enabled:boolean=true){
         if(!enabled||!this.assets.mounth){

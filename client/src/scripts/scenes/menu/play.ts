@@ -2,8 +2,8 @@ import { BaseGEL, matrix4, parseJSONC, random, v2 } from "common/engine/core.ts"
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
 import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, Sound, WebglRenderer } from "common/engine/web.ts";
-import { api_server } from "../../main/config.ts";
 import { RoomClient, RoomSnapshot } from "../../main/room.ts";
+import { GameConstants } from "common/scripts/others/constants.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -401,6 +401,7 @@ export const play_modes:PlayModeDef[]=[
                 return valid
             }
             const render_players=(snapshot?:RoomSnapshot)=>{
+                code=snapshot?.code??""
                 const players:{id:string,name:string,badge?:string}[]=kind==="room"?snapshot?.players??[]:[{
                     id:"self",
                     name:app.save.settings.get_var("loadout_name")||"Player",
@@ -418,7 +419,7 @@ export const play_modes:PlayModeDef[]=[
                     const badge=p.badge?app.resources.get_frame(p.badge)?.url:undefined
                     row.innerHTML=`
 ${badge?`<img class="badge" src="${esc(badge)}">`:""}
-<span class="name">${esc(p.name)}</span>
+<span class="name">${esc(p.name||GameConstants.player.defaultName)}</span>
 ${i===self?`<span class="tag">${esc(app.translation.get("menu.play.you"))}</span>`:""}
 ${kind==="room"&&i===leader?`<span class="tag leader">${esc(app.translation.get("menu.play.leader"))}</span>`:""}
 ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.translation.get("menu.play.host"))}</span>`:""}`
@@ -534,7 +535,7 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
             }
             btn_code.onclick=()=>{
                 if(!code)return
-                navigator.clipboard?.writeText(code).catch(()=>{})
+                navigator.clipboard?.writeText?.(code)
                 app.sounds.play(scene.app.menu.sounds.click)
             }
             p2p.onchange=()=>app.room?.set_p2p?.(p2p.checked)

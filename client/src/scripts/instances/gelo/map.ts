@@ -7,7 +7,7 @@ import { GetObstacleBaseFrame } from "../objects/static_body/obstacle.ts";
 import { MinimapLayer } from "../../ui/minimap.ts";
 import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
-export const MINIMAP_METER_SIZE=10
+export const MINIMAP_METER_SIZE=5
 export const MINIMAP_TILE_SIZE=2048
 
 export interface CC_GameMapConfig{
@@ -127,6 +127,7 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
             for(const key in this.terrain_gfx){
                 this.terrain_gfx[key].destroy()
             }
+            this.minimap.surface?.free?.()
 
             this.terrain_gfx={}
         },

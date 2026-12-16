@@ -22,5 +22,6 @@ export class GameScene extends ClientScene2D<GameObject,GameGELO> {
     minimap?:MinimapUI
     global_interpolation?:number
     ntps:number=32
+    can_act:boolean=true
     get_reverb(layer:number):ReverbSend[]|undefined{return}
 }

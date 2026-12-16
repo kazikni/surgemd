@@ -188,7 +188,7 @@ export const ConfigDefaultActions={
     },
     "message":{
         buttons:[],
-        keys:[Key.Enter]
+        keys:[Key.T]
     },
     "comunication_mode":{
         buttons:[GamepadButtonID.DPAD_Up],
@@ -208,7 +208,7 @@ export const ConfigDefaultActions={
     },
     "swap_guns":{
         buttons:[GamepadButtonID.R3],
-        keys:[Key.T]
+        keys:[Key.G]
     },
     "toggle_full_device":{
         buttons:[GamepadButtonID.Start],

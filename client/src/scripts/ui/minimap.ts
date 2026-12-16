@@ -33,7 +33,7 @@ export class MinimapUI extends UIModule<Application>{
     }
 
     action_listener=(e:InputActionEvent)=>{
-        if(this.app.scene!==this.scene)return
+        if(this.app.scene!==this.scene||!this.scene.can_act)return
         switch(e.action){
             case "toggle_full_device":
                 this.toggle_fullscreen()

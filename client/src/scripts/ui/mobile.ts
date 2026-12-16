@@ -1,12 +1,10 @@
 import { ColorM, v2 } from "common/engine/core.ts";
-import { Graphics2D, HideElement, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { Graphics2D, HideElement, InputEventType, ShowElement } from "common/engine/web.ts";
 import { type InputData } from "common/scripts/net/input_packet.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { GameConstants, zIndexes } from "common/scripts/others/constants.ts";
-import { type Application } from "../main/app.ts";
-import { type GameObject } from "../instances/gel.ts";
-import { type ClientInventory } from "../instances/objects/human/inventory.ts";
-import { type ActiveHuman, type SelfStateUpdate } from "../instances/objects/human/active_human.ts";
+import { type SelfStateUpdate } from "../instances/objects/human/active_human.ts";
+import { HumanUIModule } from "./player/human_ui.ts";
 
 interface JoystickElement extends HTMLElement{
     active:boolean
@@ -17,8 +15,8 @@ export function mobile_ui_enabled():boolean{
     return document.body.classList.contains("game-mobile-version")
 }
 
-export class MobileUI extends UIModule<Application>{
-    element!:HTMLDivElement
+export class MobileUI extends HumanUIModule{
+    declare element:HTMLDivElement
     left_joystick!:JoystickElement
     right_joystick!:JoystickElement
     btn_interact!:HTMLButtonElement
@@ -33,7 +31,6 @@ export class MobileUI extends UIModule<Application>{
     reload:boolean=false
     hand_type?:GameItemType
 
-    human?:ActiveHuman
     aim_line?:Graphics2D
     aim_line_count:number=-1
 
@@ -43,9 +40,6 @@ export class MobileUI extends UIModule<Application>{
     }
 
     on_init(){
-        document.body.classList.toggle("game-mobile-version",true)
-        document.body.style.setProperty("--ui-panel-backdrop-filter","initial")
-
         this.element=document.createElement("div")
         this.element.id="game-mobile-gui"
         this.element.style.pointerEvents="none"
@@ -97,9 +91,18 @@ export class MobileUI extends UIModule<Application>{
         this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
         HideElement(this.btn_interact)
         HideElement(this.btn_reload)
-
-        self.addEventListener("mobile-back",this.back_listener)
         this.root.parent.appendChild(this.element)
+    }
+    override on_activate(){
+        this.element.style.pointerEvents="none"
+        document.body.classList.toggle("game-mobile-version",true)
+        document.body.style.setProperty("--ui-panel-backdrop-filter","initial")
+        self.addEventListener("mobile-back",this.back_listener)
+    }
+    override on_deactivate(){
+        self.removeEventListener("mobile-back",this.back_listener)
+        document.body.classList.toggle("game-mobile-version",false)
+        document.body.style.removeProperty("--ui-panel-backdrop-filter")
     }
     async load_icon(btn:HTMLButtonElement,url:string){
         try{
@@ -109,13 +112,10 @@ export class MobileUI extends UIModule<Application>{
         }
     }
     on_destroy(){
-        self.removeEventListener("mobile-back",this.back_listener)
+        this.on_deactivate()
         this.element.remove()
         this.aim_line?.destroy()
         this.aim_line=undefined
-        this.human=undefined
-        document.body.classList.toggle("game-mobile-version",false)
-        document.body.style.removeProperty("--ui-panel-backdrop-filter")
     }
     on_clear(){
         this.movement.scale=0
@@ -169,16 +169,21 @@ export class MobileUI extends UIModule<Application>{
         switch(signal){
             case "self_state":{
                 const state=content as SelfStateUpdate
-                this.human=state.human
-                const inv=state.inventory as ClientInventory
-                this.hand_type=inv.hand_slots.find((s)=>s.index===inv.hand_index&&s.count>0)?.item?.item_type
-                if(this.hand_type===GameItemType.gun)ShowElement(this.btn_reload)
-                else HideElement(this.btn_reload)
+                if(state.human!==this.human)break
+                const slot=state.inventory.hand_slot
+                this.hand_type=slot&&slot.count>0?slot.item?.item_type:undefined
+                if(this.hand_type===GameItemType.gun){
+                    ShowElement(this.btn_reload)
+                    this.btn_reload.style.pointerEvents="auto"
+                }else HideElement(this.btn_reload)
                 break
             }
             case "interaction":{
-                if(content as GameObject|undefined)ShowElement(this.btn_interact)
-                else HideElement(this.btn_interact)
+                if(!this.human)break
+                if(content!==undefined){
+                    ShowElement(this.btn_interact)
+                    this.btn_interact.style.pointerEvents="auto"
+                }else HideElement(this.btn_interact)
                 break
             }
         }

@@ -123,33 +123,6 @@ export interface InventoryDroppable{
     vest:boolean
     backpack:boolean
 }
-export interface InventoryPresetItem{
-    item:string
-    weight:number
-    droppable?:boolean
-    drop_chance?:number
-    count?:number
-}
-export interface InventoryPreset{
-    helmet?:InventoryPresetItem[]//Will Choose one of these helmets
-    vest?:InventoryPresetItem[]//Will Choose one of these vest
-    backpack?:InventoryPresetItem[]//Will Choose one of these backpacks
-
-    skin?:InventoryPresetItem[]//Will Choose one of these skins
-
-    melee?:InventoryPresetItem[]//Will Choose one of these melees
-    gun1?:InventoryPresetItem[]//Will Choose one of these guns
-    gun2?:InventoryPresetItem[]//Will Choose one of these guns
-
-    items?:InventoryPresetItem[][]
-    aitems?:Record<string,number>
-    iitems?:string[]
-    accessorys?:InventoryPresetItem[][]
-
-    hand?:number
-    infinity_ammo?:boolean
-    droppables?:Partial<InventoryDroppable>
-}
 export interface LoadoutPreset{
     badge?:string
     hair?:string
@@ -164,6 +137,10 @@ export interface LoadoutPreset{
     accessorys?:string[]
     colors?:Record<string,string>
     wrapping?:string|string[]
+    emote?:{
+        dead?:string
+        win?:string
+    }
 }
 export type HumanAIDef={
     kind?:string
@@ -175,7 +152,6 @@ export type HumanDefinition={
     position?:Vec2
     layer?:number
     loadout?:LoadoutPreset
-    inventory?:InventoryPreset
     human?:{
         pacific_enabled?:boolean
         show_name?:boolean

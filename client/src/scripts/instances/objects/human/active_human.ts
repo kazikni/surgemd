@@ -1,19 +1,13 @@
 import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { Layers } from "common/scripts/others/constants.ts";
-import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
+import { InputActionEvent, InputEventType } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../../scenes/play/scene.ts";
-import { type Application } from "../../../main/app.ts";
 import { ClientInventory } from "./inventory.ts";
-import { InventoryUI } from "../../../ui/player/inventory.ts";
 import { apply_ui_theme } from "../../../ui/theme.ts";
-import { MobileUI } from "../../../ui/mobile.ts";
-import { BottomLeftModule } from "../../../ui/player/bottom_left_container.ts";
 import { type BelowTarget, type StaticBody } from "../static_body/static_body.ts";
 import { input_popup } from "../../../scenes/menu/def.ts";
 import { type GameObject } from "../../gel.ts";
-import { is_mobile } from "../../../main/config.ts";
 
 export interface SelfStateUpdate{
     dirty:{
@@ -36,8 +30,7 @@ export type ActiveHuman=Human&{
         f2?:Function
         inventory:ClientInventory
         actions:InputAction[]
-        ui?:UIModule<Application>[]
-        mobile?:MobileUI
+        appended:boolean
         below:Set<BelowTarget>
         interaction?:GameObject
 
@@ -57,11 +50,10 @@ export const active_human:GELComponent<ActiveHuman>={
     id_string:"active_human",
     events:{
         [gel_events.bind](){
-            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],below:new Set(),fire:false,fire_alt:false}
+            this.active={zoom:1,inventory:new ClientInventory(this.app.definitions),actions:[],appended:false,below:new Set(),fire:false,fire_alt:false}
         },
         [gel_events.unbind](){
             this.release_active()
-            HideElement(this.scene.ui.parent)
         },
         [gel_events.tick](dt:number){
             if(this.scene.active!==(this as unknown))return
@@ -83,7 +75,6 @@ export const active_human:GELComponent<ActiveHuman>={
         },
         [gel_events.destroy](){
             this.release_active()
-            HideElement(this.scene.ui.parent)
         },
     },
     methods:{
@@ -119,7 +110,8 @@ export const active_human:GELComponent<ActiveHuman>={
             this.scene.ui.signal("interaction",found)
         },
         _append_active(){
-            if(this.active.ui)return
+            if(this.active.appended)return
+            this.active.appended=true
             this.active.f1=this.app.input.listener.on(InputEventType.ActionDown,async(e:InputActionEvent)=>{
                 if((e.element&&e.element!==this.app.renderer.canvas)||!this.scene.can_act)return
                 switch(e.action){
@@ -155,15 +147,8 @@ export const active_human:GELComponent<ActiveHuman>={
                 }
             })
             this.scene.camera.position=v2.clone(this.position)
-            this.active.ui=[new InventoryUI((a)=>this.active.actions.push(a)),new BottomLeftModule()]
-            if(is_mobile){
-                this.active.mobile=new MobileUI()
-                this.active.ui.push(this.active.mobile)
-            }
-            for(const m of this.active.ui)this.scene.ui.add(m)
+            for(const m of this.scene.human_ui)m.activate(this)
             apply_ui_theme(this.app,this.scene.ui.parent)
-            if(this.active.inventory.groups.length>0)this.scene.ui.signal("inventory",this.active.inventory)
-            ShowElement(this.scene.ui.parent)
         },
         decode_active(stream:Stream){
             const self_state:SelfStateUpdate={
@@ -253,29 +238,36 @@ export const active_human:GELComponent<ActiveHuman>={
                 data.reload=input.adown.has("reload")
                 data.cancel=input.adown.has("cancel")
                 data.swap_guns=input.adown.has("swap_guns")
-                this.active.mobile?.apply?.(data)
+                this.scene.mobile_ui?.apply(data)
                 return data
             }
-            this.active.mobile?.apply?.(data)
+            this.scene.mobile_ui?.apply(data)
             return data
-            
+
         },
         release_active(){
-            if(this.active)this.active.interaction=undefined
-            if(this.active?.below){
-                for(const t of this.active.below)t.set_below(false)
-                this.active.below.clear()
+            if(!this.active?.appended)return
+            this.active.appended=false
+            this.active.interaction=undefined
+            this.active.fire=false
+            this.active.fire_alt=false
+            for(const t of this.active.below)t.set_below(false)
+            this.active.below.clear()
+
+            let owner=false
+            for(const m of this.scene.human_ui){
+                if(m.human!==this)continue
+                m.deactivate()
+                owner=true
             }
-            if(this.active?.ui){
-                for(const m of this.active.ui)this.scene.ui.remove(m)
-                this.active.ui=undefined
-                this.active.mobile=undefined
+            if(owner){
                 this.app.theme_colors={}
+                apply_ui_theme(this.app,this.scene.ui.parent)
             }
 
-            if(this.active?.f1)this.app.input.listener.off(InputEventType.ActionDown,this.active.f1)
+            if(this.active.f1)this.app.input.listener.off(InputEventType.ActionDown,this.active.f1)
             this.active.f1=undefined
-            if(this.active?.f2)this.app.input.listener.off(InputEventType.ActionUp,this.active.f2)
+            if(this.active.f2)this.app.input.listener.off(InputEventType.ActionUp,this.active.f2)
             this.active.f2=undefined
         },
     },

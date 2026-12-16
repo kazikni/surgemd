@@ -140,8 +140,9 @@ export class AdditionalInfoUI extends UIModule<Application>{
         this.canvas.classList.toggle("fullscreen",this.fullscreen)
 
         if(this.fullscreen){
-            this.canvas.style.width=`${45*Math.max(map.size.x/Math.max(map.size.y,1),0)}vw`
-            this.canvas.style.height="45vw"
+            const width=`${45*Math.max(map.size.x/Math.max(map.size.y,1),0)}vw`
+            if(this.canvas.style.width!==width)this.canvas.style.width=width
+            if(this.canvas.style.height!=="45vw")this.canvas.style.height="45vw"
         }
 
         const dpr=Math.min(self.devicePixelRatio||1,2)

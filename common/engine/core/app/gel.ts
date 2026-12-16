@@ -249,9 +249,22 @@ export class BaseGEL{
             this.__events.get(event)!.push(e.bind(this))
         }
     }
+    don(event:string|number,ev:GELEvent<any>){
+        if(!this.__events.has(event))this.__events.set(event,[])
+        ev=ev.bind(this)
+        this.__events.get(event)!.push()
+        return ev
+    }
     son(event:string|number,value:string){
         this.on(event,(this as any)[value] as GELEvent<Object>)
         if(!this.__events.has(event))this.__events.set(event,[])
+    }
+    off(event:string|number,value:GELEvent<any>){
+        if(this.__events.has(event)){
+            const arr=this.__events.get(event)!
+            const val=arr.indexOf(value)
+            if(val!==-1)arr.splice(val,1)
+        }
     }
 }
 

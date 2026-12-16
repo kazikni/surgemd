@@ -1,18 +1,17 @@
-import { HideElement, ShowElement, UIModule } from "common/engine/web.ts";
+import { HideElement, ShowElement } from "common/engine/web.ts";
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { type HelmetDef } from "common/scripts/definitions/items/equipaments.ts";
 import { InputActionType, type InputAction } from "common/scripts/net/input_packet.ts";
 import { InventoryDisplay } from "common/scripts/others/constants.ts";
-import { type Application } from "../../main/app.ts";
-import { type ClientInventory, type ClientInventorySlot } from "../../instances/objects/human/inventory.ts";
+import { type ClientInventory } from "../../instances/objects/human/inventory.ts";
 import { mobile_ui_enabled } from "../mobile.ts";
 import { type SelfStateUpdate } from "../../instances/objects/human/active_human.ts";
+import { HumanUIModule } from "./human_ui.ts";
 
-export class InventoryUI extends UIModule<Application>{
-    push_action:(action:InputAction)=>void
+export class InventoryUI extends HumanUIModule{
+    declare element:HTMLDivElement
     inventory?:ClientInventory
 
-    element!:HTMLDivElement
     weapons!:HTMLDivElement
     items!:HTMLDivElement
     aitems!:HTMLDivElement
@@ -25,14 +24,10 @@ export class InventoryUI extends UIModule<Application>{
 
     weapon_elements:HTMLDivElement[]=[]
     item_elements:HTMLDivElement[]=[]
+    equipment_elements:HTMLDivElement[]=[]
     aitem_elements=new Map<string,HTMLDivElement>()
     iitem_elements=new Map<string,HTMLDivElement>()
-    equipment_elements:HTMLDivElement[]=[]
-
-    constructor(push_action:(action:InputAction)=>void){
-        super()
-        this.push_action=push_action
-    }
+    keys=new WeakMap<HTMLElement,string>()
 
     on_init(){
         this.element=document.createElement("div")
@@ -44,8 +39,7 @@ export class InventoryUI extends UIModule<Application>{
             </div>
             <div id="ui-aitems"></div>
             <div id="ui-iitems"></div>
-            <div id="ui-equipment">
-            </div>
+            <div id="ui-equipment"></div>
             <div id="item-tooltip">
                 <div id="item-tooltip-title"></div>
                 <div id="item-tooltip-description"></div>
@@ -60,48 +54,54 @@ export class InventoryUI extends UIModule<Application>{
         HideElement(this.equipment)
         this.root.parent.appendChild(this.element)
     }
+    override on_activate(){
+        this.element.style.pointerEvents="none"
+    }
     on_destroy(){
         this.tooltip_cancel_press()
         this.element.remove()
     }
     on_clear(){
         this.inventory=undefined
-        this.weapons.innerHTML=""
-        this.items.innerHTML=""
-        this.aitems.innerHTML=""
-        this.iitems.innerHTML=""
-        this.equipment.innerHTML=""
+        this.tooltip_hide()
+        this.tap.element=undefined
+        this.weapons.replaceChildren()
+        this.items.replaceChildren()
+        this.aitems.replaceChildren()
+        this.iitems.replaceChildren()
+        this.equipment.replaceChildren()
         this.weapon_elements.length=0
         this.item_elements.length=0
+        this.equipment_elements.length=0
         this.aitem_elements.clear()
         this.iitem_elements.clear()
-        this.equipment_elements.length=0
         HideElement(this.equipment)
-        this.tooltip_hide()
     }
     on_update(_dt:number){
-        if(!this.tooltip_element)return
-        if(!this.tooltip_element.isConnected||this.tooltip_element.style.display==="none"){
+        const el=this.tooltip_element
+        if(!el)return
+        if(!el.isConnected||el.style.display==="none"){
             this.tooltip_hide()
             return
         }
         if(mobile_ui_enabled()){
-            const rect=this.tooltip_element.getBoundingClientRect()
-            this.tooltip.style.left=`${rect.left+rect.width/2}px`
-            this.tooltip.style.top=`${rect.top}px`
+            const rect=el.getBoundingClientRect()
+            this.move_tooltip(rect.left+rect.width/2,rect.top)
             return
         }
         const mouse=this.app.input.real_mouse_position
-        this.tooltip.style.left=`${mouse.x-10}px`
-        this.tooltip.style.top=`${mouse.y-10}px`
+        this.move_tooltip(mouse.x-10,mouse.y-10)
     }
     on_signal(signal:string,content:SelfStateUpdate){
-        if(signal==="self_state"){
-            this.inventory=content.inventory
-            this.render()
-        }
+        if(signal!=="self_state"||content.human!==this.human)return
+        if(this.inventory===content.inventory&&!content.inventory.changed)return
+        this.inventory=content.inventory
+        this.render()
     }
 
+    push_action(action:InputAction){
+        this.human?.active.actions.push(action)
+    }
     item_name(def:GameItem):string{
         return this.app.translation.get(def.tname??`items.${def.id_string}`,{},def.name??def.id_string)
     }
@@ -120,8 +120,31 @@ export class InventoryUI extends UIModule<Application>{
     }
     set_image(img:HTMLImageElement,name?:string){
         const url=name?this.frame_url(name):""
-        if(img.getAttribute("src")!==url)img.src=url
-        img.style.display=url?"block":"none"
+        if((img.getAttribute("src")??"")!==url)img.src=url
+        if(url)ShowElement(img)
+        else HideElement(img)
+    }
+    changed(el:HTMLElement,key:string):boolean{
+        if(this.keys.get(el)===key)return false
+        this.keys.set(el,key)
+        return true
+    }
+    place(parent:HTMLElement,el:HTMLElement,index:number){
+        const at=parent.children[index]
+        if(at!==el)parent.insertBefore(el,at??null)
+    }
+    make_slot(parent:HTMLElement,class_name:string,html:string,value:number,kind:number):HTMLDivElement{
+        const el=document.createElement("div")
+        el.className=class_name
+        el.innerHTML=html
+        el.dataset.item_value=value.toString()
+        this.bind_slot(el,kind)
+        parent.appendChild(el)
+        return el
+    }
+    remove_slot(el:HTMLElement){
+        if(this.tooltip_element===el)this.tooltip_hide()
+        el.remove()
     }
 
     bind_slot(el:HTMLElement,kind:number){
@@ -174,19 +197,6 @@ export class InventoryUI extends UIModule<Application>{
         if(value<0)return
         this.push_action({type:InputActionType.drop,drop_kind:kind,drop:value})
     }
-    tooltip_start_press(el:HTMLElement){
-        this.tooltip_cancel_press()
-        if(!el.dataset.item_name)return
-        this.tooltip_press_timer=setTimeout(()=>{
-            this.tooltip_press_timer=undefined
-            if(el.isConnected)this.tooltip_show(el)
-        },500) as unknown as number
-    }
-    tooltip_cancel_press(){
-        if(this.tooltip_press_timer===undefined)return
-        clearTimeout(this.tooltip_press_timer)
-        this.tooltip_press_timer=undefined
-    }
     on_slot_click(e:MouseEvent,el:HTMLElement,kind:number){
         const value=parseInt(el.dataset.item_value??"-1")
         if(value<0)return
@@ -212,9 +222,23 @@ export class InventoryUI extends UIModule<Application>{
                 break
         }
     }
+
+    tooltip_start_press(el:HTMLElement){
+        this.tooltip_cancel_press()
+        if(!el.dataset.item_name)return
+        this.tooltip_press_timer=setTimeout(()=>{
+            this.tooltip_press_timer=undefined
+            if(el.isConnected)this.tooltip_show(el)
+        },500) as unknown as number
+    }
+    tooltip_cancel_press(){
+        if(this.tooltip_press_timer===undefined)return
+        clearTimeout(this.tooltip_press_timer)
+        this.tooltip_press_timer=undefined
+    }
     tooltip_show(el:HTMLElement){
         if(!el.dataset.item_name)return
-        (this.tooltip.children[0] as HTMLDivElement).innerText=el.dataset.item_name
+        ;(this.tooltip.children[0] as HTMLDivElement).innerText=el.dataset.item_name
         ;(this.tooltip.children[1] as HTMLDivElement).innerHTML=el.dataset.item_description??""
         this.tooltip_element=el
         this.tooltip.classList.add("tooltip-visible")
@@ -223,6 +247,12 @@ export class InventoryUI extends UIModule<Application>{
         this.tooltip_cancel_press()
         this.tooltip_element=undefined
         this.tooltip?.classList.remove("tooltip-visible")
+    }
+    move_tooltip(x:number,y:number){
+        const left=`${x}px`
+        const top=`${y}px`
+        if(this.tooltip.style.left!==left)this.tooltip.style.left=left
+        if(this.tooltip.style.top!==top)this.tooltip.style.top=top
     }
     set_tooltip(el:HTMLElement,def?:GameItem){
         el.dataset.item_name=def?this.item_name(def):""
@@ -241,50 +271,40 @@ export class InventoryUI extends UIModule<Application>{
     }
     render_weapons(inv:ClientInventory){
         const slots=inv.hand_slots
-        while(this.weapon_elements.length>slots.length)this.weapon_elements.pop()!.remove()
+        while(this.weapon_elements.length>slots.length)this.remove_slot(this.weapon_elements.pop()!)
         while(this.weapon_elements.length<slots.length){
             const i=this.weapon_elements.length
-            const el=document.createElement("div")
-            el.className="weapon-slot"
-            el.innerHTML=`<img class="weapon-slot-image" draggable="false"><span class="weapon-slot-number">${i+1}</span><span class="weapon-slot-name"></span>`
-            el.dataset.item_value=i.toString()
-            this.bind_slot(el,1)
-            this.weapons.appendChild(el)
-            this.weapon_elements.push(el)
+            this.weapon_elements.push(this.make_slot(this.weapons,"weapon-slot",`<img class="weapon-slot-image" draggable="false"><span class="weapon-slot-number">${i+1}</span><span class="weapon-slot-name"></span>`,i,1))
         }
         for(let i=0;i<slots.length;i++){
             const s=slots[i]
             const el=this.weapon_elements[i]
             const def=s.count>0?s.item:undefined
-            this.set_image(el.children[0] as HTMLImageElement,def?this.item_frame(def,s.skin):undefined)
-            const name=def?this.item_name(def):""
-            if((el.children[2] as HTMLSpanElement).innerText!==name)(el.children[2] as HTMLSpanElement).innerText=name
-            this.set_tooltip(el,def)
             el.classList.toggle("weapon-slot-selected",s.index===inv.hand_index)
+            if(!this.changed(el,`${def?.id_string}:${s.skin}`))continue
+            this.set_image(el.children[0] as HTMLImageElement,def?this.item_frame(def,s.skin):undefined)
+            el.children[2].textContent=def?this.item_name(def):""
+            this.set_tooltip(el,def)
         }
     }
     render_items(inv:ClientInventory){
         const slots=inv.item_slots
-        while(this.item_elements.length>slots.length)this.item_elements.pop()!.remove()
+        while(this.item_elements.length>slots.length)this.remove_slot(this.item_elements.pop()!)
         while(this.item_elements.length<slots.length){
             const i=this.item_elements.length
-            const el=document.createElement("div")
-            el.className="inventory-item-slot"
-            el.innerHTML=`<div class="slot-number">${i+4}</div><div class="slot-count"></div><img class="slot-image" draggable="false">`
-            el.dataset.item_value=i.toString()
-            this.bind_slot(el,3)
-            this.items.appendChild(el)
-            this.item_elements.push(el)
+            this.item_elements.push(this.make_slot(this.items,"inventory-item-slot",`<div class="slot-number">${i+4}</div><div class="slot-count"></div><img class="slot-image" draggable="false">`,i,3))
         }
         for(let i=0;i<slots.length;i++){
             const s=slots[i]
             const el=this.item_elements[i]
-            const count=el.children[1] as HTMLDivElement
             const def=s.count>0?s.item:undefined
-            this.set_image(el.children[2] as HTMLImageElement,def?this.item_frame(def):undefined)
+            const max=def!==undefined&&s.count>=inv.item_limit(def)
+            if(!this.changed(el,`${def?.id_string}:${s.count}:${max}`))continue
+            const count=el.children[1]
             count.textContent=def?`${s.count}`:""
-            count.classList.toggle("item-maximized",def!==undefined&&s.count>=inv.item_limit(def))
+            count.classList.toggle("item-maximized",max)
             el.classList.toggle("slot-empty",!def)
+            this.set_image(el.children[2] as HTMLImageElement,def?this.item_frame(def):undefined)
             this.set_tooltip(el,def)
         }
     }
@@ -294,101 +314,83 @@ export class InventoryUI extends UIModule<Application>{
             if(g.type!=="amount")continue
             for(const id in g.amounts)if(g.amounts[id]>0)amounts[id]=(amounts[id]??0)+g.amounts[id]
         }
-        const keys=Object.keys(amounts).sort((a,b)=>this.app.definitions.game_items.keysString[a]-this.app.definitions.game_items.keysString[b])
+        const items=this.app.definitions.game_items
+        const keys=Object.keys(amounts).sort((a,b)=>items.keysString[a]-items.keysString[b])
         for(const [k,el] of this.aitem_elements){
             if(amounts[k]!==undefined)continue
-            if(this.tooltip_element===el)this.tooltip_hide()
-            el.remove()
+            this.remove_slot(el)
             this.aitem_elements.delete(k)
         }
-        for(const k of keys){
-            const def=this.app.definitions.game_items.valueString[k]
+        for(let i=0;i<keys.length;i++){
+            const k=keys[i]
+            const def=items.valueString[k]
             let el=this.aitem_elements.get(k)
             if(!el){
-                el=document.createElement("div")
-                el.className="aitem-slot"
-                el.innerHTML=`<img class="icon" draggable="false" src="${this.frame_url(k)}"><span class="count"></span>`
-                el.dataset.item_value=inv.definitions.game_items.keysString[def.id_string].toString()
-                this.bind_slot(el,2)
-                this.aitem_elements.set(k,el)
+                el=this.make_slot(this.aitems,"aitem-slot",`<img class="icon" draggable="false" src="${this.frame_url(k)}"><span class="count"></span>`,items.keysString[k],2)
                 this.set_tooltip(el,def)
+                this.aitem_elements.set(k,el)
             }
-            const span=el.children[1] as HTMLSpanElement
-            span.innerText=`${Math.round(amounts[k])}${(def as {liquid?:boolean}).liquid?"L":""}`
-            span.classList.toggle("item-maximized",amounts[k]>=inv.item_limit(def))
-            this.aitems.appendChild(el)
+            this.place(this.aitems,el,i)
+            const text=`${Math.round(amounts[k])}${(def as {liquid?:boolean}).liquid?"L":""}`
+            const max=amounts[k]>=inv.item_limit(def)
+            if(!this.changed(el,`${text}:${max}`))continue
+            el.children[1].textContent=text
+            el.children[1].classList.toggle("item-maximized",max)
         }
     }
     render_iitems(inv:ClientInventory){
         const selected=new Set<string>()
-        const includes:GameItem[]=[]
+        const includes=new Map<string,GameItem>()
         for(const g of inv.groups){
             if(g.type!=="include"||g.display===InventoryDisplay.None)continue
-            includes.push(...g.includes)
+            for(const d of g.includes)includes.set(d.id_string,d)
             if(g.selected)selected.add(g.selected.id_string)
         }
-        const ids=new Set(includes.map((d)=>d.id_string))
         for(const [k,el] of this.iitem_elements){
-            if(ids.has(k))continue
-            el.remove()
+            if(includes.has(k))continue
+            this.remove_slot(el)
             this.iitem_elements.delete(k)
         }
-        for(const def of includes){
-            let el=this.iitem_elements.get(def.id_string)
+        let i=0
+        for(const [k,def] of includes){
+            let el=this.iitem_elements.get(k)
             if(!el){
-                el=document.createElement("div")
-                el.className="scope-slot"
-                el.innerHTML=`<img class="icon" draggable="false" src="${this.frame_url(def.id_string)}">`
-                el.dataset.item_value=inv.definitions.game_items.keysString[def.id_string].toString()
-                this.bind_slot(el,5)
+                el=this.make_slot(this.iitems,"scope-slot",`<img class="icon" draggable="false" src="${this.frame_url(k)}">`,this.app.definitions.game_items.keysString[k],5)
                 this.set_tooltip(el,def)
-                this.iitem_elements.set(def.id_string,el)
+                this.iitem_elements.set(k,el)
             }
-            el.classList.toggle("scope-slot-selected",selected.has(def.id_string))
-            this.iitems.appendChild(el)
+            this.place(this.iitems,el,i++)
+            el.classList.toggle("scope-slot-selected",selected.has(k))
         }
     }
     render_equipment(inv:ClientInventory){
         const slots=inv.equipment_slots
-        while(this.equipment_elements.length>slots.length)this.equipment_elements.pop()!.remove()
+        while(this.equipment_elements.length>slots.length)this.remove_slot(this.equipment_elements.pop()!)
         while(this.equipment_elements.length<slots.length){
-            const el=document.createElement("div")
-            el.className="equipment-slot"
-            el.dataset.item_value=this.equipment_elements.length.toString()
-            this.bind_slot(el,6)
+            const el=this.make_slot(this.equipment,"equipment-slot","",this.equipment_elements.length,6)
+            HideElement(el)
             this.equipment_elements.push(el)
         }
         let any=false
         for(let i=0;i<slots.length;i++){
             const s=slots[i]
             const el=this.equipment_elements[i]
-            const parent=this.equipment
-            if(el.parentElement!==parent)parent.appendChild(el)
-            if(!this.render_equipment_slot(el,s))continue
-            any=true
+            const def=s.count>0&&!s.is_default?s.item:undefined
+            if(def)any=true
+            if(!this.changed(el,`${def?.id_string}:${s.skin}`))continue
+            this.set_tooltip(el,def)
+            if(!def){
+                HideElement(el)
+                el.replaceChildren()
+                continue
+            }
+            ShowElement(el)
+            el.style.pointerEvents="auto"
+            const level=(def as {level?:number}).level
+            const special=(def as {special?:boolean}).special
+            el.innerHTML=`${level!==undefined?`<span class="span-text-base${special?" item-maximized":""}">Level ${level}</span>`:""}<img class="slot-image" draggable="false" src="${this.frame_url(this.item_frame(def,s.skin))}">`
         }
         if(any)ShowElement(this.equipment)
         else HideElement(this.equipment)
-    }
-    render_equipment_slot(el:HTMLDivElement,s:ClientInventorySlot):boolean{
-        const def=s.count>0&&!s.is_default?s.item:undefined
-        this.set_tooltip(el,def)
-        if(!def){
-            el.innerHTML=""
-            el.dataset.frame=""
-            HideElement(el)
-            return false
-        }
-        const frame=this.item_frame(def,s.skin)
-        const level=(def as {level?:number}).level
-        const special=(def as {special?:boolean}).special
-        const key=`${frame}:${level}:${special}`
-        if(el.dataset.frame!==key){
-            el.dataset.frame=key
-            el.innerHTML=`${level!==undefined?`<span class="span-text-base${special?" item-maximized":""}">Level ${level}</span>`:""}<img class="slot-image" draggable="false" src="${this.frame_url(frame)}">`
-        }
-        ShowElement(el)
-        el.style.pointerEvents="auto"
-        return true
     }
 }

@@ -13,6 +13,11 @@ import { yes_no_popup } from "../menu/def.ts";
 import { type ActiveObject } from "../../instances/gelo/active_object.ts";
 import { type WorkerGameOptions, type WorkerMessage } from "./worker.ts";
 import { AdditionalInfoUI } from "../../ui/additional_info.ts";
+import { type HumanUIModule } from "../../ui/player/human_ui.ts";
+import { InventoryUI } from "../../ui/player/inventory.ts";
+import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
+import { MobileUI } from "../../ui/mobile.ts";
+import { is_mobile } from "../../main/config.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -65,6 +70,8 @@ export class PlayScene extends GameScene {
     active?:ActiveObject
 
     ui!:UIRoot<Application>
+    human_ui:HumanUIModule[]=[]
+    mobile_ui?:MobileUI
     gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
@@ -84,6 +91,10 @@ export class PlayScene extends GameScene {
         this.ui.init()
         this.additional_info=new AdditionalInfoUI(this)
         this.ui.add(this.additional_info)
+        if(is_mobile)this.mobile_ui=new MobileUI()
+        this.human_ui=[new InventoryUI(),new BottomLeftModule()]
+        if(this.mobile_ui)this.human_ui.push(this.mobile_ui)
+        for(const m of this.human_ui)this.ui.add(m)
         this.gelo_decoder=new GELODecoder(this.gelo)
         this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
             if(this.app.scene!==this||!this.client||!this.can_act)return

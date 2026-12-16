@@ -36,11 +36,15 @@ export class ClientInventory{
     infinity_ammo:boolean=false
     extended_capacity:boolean=false
     hold_ammo:boolean=true
+    changed:boolean=false
 
     constructor(definitions:GameDefinition){
         this.definitions=definitions
     }
 
+    get hand_slot():ClientInventorySlot|undefined{
+        return this.slots[this.hand_index]
+    }
     get hand_slots():ClientInventorySlot[]{
         return this.slots.filter((s)=>s.group.hand&&s.group.type==="change")
     }
@@ -153,10 +157,12 @@ export class ClientInventory{
                 })
             },1)
         }
-        stream.read_array(()=>this.decode_group(stream),1)
-        stream.read_array(()=>this.decode_slot(stream),2)
-        this.hand_index=stream.read_int16()
+        const groups=stream.read_array(()=>this.decode_group(stream),1)
+        const slots=stream.read_array(()=>this.decode_slot(stream),2)
+        const hand_index=stream.read_int16()
         const [infinity_ammo,extended_capacity,hold_ammo]=stream.read_boolean_group()
+        this.changed=full||groups.length>0||slots.length>0||hand_index!==this.hand_index||infinity_ammo!==this.infinity_ammo||extended_capacity!==this.extended_capacity||hold_ammo!==this.hold_ammo
+        this.hand_index=hand_index
         this.infinity_ammo=infinity_ammo
         this.extended_capacity=extended_capacity
         this.hold_ammo=hold_ammo

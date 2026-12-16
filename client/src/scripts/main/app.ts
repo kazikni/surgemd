@@ -152,6 +152,10 @@ export class Application extends ClientApplication{
             legs:this.save.settings.get_var("loadout_legs"),
             foot:this.save.settings.get_var("loadout_foot"),
             wrapping:this.save.settings.get_var("loadout_wrapping_weapons"),
+            emote:{
+                dead:this.save.settings.get_var("loadout_emote_death"),
+                win:this.save.settings.get_var("loadout_emote_victory")
+            }
         }
     }
     async play(kind:PlaySceneKind,options?:WorkerGameOptions|OnlineGameOptions|ReplayGameOptions|P2PGameOptions,join?:JoinData,record:boolean=false){
@@ -217,7 +221,7 @@ export class Application extends ClientApplication{
         }
         for(const d of definitions){
             const stream=new StaticStream((await (await fetch(d)).bytes()).buffer)
-            this.definitions.add_definitions(stream.read_td(GameDefinition.add_td))
+            this.definitions.add_definitions(stream.read_any(4,4))
         }
         //this.resources.load_reverb("different_floor",{dry_volume:0.6,dry_lowpass:900})
         this.resources.load_reverb("different_floor",{sound:"reverb_1",volume:0.4,lowpass:1200,dry_volume:0.6,dry_lowpass:900})

@@ -60,7 +60,7 @@ export class Human extends MovingBody implements InventoryOwner{
     secondary_acceleration:number=1
     current_floor:FloorType=FloorType.Void
 
-    visual!:HumanVisual&{dirty:boolean}
+    visual!:HumanVisual&{dirty:boolean,dead_emote?:EmoteDef,win_emote?:EmoteDef}
 
     ui_colors?:Record<string,number>
     ui_colors_dirty:boolean=false
@@ -553,6 +553,9 @@ export class Human extends MovingBody implements InventoryOwner{
         this.stop_momentary(false)
         this.set_dirty_full()
         ;(params.owner as Human|undefined)?.inventory?.emit_event("kill",{...params,owner:params.owner})
+        if(this.visual.dead_emote){
+            this.animations.push({type:HumanAnimationType.Emote,id:this.app.definitions.game_objects.keysString[this.visual.dead_emote.id_string]})
+        }
         this.emit_event(human_events.die,params)
         this.scene.mode.on_human_die(this,params)
         this.destroy()
@@ -684,6 +687,8 @@ export class Human extends MovingBody implements InventoryOwner{
             for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)
             this.ui_colors_dirty=true
         }
+        this.visual.dead_emote=this.app.definitions.emotes.getFromStringSafe(preset.emote?.dead??"")
+        this.visual.win_emote=this.app.definitions.emotes.getFromStringSafe(preset.emote?.win??"")
     }
 
     on_encode_checkpoint(stream:Stream,_ctx:CheckpointContext){

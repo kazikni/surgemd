@@ -1,4 +1,4 @@
-import { CircleCollider2D, Definition, Definitions, FrameDef, Collider2D, mergeDeep, v2 } from "../../../engine/core.ts";
+import { CircleCollider2D, Definition, FrameDef, Collider2D, mergeDeep, v2 } from "../../../engine/core.ts";
 import { zIndexes } from "../../others/constants.ts";
 import { SideEffect, SideEffectType } from "../player/effects.ts";
 import { ScopeChange } from "../utils.ts";
@@ -107,7 +107,7 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
             id_string:"smoke",
             lifetime:33,
             scope_change:{},
-            collider:new CircleCollider2D(v2.zero(),1.8),
+            collider:new CircleCollider2D(v2.zero(),2),
             frame:{
                 image:"smoke_particle",
                 scale:0.01
@@ -116,12 +116,12 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
                 type:"walk",
                 velocity:{
                     min:0,
-                    max:1.7,
-                    decay:0.45
+                    max:2,
+                    decay:0.55
                 },
                 angular:{
-                    min:0.6,
-                    max:2
+                    min:0.5,
+                    max:0.7
                 },
             },
             animation:{

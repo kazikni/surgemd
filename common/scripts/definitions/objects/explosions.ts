@@ -1,4 +1,4 @@
-import { Definition, Definitions, FrameDef, MinMax1 } from "../../../engine/core.ts";
+import { Definition, FrameDef, MinMax1 } from "../../../engine/core.ts";
 import { tracers } from "../../others/item.ts";
 import { BulletDef } from "../utils.ts";
 import { DecalInstanceDef } from "./decals.ts";

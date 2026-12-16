@@ -184,6 +184,8 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
             stream.write_pos2(this.new_position)
             stream.write_float32(this.new_radius)
             stream.write_float32(this.timer)
+            stream.write_float32(this.duration)
+            stream.write_float32(this.config.timeSpeed??1)
         },
         [gel_events.tick]: function (dt: number) {
             if(this.state===DeadzoneState.Deenabled)return

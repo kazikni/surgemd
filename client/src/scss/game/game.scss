@@ -266,7 +266,7 @@
     flex-direction: column;
     gap: 1vh;
 }
-#feed-container{
+#additional-info-1{
     @extend .span-text;
     font-size: 0.8vw;
     pointer-events: none;
@@ -294,7 +294,7 @@
         margin-left: 3px;
     }
 }
-#additional-info{
+.additional-info{
     @extend .span-text-base;
 
     display:flex;
@@ -321,6 +321,15 @@
     #deadzone-info-state{
         margin-left:auto;
     }
+    #leader-container-icon{
+        background-image: url("/assets/img/menu/icons/aim.svg");
+        background-size: cover;
+        width: 1.5vw;
+        height: 1.5vw;
+    }
+    #leader-text{
+        flex:1;
+    }
 }
 #ui-map{
     height: 17vw;
@@ -346,28 +355,6 @@
         opacity: var(--ui-minimap-full-opacity);
         box-shadow: var(--ui-panel-box-shadow-big);
         border:var(--ui-panel-border);
-    }
-}
-#leader-container{
-    pointer-events: none;
-    display: flex;
-    flex-direction: row;
-    align-items:center;
-    font-family: "Russo-One";
-    font-size: 0.75vw;
-    padding: 0.25vw 0.5vw;
-
-    color: var(--ui-theme-tertiary);
-    background: var(--ui-panel-background);
-    box-shadow: var(--ui-panel-box-shadow);
-    #leader-container-icon{
-        background-image: url("/assets/img/menu/icons/aim.svg");
-        background-size: cover;
-        width: 1.5vw;
-        height: 1.5vw;
-    }
-    #leader-text{
-        flex:1;
     }
 }
 #groups-info{

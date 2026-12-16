@@ -6,11 +6,15 @@ import { type GameScene } from "../instances/gel.ts";
 export interface MinimapLayer{
     zIndex:number
     visible?:boolean
-    draw(ctx:CanvasRenderingContext2D,ui:MinimapUI):void
+    draw(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI):void
 }
 
-export class MinimapUI extends UIModule<Application>{
+export type AdditionalInfoSection="side"|"top"|"bottom"
+
+export class AdditionalInfoUI extends UIModule<Application>{
     container!:HTMLDivElement
+    sections!:Record<AdditionalInfoSection,HTMLDivElement>
+
     canvas!:HTMLCanvasElement
     ctx!:CanvasRenderingContext2D
 
@@ -45,27 +49,41 @@ export class MinimapUI extends UIModule<Application>{
     }
 
     override on_init():void{
-        this.container=document.createElement("div")
-        this.container.id="top-right-container"
-        this.container.innerHTML=`
-<div id="top-info-container">
-    <canvas id="ui-map"></canvas>
-</div>`
+        this.container=document.body.querySelector("#top-right-container") as HTMLDivElement
+        this.sections={
+            side:this.container.querySelector("#additional-info-1") as HTMLDivElement,
+            top:this.container.querySelector("#additional-info-2") as HTMLDivElement,
+            bottom:this.container.querySelector("#additional-info-3") as HTMLDivElement,
+        }
         this.canvas=this.container.querySelector("#ui-map") as HTMLCanvasElement
         this.ctx=this.canvas.getContext("2d")!
         this.canvas.addEventListener("pointerdown",()=>this.toggle_fullscreen())
         this.app.input.listener.on(InputEventType.ActionDown,this.action_listener)
-        this.root.parent.appendChild(this.container)
         HideElement(this.canvas)
+        for(const s of Object.values(this.sections))HideElement(s)
     }
     override on_destroy():void{
         this.app.input.listener.off(InputEventType.ActionDown,this.action_listener)
-        this.container.remove()
     }
     override on_clear():void{
         this.toggle_fullscreen(false)
     }
     override on_signal(_signal:string,_content:unknown):void{
+    }
+
+    add_item(section:AdditionalInfoSection,element:HTMLElement,order:number=0){
+        const parent=this.sections[section]
+        element.dataset.order=order.toString()
+        for(const child of Array.from(parent.children) as HTMLElement[]){
+            if(child!==element&&Number(child.dataset.order??0)>order){
+                parent.insertBefore(element,child)
+                return
+            }
+        }
+        parent.appendChild(element)
+    }
+    remove_item(element:HTMLElement){
+        element.remove()
     }
 
     add_layer(layer:MinimapLayer){
@@ -106,6 +124,14 @@ export class MinimapUI extends UIModule<Application>{
     }
 
     override on_update(_dt:number):void{
+        for(const s of Object.values(this.sections)){
+            const used=(Array.from(s.children) as HTMLElement[]).some((c)=>c.style.display!=="none")
+            if(used)ShowElement(s)
+            else HideElement(s)
+        }
+        this.update_minimap()
+    }
+    update_minimap(){
         const map=this.scene.map
         if(!(this.visible||this.fullscreen)||!map?.minimap.enabled||this.layers.length===0){
             HideElement(this.canvas)

@@ -57,7 +57,6 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         this.deadzone.config={...DefaultDeadzone,...config}
         if(this.deadzone.config.stages)this.deadzone.stages=this.deadzone.config.stages
         this.scene.gelo.registry(this.deadzone,"deadzone")
-        this.deadzone?.start?.()
     }
 
     override can_join():boolean{

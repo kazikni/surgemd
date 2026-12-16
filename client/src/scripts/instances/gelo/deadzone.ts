@@ -1,8 +1,8 @@
-import { CircleCollider2D, Color, ColorM, ease, gel_events, GELComponent, model2d, Numeric, Stream, v2, Vec2 } from "common/engine/core.ts";
-import { Graphics2D, Sound, SoundController } from "common/engine/web.ts";
+import { CircleCollider2D, Color, ColorM, ease, format_time, gel_events, GELComponent, model2d, Numeric, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { Graphics2D, HideElement, ShowElement, Sound, SoundController } from "common/engine/web.ts";
 import { DeadzoneState, zIndexes } from "common/scripts/others/constants.ts";
 import { GameGELO } from "../gel.ts";
-import { MinimapLayer } from "../../ui/minimap.ts";
+import { type MinimapLayer } from "../../ui/additional_info.ts";
 import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export type CC_Deadzone = GameGELO & {
@@ -13,6 +13,8 @@ export type CC_Deadzone = GameGELO & {
     new_position: Vec2
     new_radius: number
     timer: number
+    duration: number
+    time_speed: number
     aspect: number
 
     set_current(state:DeadzoneState,position:Vec2,radius:number):void
@@ -29,6 +31,14 @@ export type CC_Deadzone = GameGELO & {
     v_old_state?: DeadzoneState
 
     minimap_layer: MinimapLayer
+    info: {
+        element: HTMLDivElement
+        timer: HTMLSpanElement
+        icon: HTMLImageElement
+        text: string
+        state?: DeadzoneState
+    }
+    update_info():void
 }
 
 export const cc_deadzone: ComponentDef<CC_Deadzone> = {
@@ -42,6 +52,8 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.new_position=v2.zero()
             this.new_radius=100
             this.timer=0
+            this.duration=0
+            this.time_speed=1
             this.collider=new CircleCollider2D(this.position,this.radius)
 
             this.sprite = new Graphics2D()
@@ -72,8 +84,29 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
                     ctx.arc(this.new_position.x,this.new_position.y,Math.max(this.new_radius,0),0,Math.PI*2)
                     ctx.strokeStyle="#ffffff88"
                     ctx.stroke()
+
+                    if(this.state!==DeadzoneState.Waiting&&this.state!==DeadzoneState.Advancing)return
+                    const from=ui.scene.camera.position
+                    if(v2.distance(from,this.new_position)<0.5)return
+                    ctx.beginPath()
+                    ctx.moveTo(from.x,from.y)
+                    ctx.lineTo(this.new_position.x,this.new_position.y)
+                    ctx.lineWidth=ui.px(2)
+                    ctx.strokeStyle=this.app.get_theme_color("primary")
+                    ctx.stroke()
                 }
             }
+
+            const element=document.createElement("div")
+            element.id="deadzone-info"
+            element.innerHTML=`<span id="deadzone-info-timer"></span><span id="deadzone-info-state"></span><img draggable="false" id="deadzone-info-icon">`
+            this.info={
+                element,
+                timer:element.querySelector("#deadzone-info-timer") as HTMLSpanElement,
+                icon:element.querySelector("#deadzone-info-icon") as HTMLImageElement,
+                text:"",
+            }
+            HideElement(element)
         },
 
         [gel_events.registry]: function () {
@@ -85,12 +118,14 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.ambience_sound = this.app.resources.get_sound("deadzone_ambience")
 
             this.set_current(DeadzoneState.Deenabled, v2(0, 0), 10)
-            this.scene.minimap?.add_layer?.(this.minimap_layer)
+            this.scene.additional_info?.add_layer(this.minimap_layer)
+            this.scene.additional_info?.add_item("top",this.info.element,10)
         },
         [gel_events.unregistry]: function () {
             this.sprite.destroy()
             this.ambience_controller.destroyed = true
-            this.scene.minimap?.remove_layer?.(this.minimap_layer)
+            this.scene.additional_info?.remove_layer(this.minimap_layer)
+            this.scene.additional_info?.remove_item(this.info.element)
         },
         [gel_events.net_decode](stream:Stream){
             const state=stream.read_uint8() as DeadzoneState
@@ -99,9 +134,17 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.new_position=stream.read_pos2()
             this.new_radius=stream.read_float32()
             this.timer=stream.read_float32()
+            this.duration=stream.read_float32()
+            this.time_speed=stream.read_float32()
             this.set_current(state,position,radius)
+            this.update_info()
         },
-        [gel_events.tick]: function (_dt: number) {
+        [gel_events.tick]: function (dt: number) {
+            if(this.state===DeadzoneState.Waiting||this.state===DeadzoneState.Advancing){
+                this.timer=Math.min(this.timer+dt*this.time_speed,this.duration)
+            }
+            this.update_info()
+
             this.sprite.position = this.position
 
             const position = this.sprite.position
@@ -172,6 +215,25 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.state=state
             this.position=position
             this.radius=radius
+        },
+        update_info(){
+            const info=this.info
+            if(this.state===DeadzoneState.Deenabled){
+                HideElement(info.element)
+                info.state=this.state
+                return
+            }
+            ShowElement(info.element)
+            if(info.state!==this.state){
+                info.state=this.state
+                info.icon.src=`/assets/img/menu/gui/deadzone/deadzone_state_${this.state}.svg`
+            }
+            const remaining=Math.max(0,(this.duration-this.timer)/Math.max(this.time_speed,0.0001))
+            const text=format_time(Math.ceil(remaining))
+            if(text!==info.text){
+                info.text=text
+                info.timer.textContent=text
+            }
         },
     },
 }

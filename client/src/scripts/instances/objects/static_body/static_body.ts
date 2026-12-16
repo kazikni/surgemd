@@ -2,8 +2,9 @@ import { Collider2D, Color, ColorM, ease, random, Vec2 } from "common/engine/cor
 import { ABParticle2D, Sound } from "common/engine/web.ts";
 import { HitParticlesDef, HitSoundsDef } from "common/scripts/definitions/utils.ts";
 import { ObjectType, zIndexes } from "common/scripts/others/constants.ts";
-import { GraphicsDConfig } from "../../../main/config.ts";
+import { Debug_Colliders, GraphicsDConfig } from "../../../main/config.ts";
 import { GameObject } from "../../gel.ts";
+import { c_draw_collider } from "../../components/draw.ts";
 export interface BelowTarget{
     can_below(col:Collider2D):boolean
     set_below(below:boolean):void
@@ -38,6 +39,9 @@ export class StaticBody extends GameObject{
         this.assets={
             particles:{images:[]},
             sounds:{}
+        }
+        if(Debug_Colliders){
+            this.add_component(c_draw_collider)
         }
     }
     add_own_particle(position:Vec2,force=1,small=false){

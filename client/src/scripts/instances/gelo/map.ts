@@ -4,7 +4,7 @@ import { Layers, MinimapObject, MinimapObjectType, zIndexes } from "common/scrip
 import { Floor, Floors, FloorType, type MapBiomeDef, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GameGELO } from "../gel.ts";
 import { GetObstacleBaseFrame } from "../objects/static_body/obstacle.ts";
-import { MinimapLayer } from "../../ui/minimap.ts";
+import { type MinimapLayer } from "../../ui/additional_info.ts";
 import { ComponentDef } from "common/scripts/definitions/main/instances.ts";
 
 export const MINIMAP_METER_SIZE=5
@@ -117,12 +117,12 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
         [gel_events.registry]:function(){
             this.scene.map=this
             this.scene.camera.add_object(this.grid_gfx)
-            this.scene.minimap?.add_layer?.(this.minimap.layer)
+            this.scene.additional_info?.add_layer(this.minimap.layer)
         },
 
         [gel_events.unregistry]:function(){
             this.grid_gfx.destroy()
-            this.scene.minimap?.remove_layer?.(this.minimap.layer)
+            this.scene.additional_info?.remove_layer(this.minimap.layer)
 
             for(const key in this.terrain_gfx){
                 this.terrain_gfx[key].destroy()

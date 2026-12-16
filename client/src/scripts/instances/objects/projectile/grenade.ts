@@ -91,7 +91,7 @@ export class Grenade extends GameObject{
             this.sprite.scale=v2(s,s)
         }
         const air=this.def.z_index_air??zIndexes.GrenadeAir1
-        if(this.zpos===0){
+        if(this.zpos<=0.001){
             if(this.sprite.zIndex===air)this.land()
             this.sprite.zIndex=zIndexes.GrenadeGround
             this.sprite.matrix=undefined
@@ -116,7 +116,7 @@ export class Grenade extends GameObject{
             this.scene.particles.add_particle(new ABParticle2D({
                 direction:0,
                 frame:{image:"riple",hotspot:v2.half_one,zIndex:zIndexes.Decals,layer:this.layer,scale:0},
-                life_time:0.5,
+                life_time:1,
                 position:this.position,
                 speed:0,
                 to:{scale:3,tint:ColorM.default.transparent},

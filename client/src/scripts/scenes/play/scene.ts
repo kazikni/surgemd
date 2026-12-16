@@ -12,7 +12,7 @@ import { ReplayRecorder, ReplayWatcher } from "../../instances/gelo/replay.ts";
 import { yes_no_popup } from "../menu/def.ts";
 import { type ActiveObject } from "../../instances/gelo/active_object.ts";
 import { type WorkerGameOptions, type WorkerMessage } from "./worker.ts";
-import { MinimapUI } from "../../ui/minimap.ts";
+import { AdditionalInfoUI } from "../../ui/additional_info.ts";
 
 export interface PlaySceneDefs{
     objects:Record<number|string,(...args: any)=>GameObject>
@@ -82,8 +82,8 @@ export class PlayScene extends GameScene {
         this.gelo.make_gelo_net_cb=(tp)=>this.make_gelo(tp)
         this.ui=new UIRoot(this.app,document.querySelector("#game-ui") as HTMLDivElement)
         this.ui.init()
-        this.minimap=new MinimapUI(this)
-        this.ui.add(this.minimap)
+        this.additional_info=new AdditionalInfoUI(this)
+        this.ui.add(this.additional_info)
         this.gelo_decoder=new GELODecoder(this.gelo)
         this.app.input.listener.on(InputEventType.ActionDown,(e:InputActionEvent)=>{
             if(this.app.scene!==this||!this.client||!this.can_act)return

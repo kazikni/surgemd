@@ -31,7 +31,5 @@ export const net_scene_defs:PlaySceneDefs={
         [object_instance_type.wall]:()=>new Walls(),
         [object_instance_type.building]:()=>new Building(),
     },
-    gelo:{
-        
-    }
+    gelo:{}
 }

@@ -107,6 +107,7 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
             id_string:"smoke",
             lifetime:33,
             scope_change:{},
+            collider:new CircleCollider2D(v2.zero(),1.8),
             frame:{
                 image:"smoke_particle",
                 scale:0.01

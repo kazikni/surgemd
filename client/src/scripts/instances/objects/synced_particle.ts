@@ -3,6 +3,8 @@ import { Sprite2D } from "common/engine/web.ts";
 import { type SyncedParticleDef } from "common/scripts/definitions/objects/synced_particles.ts";
 import { object_instance_type, ObjectType, zIndexes } from "common/scripts/others/constants.ts";
 import { GameObject } from "../gel.ts";
+import { Debug_Colliders } from "../../main/config.ts";
+import { c_draw_collider } from "../components/draw.ts";
 
 export class SyncedParticle extends GameObject{
     def!:SyncedParticleDef
@@ -18,6 +20,9 @@ export class SyncedParticle extends GameObject{
         this.allow_tick=true
         this.sprite.hotspot=v2.half_one
         this.sprite.zIndex=zIndexes.SyncedParticle
+        if(Debug_Colliders){
+            this.add_component(c_draw_collider)
+        }
     }
 
     on_create(){

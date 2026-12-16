@@ -20,7 +20,9 @@ export class Player<S extends object=PlayerStatus>{
     name:string=""
     join?:JoinData
     connected:boolean=true
-    constructor(public conn:PlayerConn,public status:S){}
+    constructor(public conn:PlayerConn,public status:S){
+        conn.player=this
+    }
     get id():number{
         return this.conn.id
     }

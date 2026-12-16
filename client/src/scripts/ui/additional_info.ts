@@ -1,5 +1,5 @@
 import { HideElement, InputActionEvent, InputEventType, ShowElement, UIModule } from "common/engine/web.ts";
-import { Rect, v2, Vec2 } from "common/engine/core.ts";
+import { ColorM, Rect, v2, Vec2 } from "common/engine/core.ts";
 import { type Application } from "../main/app.ts";
 import { type GameScene } from "../instances/gel.ts";
 
@@ -7,6 +7,13 @@ export interface MinimapLayer{
     zIndex:number
     visible?:boolean
     draw(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI):void
+}
+
+export interface MinimapIcon{
+    name:string
+    value:string
+    images:Record<number,HTMLImageElement>
+    images_promise:Record<number,Promise<HTMLImageElement>>
 }
 
 export type AdditionalInfoSection="side"|"top"|"bottom"
@@ -18,7 +25,9 @@ export class AdditionalInfoUI extends UIModule<Application>{
     canvas!:HTMLCanvasElement
     ctx!:CanvasRenderingContext2D
 
-    layers:MinimapLayer[]=[]
+    icons:MinimapIcon[]=[]
+    icons_name:Record<string,MinimapIcon>={}
+    minimap_layers:MinimapLayer[]=[]
 
     visible:boolean=true
     fullscreen:boolean=false
@@ -38,6 +47,51 @@ export class AdditionalInfoUI extends UIModule<Application>{
         super()
     }
 
+
+    async load_icons(){
+        let base="/assets/img/menu/gui/map/"
+        await this.load_icon("normal",base+"map_icon_normal.svg")
+        await this.load_icon("other",base+"map_icon_other.svg")
+        await this.load_icon("downed",base+"map_icon_downed.svg")
+        await this.load_icon("dead",base+"map_icon_dead.svg")
+        await this.load_icon("drone",base+"map_icon_drone.svg")
+        await this.load_icon("danger",base+"map_icon_danger.svg")
+
+        base="/assets/img/menu/gui/map/"
+        await this.load_icon("ping_airdrop",base+"ping_airdrop.svg")
+        await this.load_icon("ping_alert",base+"ping_alert.svg")
+        await this.load_icon("ping_here",base+"ping_here.svg")
+        await this.load_icon("ping_heal",base+"ping_heal.svg")
+        await this.load_icon("ping_gift",base+"ping_gift.svg")
+    }
+    async load_icon(id:string,path:string){
+        const icon:MinimapIcon={
+            name:id,
+            value:(await (await fetch(path)).text()),
+            images:{},
+            images_promise:{}
+        }
+        this.icons.push(icon)
+        this.icons_name[id]=icon
+    }
+    get_icon(id:string|number,color:number):HTMLImageElement|undefined{
+        const icon=typeof id==="string"?this.icons_name[id]:this.icons[id]
+        if(!icon||icon.images_promise[color]!==undefined)return
+        if(icon.images[color])return icon.images[color]
+
+        icon.images_promise[color]=new Promise((resolve)=>{
+            const fill=ColorM.number2hex(color)
+            const stroke=ColorM.number2hex(ColorM.number_mul_hsv(color,-3,undefined,0.5))
+            const image=new Image()
+            image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(icon.value.replaceAll("var(--image-fill)",fill).replaceAll("var(--image-stroke)",stroke))
+            image.onload=()=>resolve(image)
+        })
+        icon.images_promise[color].then((v)=>{
+            icon.images[color]=v
+            delete icon.images_promise[color]
+        })
+    }
+
     action_listener=(e:InputActionEvent)=>{
         if(this.app.scene!==this.scene||!this.scene.can_act)return
         switch(e.action){
@@ -51,6 +105,8 @@ export class AdditionalInfoUI extends UIModule<Application>{
     }
 
     override on_init():void{
+        this.load_icons()
+
         this.container=document.body.querySelector("#top-right-container") as HTMLDivElement
         this.sections={
             side:this.container.querySelector("#additional-info-1") as HTMLDivElement,
@@ -91,13 +147,13 @@ export class AdditionalInfoUI extends UIModule<Application>{
     }
 
     add_layer(layer:MinimapLayer){
-        if(this.layers.includes(layer))return
-        this.layers.push(layer)
-        this.layers.sort((a,b)=>a.zIndex-b.zIndex)
+        if(this.minimap_layers.includes(layer))return
+        this.minimap_layers.push(layer)
+        this.minimap_layers.sort((a,b)=>a.zIndex-b.zIndex)
     }
     remove_layer(layer:MinimapLayer){
-        const i=this.layers.indexOf(layer)
-        if(i!==-1)this.layers.splice(i,1)
+        const i=this.minimap_layers.indexOf(layer)
+        if(i!==-1)this.minimap_layers.splice(i,1)
     }
 
     toggle_fullscreen(value:boolean=!this.fullscreen){
@@ -133,7 +189,7 @@ export class AdditionalInfoUI extends UIModule<Application>{
     }
     update_minimap(){
         const map=this.scene.map
-        if(!(this.visible||this.fullscreen)||!map?.minimap.enabled||this.layers.length===0){
+        if(!(this.visible||this.fullscreen)||!map?.minimap.enabled||this.minimap_layers.length===0){
             HideElement(this.canvas)
             return
         }
@@ -170,7 +226,7 @@ export class AdditionalInfoUI extends UIModule<Application>{
         ctx.setTransform(1,0,0,1,0,0)
         ctx.clearRect(0,0,w,h)
         ctx.setTransform(this.scale,0,0,this.scale,w/2-this.center.x*this.scale,h/2-this.center.y*this.scale)
-        for(const layer of this.layers){
+        for(const layer of this.minimap_layers){
             if(layer.visible===false)continue
             ctx.save()
             layer.draw(ctx,this)

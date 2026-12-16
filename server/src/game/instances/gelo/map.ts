@@ -9,7 +9,7 @@ import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { type StaticBody } from "../objects/static_body/static_body.ts";
 import { type Building } from "../objects/static_body/building.ts";
 import { BuildingDef } from "common/scripts/definitions/objects/buildings_base.ts";
-import { SI_MapInfo } from "./map_info.ts";
+import { type SI_PlayerInfo } from "./player_info.ts";
 
 export type map_gen_position=(collider:Collider2D,map:SI_GameMap)=>Vec2
 export type map_gen_valid=(collider:Collider2D,id:number,layer:number,mode:SpawnMode,map:SI_GameMap)=>boolean
@@ -30,7 +30,7 @@ export type SI_GameMap=SimulatedGELO&{
     size:Vec2
     biome:MapBiomeDef
 
-    info:SI_MapInfo
+    player_info:SI_PlayerInfo
 
     minimap?:{
         enabled:boolean
@@ -129,11 +129,11 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
             }
         },
         [gel_events.registry](){
-            this.info=this.scene.make_gelo("map_info") as SI_MapInfo
-            this.scene.gelo.registry(this.info,"mapinfo")
+            this.player_info=this.scene.make_gelo("player_info") as SI_PlayerInfo
+            this.scene.gelo.registry(this.player_info,"player_info")
         },
         [gel_events.unregistry](){
-            this.scene.gelo.unregistry(this.info.id)
+            this.scene.gelo.unregistry(this.player_info.id)
         }
     },
     methods:{

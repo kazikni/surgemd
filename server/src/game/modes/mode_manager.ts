@@ -10,6 +10,7 @@ import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { type PlayerConn } from "../players/conn.ts";
 import { DefaultHumanLoadout, Player, PlayerStatus } from "../players/players.ts";
+import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
 
 export const mode_events={
     map_generated:"map_generated",
@@ -226,6 +227,10 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
             this.signals.emit(mode_events.player_respawn,p)
         }
         this.app.clock.add_timeout(run,Math.max(delay,0.001))
+    }
+
+    get_visible_players(p:Player<S>):VisiblePlayer[]{
+        return []
     }
 
     on_player_connect(_p:Player<S>){}

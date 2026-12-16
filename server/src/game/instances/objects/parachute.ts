@@ -43,7 +43,7 @@ export class Parachute extends SimObject{
             else if(o.instance_type===object_instance_type.obstacle&&!(o as Obstacle).def.imortal)(o as Obstacle).die(params)
         }
         const smoke=this.app.definitions.synced_particles.getFromString("airdrop_smoke")
-        for(let i=0;i<6;i++){
+        for(let i=0;i<4;i++){
             this.scene.add_object(this.scene.make_object(object_instance_type.synced_particle),this.layer,undefined,{position:this.position,def:smoke})
         }
     }

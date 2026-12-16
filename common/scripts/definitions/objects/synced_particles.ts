@@ -105,7 +105,7 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
     return [
         {
             id_string:"smoke",
-            lifetime:33,
+            lifetime:40,
             scope_change:{},
             collider:new CircleCollider2D(v2.zero(),2),
             frame:{
@@ -116,8 +116,8 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
                 type:"walk",
                 velocity:{
                     min:0,
-                    max:2,
-                    decay:0.55
+                    max:1,
+                    decay:0.2
                 },
                 angular:{
                     min:0.5,
@@ -129,11 +129,11 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
                     alpha:{
                         from:0,
                         to:230,
-                        duration:2,
+                        duration:0.5,
                     },
                     scale:{
                         to:2.5,
-                        duration:0.5,
+                        duration:2,
                     }
                 },
                 destroy:{
@@ -150,18 +150,18 @@ export function SyncedParticles_Default_Init():SyncedParticleDef[]{
             lifetime:1.5,
             frame:{
                 image:"smoke_particle",
-                scale:1.6,
+                scale:2,
                 alpha:230
             },
             movement:{
                 type:"walk",
                 velocity:{
-                    min:1,
-                    max:3,
-                    decay:1.7
+                    min:0,
+                    max:1,
+                    decay:1
                 },
                 angular:{
-                    min:0.6,
+                    min:0.1,
                     max:2
                 },
             },

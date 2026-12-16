@@ -15,6 +15,7 @@ export abstract class PlayerConn{
 
     id:number
     human?:Human
+    player?:Player<any>
     join?:JoinData
 
     connected:boolean=true
@@ -56,7 +57,7 @@ export abstract class PlayerConn{
             if(a.type===InputActionType.ping){
                 const def=this.human.app.definitions.pings.getFromNumberSafe(a.ping)
                 if(def&&def.allow_player&&this.ping_delay<=0){
-                    this.human.scene.map?.info?.add_ping?.(def,0xffff00,a.position,this)
+                    this.human.scene.map?.player_info?.add_ping(def,0xffff00,a.position,this)
                     this.ping_delay=0.5
                 }
                 p.data.actions.splice(i,1)

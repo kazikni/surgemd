@@ -1,4 +1,4 @@
-import { ColorM, gel_events, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { ColorM, gel_events, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { PingDef, type MapZone } from "common/scripts/definitions/loadout/pings.ts";
 import { GameGELO } from "../gel.ts";
@@ -19,24 +19,34 @@ export interface PingInstance{
     sprite?:Sprite2D
 }
 
-export type CC_MapInfo=GameGELO&{
+export interface VisiblePlayerInstance{
+    id:number
+    position:Vec2
+    visual_position:Vec2
+    color:number
+    icon:number|string
+    icon_scale:number
+    dead:boolean
+    knocked:boolean
+}
+
+export type CC_PlayerInfo=GameGELO&{
+    players:Map<number,VisiblePlayerInstance>
+
     zones:MapZone[]
-    icons:Record<string,HTMLImageElement>
     minimap_layer:MinimapLayer
 
     pings:PingInstance[]
     pings_id:Map<number,PingInstance>
 
-    get_icon(name:string,color:number):HTMLImageElement|undefined
     draw_minimap(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI):void
 }
 
-export const cc_map_info:ComponentDef<CC_MapInfo>={
-    id_string:"cc_map_info",
+export const cc_player_info:ComponentDef<CC_PlayerInfo>={
+    id_string:"cc_player_info",
     events:{
         [gel_events.bind]:function(){
             this.zones=[]
-            this.icons={}
             this.minimap_layer={
                 zIndex:20,
                 draw:(ctx,ui)=>this.draw_minimap(ctx,ui)
@@ -44,6 +54,7 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
 
             this.pings=[]
             this.pings_id=new Map()
+            this.players=new Map()
         },
         [gel_events.registry](){
             this.scene.additional_info?.add_layer(this.minimap_layer)
@@ -55,6 +66,10 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
             }
         },
         [gel_events.tick](dt:number){
+            for(const p of this.players.values()){
+                if(this.scene.global_interpolation!==undefined)v2m.lerp(p.visual_position,p.position,this.scene.global_interpolation)
+                else p.visual_position=p.position
+            }
             for(let i=0;i<this.pings.length;i++){
                 const ping=this.pings[i]
                 if(ping.pulse<100)ping.pulse+=dt*(ping.def.pulse?.duration??5)
@@ -71,7 +86,7 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
             }
         },
         [gel_events.net_decode](stream:Stream){
-            const [has_pings,has_zones]=stream.read_boolean_group()
+            const [has_pings,has_zones,has_players]=stream.read_boolean_group()
             if(has_pings){
                 stream.read_array(()=>{
                     const def=this.app.definitions.pings.getFromNumber(stream.read_uint16())
@@ -129,23 +144,28 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
                     }
                 })
             }
+            const alive=new Set<number>()
+            if(has_players){
+                stream.read_array(()=>{
+                    const [dead,knocked,has_icon,has_scale]=stream.read_boolean_group()
+                    const id=stream.read_id()
+                    const position=stream.read_pos2()
+                    const color=stream.read_uint32()
+                    const icon=has_icon?stream.read_uint8():"normal"
+                    const icon_scale=has_scale?stream.read_float32():1
+                    alive.add(id)
+                    const old=this.players.get(id)
+                    if(old){
+                        Object.assign(old,{position,color,icon,icon_scale,dead,knocked})
+                        return
+                    }
+                    this.players.set(id,{id,position,visual_position:v2.clone(position),color,icon,icon_scale,dead,knocked})
+                },2)
+            }
+            for(const id of this.players.keys())if(!alive.has(id))this.players.delete(id)
         },
     },
     methods:{
-        get_icon(name:string,color:number){
-            const key=`${name}|${color}`
-            const icon=this.icons[key]
-            if(icon)return icon.complete&&icon.naturalWidth>0?icon:undefined
-            const img=new Image()
-            this.icons[key]=img
-            fetch(`/assets/img/menu/gui/map/${name}.svg`)
-                .then((r)=>r.text())
-                .then((svg)=>{
-                    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.replaceAll("var(--image-fill)",ColorM.number2hex(color)))
-                })
-                .catch(()=>{})
-            return undefined
-        },
         draw_minimap(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI){
             for(const z of this.zones){
                 const color=ColorM.number2hex(z.color)
@@ -157,7 +177,7 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
                 ctx.fill()
                 ctx.stroke()
                 if(!z.icon)continue
-                const img=this.get_icon(z.icon,0xffffff)
+                const img=this.scene.additional_info!.get_icon(z.icon,0xffffff)
                 if(!img)continue
                 const size=5*ui.unit
                 ctx.drawImage(img,z.position.x-size/2,z.position.y-size/2,size,size)
@@ -172,10 +192,19 @@ export const cc_map_info:ComponentDef<CC_MapInfo>={
                     ctx.stroke()
                     ctx.globalAlpha=1
                 }
-                const img=this.get_icon(p.def.id_string,p.color)
+                const img=this.scene.additional_info!.get_icon(p.def.id_string,p.color)
                 if(!img)continue
                 const size=5*ui.unit
                 ctx.drawImage(img,p.position.x-size/2,p.position.y-size/2,size,size)
+            }
+            for(const p of this.players.values()){
+                const icon=p.dead?"dead":p.knocked?"downed":p.icon
+                const img=this.scene.additional_info!.get_icon(icon,p.color)
+                if(!img)continue
+                const scale=0.1*p.icon_scale*ui.unit
+                const w=img.naturalWidth*scale
+                const h=img.naturalHeight*scale
+                ctx.drawImage(img,p.visual_position.x-w/2,p.visual_position.y-h/2,w,h)
             }
         },
     }

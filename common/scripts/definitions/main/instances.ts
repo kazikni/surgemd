@@ -28,15 +28,15 @@ export function Instances_Default_Init():InstanceDef[]{
             }
         },
         {
-            id_string:"map_info",
+            id_string:"player_info",
             client:{
                 components:[
-                    "cc_map_info",
+                    "cc_player_info",
                 ]
             },
             server:{
                 components:[
-                    "si_map_info",
+                    "si_player_info",
                 ]
             }
         },

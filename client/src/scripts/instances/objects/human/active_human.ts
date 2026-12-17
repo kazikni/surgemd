@@ -86,7 +86,7 @@ export const active_human:GELComponent<ActiveHuman>={
                     this.active.below.delete(t)
                 }
             }
-            for(const o of this.manager.cells.get_objects(col,this.layer) as StaticBody[]){
+            for(const o of this.manager.cells.collider_get_objects(col,this.layer) as StaticBody[]){
                 if(!o.below_targets)continue
                 for(const t of o.below_targets){
                     if(this.active.below.has(t)||!t.can_below(col))continue
@@ -99,7 +99,7 @@ export const active_human:GELComponent<ActiveHuman>={
             let found:GameObject|undefined
             if(!this.dead&&!this.downed){
                 const col=new CircleCollider2D(this.position,this.interaction_radius)
-                for(const o of this.manager.cells.get_objects(col,this.layer) as GameObject[]){
+                for(const o of this.manager.cells.collider_get_objects(col,this.layer) as GameObject[]){
                     if(o.id===this.id||o.destroyed||!o.can_interact(this))continue
                     found=o
                     break

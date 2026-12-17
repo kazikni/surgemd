@@ -228,10 +228,28 @@ export class BaseGEL{
     }
     emit_event(event:string|number,...args:any[]){
         const e=this.__events.get(event)
-        if(e){
-            for(const cb of e){
-                cb(...args)
+        if(!e)return
+        switch(args.length){
+            case 0:
+                for(let i=0;i<e.length;i++)e[i]()
+                return
+            case 1:{
+                const a=args[0]
+                for(let i=0;i<e.length;i++)e[i](a)
+                return
             }
+            case 2:{
+                const a=args[0],b=args[1]
+                for(let i=0;i<e.length;i++)e[i](a,b)
+                return
+            }
+            case 3:{
+                const a=args[0],b=args[1],c=args[2]
+                for(let i=0;i<e.length;i++)e[i](a,b,c)
+                return
+            }
+            default:
+                for(let i=0;i<e.length;i++)e[i](...args)
         }
     }
     emit_event_arg_sequence(event:string|number,arg?:any){

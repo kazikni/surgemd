@@ -14,7 +14,7 @@ export const hash=Object.freeze({
         return h & 0xffffffffffffffffn
     },
     hash_3d(x:number,y:number,z:number):number{
-        return (((x|0) * 73856093) ^ ((y|0) * 19349663) ^ ((z|0) * 83492791)) | 0
+        return (((x|0)+32768)*65536+((y|0)+32768))*256+((z|0)+128)
     },
     hash_3d_big(x:number,y:number,z:number):bigint{
         let h =

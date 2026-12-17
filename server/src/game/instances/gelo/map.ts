@@ -174,7 +174,7 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                     break
                 }
             }
-            const objs:SimulatedObject[]=map.scene.cells.get_objects(collider,layer)
+            const objs:SimulatedObject[]=map.scene.cells.collider_get_objects(collider,layer)
             for(const o of objs){
                 if(o.id!==id){
                     if((o.object_type===ObjectType.StaticBody)&&!(o as StaticBody).physical.no_spawn_collision&&collider.colliding_with((o as StaticBody).spawn_collider??o.collider)){

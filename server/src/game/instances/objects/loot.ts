@@ -71,7 +71,7 @@ export class Loot extends SimObject{
                 break
             }
         }
-        for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as SimObject[]){
+        for(const obj of this.manager.cells.collider_get_objects(this.collider,this.layer) as SimObject[]){
             if(obj.id!==this.id)this.on_collided(obj,dt)
         }
         const floor=Floors[this.current_floor]

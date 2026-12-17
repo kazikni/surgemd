@@ -36,7 +36,7 @@ export class Parachute extends SimObject{
         const obs=this.scene.add_object(this.scene.make_object(object_instance_type.obstacle),this.layer,undefined,{def:this.obstacle}) as Obstacle
         obs.init()
         obs.set_position(this.position)
-        for(const o of this.scene.cells.get_objects(obs.collider,obs.layer)){
+        for(const o of this.scene.cells.collider_get_objects(obs.collider,obs.layer)){
             if(o.id===obs.id||o.destroyed||!o.collider.colliding_with(obs.collider))continue
             const params={amount:1000,critical:true,position:this.position,direction:v2.lookTo(this.position,o.position),penetration:1,resistence:10}
             if(o.object_type===ObjectType.Human)(o as Human).piercing_damage(params)

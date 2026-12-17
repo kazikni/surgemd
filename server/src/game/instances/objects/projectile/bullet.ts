@@ -106,7 +106,7 @@ export class Bullet extends Projectile{
         const distance_t=v2.distance(this.initial_position,this.position)/this.max_distance
         v2m.add_component(this._position,this.velocity.x*dt,this.velocity.y*dt)
 
-        for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as SimObject[]){
+        for(const obj of this.manager.cells.collider_get_objects(this.collider,this.layer) as SimObject[]){
             if(this.destroyed)break
             if(obj.id===this.id)continue
             if(obj.object_type===ObjectType.Human)this.collide_human(obj as Human,distance_t)

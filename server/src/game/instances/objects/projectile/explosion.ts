@@ -80,7 +80,7 @@ export class Explosion extends Projectile{
     }
 
     explode_damage(){
-        const objs=(this.manager.cells.get_objects(this.collider,this.layer) as SimObject[]).filter((o)=>o.id!==this.id&&this.collider.colliding_with(o.collider))
+        const objs=(this.manager.cells.collider_get_objects(this.collider,this.layer) as SimObject[]).filter((o)=>o.id!==this.id&&this.collider.colliding_with(o.collider))
         objs.sort((a,b)=>v2.distanceSquared(this.position,a.position)-v2.distanceSquared(this.position,b.position))
         const blocks:SimObject[]=[]
         const size=this.def.size

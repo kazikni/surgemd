@@ -296,6 +296,7 @@ export type LootTable<A=LootAditional>=LootTableBase<A>
 
 export enum MinimapObjectType{
     Obstacle=1,
+    //Walls,
     Building,
     Region
 }

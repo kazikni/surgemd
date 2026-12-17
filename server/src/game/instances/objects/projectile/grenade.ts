@@ -101,7 +101,7 @@ export class Grenade extends Projectile{
     on_tick(dt:number){
         if(this.velocity.x!==0||this.velocity.y!==0){
             this.position=this.scene.map.clamp_collider(v2.add(this.position,v2.scale(this.velocity,dt)),this.collider)
-            for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as SimObject[]){
+            for(const obj of this.manager.cells.collider_get_objects(this.collider,this.layer) as SimObject[]){
                 if(obj.id!==this.id)this.on_collided(obj)
                 if(this.destroyed)return
             }

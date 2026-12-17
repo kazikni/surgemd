@@ -143,7 +143,7 @@ export class NetPlayerConn extends PlayerConn{
         this.last_position=v2.clone(center)
         const layer=this.human?.layer??sim.map.default_layer
         const size=v2.dscale(PlayerViewSize,this.human?.zoom??1)
-        const objs:SimObject[]=[...Object.values(sim.global_objects),...sim.cells.get_objects_layers(new RectCollider2D(v2.sub(center,size),v2.add(center,size)),[layer-1,layer,layer+1])]
+        const objs:SimObject[]=[...Object.values(sim.global_objects),...sim.cells.collider_get_objects_layers(new RectCollider2D(v2.sub(center,size),v2.add(center,size)),[layer-1,layer,layer+1])]
         this.view_objects=sim.objects.encode_list_net(objs,this.view_objects,this.full,this.full,undefined,this.update).last
         this.update.write_id(this.human?.id??0)
         if(this.human){
@@ -152,8 +152,8 @@ export class NetPlayerConn extends PlayerConn{
         clients.finish_emit_stream(id,this.update)
 
         this.full=false
+        if(general_stream)this.update.write_stream(general_stream)
         this.client.send_stream(this.update)
-        if(general_stream)this.client.send_stream(general_stream)
     }
 }
 
@@ -171,7 +171,7 @@ export class NetPlayerManager{
     get geloc():GELOEncoder<ServerGELO>{
         return this._geloc??=new GELOEncoder(this.game.sim.gelo)
             .define_group(GELONet.Start,{cache:true})
-            .define_group(GELONet.General,{})
+            .define_group(GELONet.General,{cache:true})
             .define_group(GELONet.Local,{filter:(g,args:{player:NetPlayerConn})=>(g as ServerGELO&{visible_to?:(player:NetPlayerConn)=>boolean}).visible_to?.(args.player)??true})
     }
 

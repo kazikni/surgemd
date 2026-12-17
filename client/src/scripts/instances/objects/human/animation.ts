@@ -170,7 +170,7 @@ export const DefaultHumanModes={
         const attack=()=>{
             if(h.destroyed||h.dead)return
             const hb=new CircleCollider2D(v2.add_rotate_RadAngle(h.position,def.offset,h.rotation),def.radius)
-            for(const o of h.manager.cells.get_objects(hb,h.layer) as GameObject[]){
+            for(const o of h.manager.cells.collider_get_objects(hb,h.layer) as GameObject[]){
                 if(o.id===h.id||!hb.colliding_with(o.collider))continue
                 if(o.object_type===ObjectType.StaticBody){
                     if((o as unknown as {physical:{no_projectiles_collision?:boolean}}).physical.no_projectiles_collision)continue

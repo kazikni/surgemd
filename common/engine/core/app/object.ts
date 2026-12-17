@@ -159,8 +159,8 @@ export type CellOObject={
 
 export class CellsManager2D<Object extends CellOObject> {
     cell_size: number
-    cells: Map<bigint,Object[]>=new Map()
-    object_cells: Map<number, bigint[]>=new Map()
+    cells: Map<number,Object[]>=new Map()
+    object_cells: Map<number, number[]>=new Map()
 
     dirty_objects: Map<number,Object>=new Map()
     modules?: WebAssembly.Module
@@ -226,21 +226,39 @@ export class CellsManager2D<Object extends CellOObject> {
         this.object_cells.get(obj.id)!.length=0
         for (let y = rect.min.y; y <= rect.max.y; y++) {
             for (let x = rect.min.x; x <= rect.max.x; x++) {
-                const key=hash.hash_3d_big(x,y,obj.layer)
+                const key=hash.hash_3d(x,y,obj.layer)
                 if(!this.cells.has(key))this.cells.set(key,[])
                 this.cells.get(key)!.push(obj)
                 this.object_cells.get(obj.id)!.push(key)
             }
         }
     }
-    get_objects(collider: Collider2D, layer: number): Object[] {
+
+    point_get_objects(pos:Vec2, layer: number): Object[]{
+        pos=v2.dscale(pos,this.cell_size)
+        v2m.round(pos)
+        return this.cells.get(hash.hash_3d(pos.x,pos.y,layer))??[]
+    }
+    point_get_objects_layers(pos:Vec2, layers: number[]): Object[]{
+        pos=v2.dscale(pos,this.cell_size)
+        v2m.round(pos)
+
+        const visited=new Set<Object>()
+        for(const layer of layers){
+            const objects=this.cells.get(hash.hash_3d(pos.x,pos.y,layer))
+            if(!objects)continue
+            for (const obj of objects)visited.add(obj)
+        }
+        return [...visited]
+    }
+    collider_get_objects(collider: Collider2D, layer: number): Object[] {
         const rect = collider.to_rect()
         this.cell_pos(rect.min)
         this.cell_pos(rect.max)
         const results:Object[] = []
         for (let y = rect.min.y; y <= rect.max.y; y++) {
             for (let x = rect.min.x; x <= rect.max.x; x++) {
-                const objects=this.cells.get(hash.hash_3d_big(x,y,layer))
+                const objects=this.cells.get(hash.hash_3d(x,y,layer))
                 if(objects){
                     for(const obj of objects){
                         if(!results.includes(obj))results.push(obj);
@@ -250,27 +268,24 @@ export class CellsManager2D<Object extends CellOObject> {
         }
         return results
     }
-    get_objects_layers(collider: Collider2D, layers: number[]): Object[] {
+    collider_get_objects_layers(collider: Collider2D, layers: number[]): Object[] {
         const rect = collider.to_rect()
         this.cell_pos(rect.min)
         this.cell_pos(rect.max)
 
-        const visited:Record<number,Object>={}
+        const visited=new Set<Object>()
 
         for (const layer of layers) {
             for (let y = rect.min.y; y <= rect.max.y; y++) {
                 for (let x = rect.min.x; x <= rect.max.x; x++) {
-                    const objects=this.cells.get(hash.hash_3d_big(x,y,layer))
+                    const objects=this.cells.get(hash.hash_3d(x,y,layer))
                     if(!objects)continue
-                    for (const obj of objects) {
-                        if (visited[obj.id]) continue
-                        visited[obj.id]=obj
-                    }
+                    for (const obj of objects)visited.add(obj)
                 }
             }
         }
 
-        return Object.values(visited)
+        return [...visited]
     }
     ray(origin: Vec2, dest: Vec2, layer?: number, stopOnFirst: boolean = false):Object[] {
         const results: Object[] = []
@@ -319,7 +334,7 @@ export class CellsManager2D<Object extends CellOObject> {
 
         while (true) {
             if (layer !== undefined) {
-                const key = hash.hash_3d_big(cx, cy, layer)
+                const key = hash.hash_3d(cx, cy, layer)
                 const objects = this.cells.get(key)
 
                 if (objects) {
@@ -805,9 +820,11 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
 
         const next_list = [...unique.values()]
 
+        const last_ids=new Set<number>()
+        for(const obj of last_list)last_ids.add(obj.id)
         const list: [GameObject, boolean][]=[]
         for(const obj of next_list){
-            const full=force_full||this.full_dirty_objects[obj.id]!==undefined||!last_list.some(v => v.id === obj.id)
+            const full=force_full||this.full_dirty_objects[obj.id]!==undefined||!last_ids.has(obj.id)
             if(full||this.part_dirty_objects[obj.id]!==undefined){
                 list.push([obj, full])
             }
@@ -820,7 +837,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
 
         const deletions: GameObject[] = []
         for(const obj of last_list){
-            if(obj.net_sync_deletion&&!next_list.some(v => v.id === obj.id)){
+            if(obj.net_sync_deletion&&!unique.has(obj.id)){
                 deletions.push(obj)
             }
         }

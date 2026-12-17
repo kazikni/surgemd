@@ -98,7 +98,7 @@ export class Bullet extends GameObject{
                     reverbs:this.scene.get_reverb(this.layer)
                 })
             }
-            for(const obj of this.manager.cells.get_objects(this.collider,this.layer) as GameObject[]){
+            for(const obj of this.manager.cells.collider_get_objects(this.collider,this.layer) as GameObject[]){
                 if(this.dying)break
                 if(obj.id!==this.id&&!this.collided_with.has(obj.id))this.collide(obj)
             }

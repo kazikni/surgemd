@@ -36,7 +36,7 @@ export interface HumanScriptPathOptions{
 }
 
 export function human_path_blocked(manager:ObjectManager2D<BaseObject2D>,collider:Collider2D,_x:number,_y:number,layer:number):boolean{
-    for(const obj of manager.cells.get_objects(collider,layer)){
+    for(const obj of manager.cells.collider_get_objects(collider,layer)){
         if(obj.object_type!==ObjectType.StaticBody)continue
         const sb=obj as unknown as StaticBody
         if(sb.physical.no_collision||sb.physical.no_pathfinding_collision)continue

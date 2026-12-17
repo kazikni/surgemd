@@ -9,7 +9,9 @@ export interface FloorBase{
 }
 export class BasicTerrainManager<Floor extends FloorBase> {
     floors: Floor[] = [];
-    grid = new Map<bigint,Floor[]>();
+    grid = new Map<number,Floor[]>();
+
+    cell_size:number=10
 
     constructor(){
         
@@ -27,7 +29,7 @@ export class BasicTerrainManager<Floor extends FloorBase> {
 
         for (let y = rect.min.y; y <= rect.max.y; y++) {
             for (let x = rect.min.x; x <= rect.max.x; x++) {
-                const h=hash.hash_3d_big(x,y,floor.layer)
+                const h=hash.hash_3d(x,y,floor.layer)
                 if(!this.grid.has(h)){
                     this.grid.set(h,[])
                 }
@@ -36,9 +38,9 @@ export class BasicTerrainManager<Floor extends FloorBase> {
         }
     }
     get_floor(position: Vec2, layer: number): Floor | undefined {
-        const pos=v2.clone(position)
-        this.cell_pos(pos)
-        const floorsInCell = this.grid.get(hash.hash_3d_big(pos.x,pos.y,layer))??[]
+        const pos=v2.dscale(position,this.cell_size)
+        v2m.round(pos)
+        const floorsInCell = this.grid.get(hash.hash_3d(pos.x,pos.y,layer))??[]
         for (let i = floorsInCell.length - 1; i >= 0; i--) {
             const floor = floorsInCell[i];
             if (floor.hb.point_inside(position)) {
@@ -48,9 +50,9 @@ export class BasicTerrainManager<Floor extends FloorBase> {
         return undefined
     }
     get_floor_type(position:Vec2,layer:number,place_holder:number):number{
-        const pos=v2.clone(position)
-        this.cell_pos(pos)
-        const floorsInCell = this.grid.get(hash.hash_3d_big(pos.x,pos.y,layer))??[]
+        const pos=v2.dscale(position,this.cell_size)
+        v2m.round(pos)
+        const floorsInCell = this.grid.get(hash.hash_3d(pos.x,pos.y,layer))??[]
         for (let i = floorsInCell.length - 1; i >= 0; i--) {
             const floor = floorsInCell[i];
             if (floor.hb.point_inside(position)) {
@@ -60,7 +62,7 @@ export class BasicTerrainManager<Floor extends FloorBase> {
         return place_holder
     }
     cell_pos(p: Vec2) {
-        v2m.dscale(p,p,10)
-        v2m.floor(p)
+        v2m.dscale(p,p,this.cell_size)
+        v2m.round(p)
     }
 }

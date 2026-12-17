@@ -258,7 +258,7 @@ export class MeleeItem extends InventoryItem{
     attack(){
         const user=this.inventory.owner
         const hb=new CircleCollider2D(v2.add_rotate_RadAngle(user.position,this.def.offset,user.rotation),this.def.radius)
-        const objs:SimObject[]=user.scene.cells.get_objects(hb,user.layer)
+        const objs:SimObject[]=user.scene.cells.collider_get_objects(hb,user.layer)
         for(const o of objs){
             if(o.id===user.id||o.destroyed)continue
             const d=o as SimObjectDamageable

@@ -262,6 +262,19 @@
             }
         },
         "gameover": {
+            "you-died": "You Died",
+            "actions": {
+                "exit": "Return To Menu",
+                "restart": "Restart",
+                "respawn": "Respawn",
+                "continue": "Continue"
+            },
+            "press": {
+                "exit": "Press \"R\" To Return To Menu",
+                "restart": "Press \"R\" To Restart",
+                "respawn": "Press \"R\" To Respawn",
+                "continue": "Press \"R\" To Continue"
+            },
             "eliminated-by": "<span id='gameover-eliminated'>Eliminated By</span> ${player}",
             "you-win": "<span id='gameover-you-win'>You Win!</span>",
             "restart":{

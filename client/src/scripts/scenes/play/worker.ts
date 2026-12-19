@@ -31,7 +31,13 @@ self.addEventListener("message",async (e:MessageEvent)=>{
                 tps:options.tps??100,
                 ntps:options.ntps??32,
             },clients)
-            await game.init(options.config??{mode:"normal"})
+            try{
+                await game.init(options.config??{mode:"normal"})
+            }catch(e){
+                console.error(e)
+                self.postMessage({type:"init_error"})
+                return
+            }
             clients.fake_connect_other_s(new WorkerSocket(self as unknown as Worker))
             game.mainloop()
             break

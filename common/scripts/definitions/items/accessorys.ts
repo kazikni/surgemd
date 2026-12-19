@@ -142,6 +142,7 @@ export function Accessorys_Default_Init():AccessoryDef[]{
             rank:ItemRank.A,
             events:{
                 "kill":(e)=>{
+                    if(e.victim===e.killer)return
                     e.owner.give_boost(25)
                     e.owner.health.value+=25
                     e.owner.apply_side_effect({

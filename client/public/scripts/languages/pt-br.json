@@ -144,6 +144,19 @@
             }
         },
         "gameover":{
+            "you-died": "Você Morreu",
+            "actions": {
+                "exit": "Voltar Ao Menu",
+                "restart": "Recomeçar",
+                "respawn": "Renascer",
+                "continue": "Continuar"
+            },
+            "press": {
+                "exit": "Pressione \"R\" Para Voltar Ao Menu",
+                "restart": "Pressione \"R\" Para Recomeçar",
+                "respawn": "Pressione \"R\" Para Renascer",
+                "continue": "Pressione \"R\" Para Continuar"
+            },
             "eliminated-by":"<span id='gameover-eliminated'>Eliminado Por</span> ${player}",
             "you-win":"<span id='gameover-you-win'>Você Ganhou</span>",
             "messages":{

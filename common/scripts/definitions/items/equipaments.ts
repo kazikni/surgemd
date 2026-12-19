@@ -219,6 +219,7 @@ export function Helmets_Default_Init():HelmetDef[]{
             property:["extended_capacity","infinity_ammo"],
             events:{
                 "kill":(e)=>{
+                    if(e.victim===e.killer)return
                     e.owner.give_boost(25)
                     e.owner.health.value+=25
                     e.owner.apply_side_effect({

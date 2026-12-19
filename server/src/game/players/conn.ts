@@ -3,6 +3,7 @@ import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { InputActionType, type InputPacket } from "common/scripts/net/input_packet.ts";
 import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
+import { finish_action_signal, type GameOver, GameoverPacket } from "common/scripts/net/gameover_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
 import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
@@ -49,6 +50,8 @@ export abstract class PlayerConn{
         if(!this.connected)return
         this.connected=false
     }
+
+    send_gameover(_g:GameOver){}
 
     on_input(p:InputPacket){
         if(!this.human||this.human.dead||this.spectating)return
@@ -115,6 +118,9 @@ export class NetPlayerConn extends PlayerConn{
     override set_human(human?: Human): void {
         super.set_human(human)
         this.full=true
+    }
+    override send_gameover(g:GameOver){
+        if(this.client.opened)this.client.emit_packet(new GameoverPacket(g))
     }
     net_update(geloc:GELOEncoder<ServerGELO>,general_stream?:Stream){
         if(!this.client.opened)return
@@ -216,6 +222,9 @@ export class NetPlayerManager{
                 conn.on_input(p)
             }catch{}
         })
+        client.on(finish_action_signal,()=>{
+            if(conn.player)game.sim.mode.finish_action(conn.player)
+        })
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(conn.human)console.log(`[GAME-${game.id}] ${conn.human.name} Disconnected`)
             this.conns.delete(client.ID)
@@ -230,11 +239,6 @@ export class NetPlayerManager{
         mode.signals.on(mode_events.human_die,(h:Human)=>{
             for(const conn of this.conns.values()){
                 if(conn.human===h)conn.spectating=true
-            }
-        })
-        mode.signals.on(mode_events.finish,(winners:Player<any>[])=>{
-            for(const conn of this.conns.values()){
-                //conn.client.emit("game_over",{win:winners.some((w)=>w.conn===conn)})
             }
         })
     }

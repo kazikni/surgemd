@@ -157,6 +157,15 @@ export class SignalManager {
             }
         }
     }
+    emit_arg_sequence<T>(signal: string, arg?:T, ...args:any[]): T {
+        const signalListeners=this.listeners.get(signal)
+        if(signalListeners){
+            for(const listener of signalListeners){
+                arg=listener(arg,...args)
+            }
+        }
+        return arg!
+    }
     wait(signal: string): Promise<any[]> {
         return new Promise(resolve => {
             const callback = (...args: any[]) => {

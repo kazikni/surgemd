@@ -11,6 +11,11 @@ import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { type PlayerConn } from "../players/conn.ts";
 import { DefaultHumanLoadout, Player, PlayerStatus } from "../players/players.ts";
 import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
+import { FinishAction, GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
+
+export type ModeGameover<S>={
+    player:Player<S>
+}&GameOver
 
 export const mode_events={
     map_generated:"map_generated",
@@ -21,6 +26,8 @@ export const mode_events={
     player_leave:"player_leave",
     player_spawn:"player_spawn",
     player_respawn:"player_respawn",
+    player_make_gameover:"player_make_gameover",
+    player_finish_action:"player_finish_action",
     human_knocked:"human_knocked",
     human_die:"human_die",
     start:"start",
@@ -51,9 +58,10 @@ export interface GameRules{
         damage:number
         win:number
     }
+    stop_delay:number
 }
 
-export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
+export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     scene!:SimulatedScene
     app!:SimApplication
 
@@ -100,6 +108,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
                 damage:0.5,
                 win:500,
             },
+            stop_delay:2
         }
     }
 
@@ -193,6 +202,36 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         this.signals.emit(mode_events.player_leave,p)
     }
 
+    player_make_gameover(p:Player<S>,win:boolean,_params?:DamageParams):GameOver|undefined{
+        const ret:GameOver={
+            type:GameOverType.Classic,
+            finish_action:FinishAction.Exit,
+            win,
+            dead:p.human?.dead??false,
+            killerID:p.human?.killed_by?.id,
+        }
+        return ret
+    }
+    finish_action(p:Player<S>){
+        const g=p.gameover
+        if(!g)return
+        switch(g.finish_action){
+            case FinishAction.Exit:
+                return
+            case FinishAction.Respawn:
+                p.gameover=undefined
+                this.respawn_player(p)
+                break
+            case FinishAction.Restart:
+            case FinishAction.Custom:
+                p.gameover=undefined
+                this.on_custom_finish_action(p,g)
+                break
+        }
+        this.signals.emit(mode_events.player_finish_action,p,g)
+    }
+    on_custom_finish_action(_p:Player<S>,_g:GameOver){}
+
     spawn_player(p:Player<S>):Human{
         const h=this.scene.add_object(this.scene.make_object(object_instance_type.human),this.spawn_layer,undefined,{
             name:p.name,
@@ -202,6 +241,11 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         h.on(human_events.damaged,(params:DamageParams,health_damage:number)=>{
             this.scene.players.add_status(p,"damage_taken",health_damage)
             if(params.owner&&params.owner.id!==h.id)this.scene.players.add_status(this.scene.players.of(params.owner.id),"damage",health_damage)
+        })
+        h.on(human_events.die,(params:DamageParams)=>{
+            const g=this.signals.emit_arg_sequence(mode_events.player_make_gameover,this.player_make_gameover(p,false,params),p,params)
+            if(!g)return
+            p.conn.send_gameover(g)
         })
         this.on_player_spawn(p,h)
         this.signals.emit(mode_events.player_spawn,p,h)
@@ -223,6 +267,7 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
             }else if(!h){
                 this.spawn_player(p)
             }
+            p.gameover=undefined
             this.on_player_respawn(p)
             this.signals.emit(mode_events.player_respawn,p)
         }
@@ -282,10 +327,19 @@ export abstract class ModeManager<S extends object=PlayerStatus,Settings={}>{
         this.close()
         this.on_finish(winners)
         this.signals.emit(mode_events.finish,winners)
+        this.app.clock.add_timeout(()=>{
+            for(const w of winners){
+                const g=this.signals.emit_arg_sequence(mode_events.player_make_gameover,this.player_make_gameover(w,true),w)
+                if(!g)return
+                w.conn.send_gameover(g)
+            }
+            this.app.stop()
+        },this.rules.stop_delay)
     }
     on_finish(winners:Player<S>[]){
         for(const w of winners)this.scene.players.add_status(w,"score",this.rules.score.win)
     }
+    on_stop(){}
 
     tick(dt:number){
         if(this.started&&!this.finished){

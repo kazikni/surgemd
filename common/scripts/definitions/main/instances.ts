@@ -93,5 +93,18 @@ export function Instances_Default_Init():InstanceDef[]{
                 ]
             }
         },
+        {
+            id_string:"level",
+            client:{
+                components:[
+                    "cc_level",
+                ]
+            },
+            server:{
+                components:[
+                    "si_level",
+                ]
+            }
+        },
     ]
 }

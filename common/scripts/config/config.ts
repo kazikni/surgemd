@@ -3,7 +3,7 @@ import { KSPRResolutionDefinition, type KSPRDefinition } from "../../engine/core
 import { ConnectionLimitConfig } from "../../engine/core/definition/definitions.ts";
 
 export interface GameConfig{
-    mode:string
+    mode?:string
     level?:string
     settings?:any
     name?:string

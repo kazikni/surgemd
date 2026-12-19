@@ -91,6 +91,19 @@
             }
         },
         "gameover":{
+            "you-died": "Öldün",
+            "actions": {
+                "exit": "Menüye Dön",
+                "restart": "Yeniden Başlat",
+                "respawn": "Yeniden Doğ",
+                "continue": "Devam Et"
+            },
+            "press": {
+                "exit": "Menüye Dönmek İçin \"R\" Tuşuna Bas",
+                "restart": "Yeniden Başlatmak İçin \"R\" Tuşuna Bas",
+                "respawn": "Yeniden Doğmak İçin \"R\" Tuşuna Bas",
+                "continue": "Devam Etmek İçin \"R\" Tuşuna Bas"
+            },
             "eliminated-by":"<span id='gameover-eliminated'>Eliminated By</span> ${player}",
             "you-win":"<span id='gameover-you-win'>You Win!</span>",
             "messages":{

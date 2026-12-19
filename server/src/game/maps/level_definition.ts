@@ -33,12 +33,13 @@ export interface LevelDefinition{
         difficulty:"easy"|"normal"|"hard"
         location: string
         date:string
+        playable?:boolean // Can Be Started In The Campaign Menu
     }
     next_level?:{
         complete?:string
     }
     game_over?:GameOverScreen
-    mode:GameConfig
+    mode?:GameConfig
     script?:string
     assets?:{
         assets?:Record<string,string>

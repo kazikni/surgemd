@@ -1,4 +1,4 @@
-import { BaseSceneObject2D, type AbstractApplication, Scene2D, SceneGELO, Vec2 } from "common/engine/core.ts";
+import { BaseSceneObject2D, type AbstractApplication, type FileManager, Scene2D, SceneGELO, Vec2 } from "common/engine/core.ts";
 import { type GameDefinition } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { ModeManager } from "../modes/mode_manager.ts";
@@ -14,6 +14,7 @@ export interface AmbientManager{
 }
 export type SimApplication={
     definitions:GameDefinition
+    fs:FileManager
 }&AbstractApplication
 
 export type SimulatedScene={

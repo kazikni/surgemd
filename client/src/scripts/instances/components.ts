@@ -5,6 +5,7 @@ import { cc_gamemap } from "./gelo/map.ts";
 import { cc_ambient } from "./gelo/ambient/ambient.ts";
 import { cc_rain } from "./gelo/ambient/rain.ts";
 import { cc_freecam } from "./gelo/free_cam.ts";
+import { cc_level } from "./gelo/level.ts";
 
 export const components:ComponentDef[]=[
     cc_gamemap,
@@ -13,4 +14,5 @@ export const components:ComponentDef[]=[
     cc_ambient,
     cc_rain,
     cc_freecam,
+    cc_level,
 ]

@@ -95,7 +95,7 @@ export class GameServer extends AbstractGameServer<GameData,GameConfig,GameServe
         for(const g of this.games.values()){
             if(
                 g.data&&g.data.running&&g.data.can_join&&
-                (!g.config||(g.config.mode===config?.mode&&deepEqual(g.config.settings,config.settings)))
+                (!g.config||(g.config.mode===config?.mode&&g.config.level===config?.level&&deepEqual(g.config.settings,config.settings)))
             ){
                 return g
             }
@@ -105,7 +105,7 @@ export class GameServer extends AbstractGameServer<GameData,GameConfig,GameServe
     async make_game(config?:GameConfig):Promise<GameContainer|undefined>{
         for(const g of this.games.values()){
             if(!g.running||g.data?.running)continue
-            if(!config||!config.mode){
+            if(!config||!(config.mode||config.level)){
                 config={mode:"normal",settings:{}}
             }
             await g.new_game(config)
@@ -120,7 +120,7 @@ export class SelfGameContainer extends AbstractSelfGameContainer<Game,GameData,G
         super(new server.clients_factory(make_packet_manager()))
     }
     override async make_game(config:GameConfig):Promise<Game>{
-        const game=new Game(this.server.config,this.clients_manager)
+        const game=new Game(this.server.config,this.clients_manager,this.server.file)
         game.id=this.id
         await game.init(config)
         console.log(`[GAME-${this.id}] New game: ${config.mode} (${random.code(6)})`)

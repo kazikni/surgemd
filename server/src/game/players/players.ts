@@ -1,6 +1,7 @@
 import { type LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
+import { type GameOver } from "common/scripts/net/gameover_packet.ts";
 import { type PlayerConn } from "./conn.ts";
 
 export interface PlayerStatus{
@@ -15,11 +16,12 @@ export function DefaultPlayerStatus():PlayerStatus{
     return {kills:0,deaths:0,damage:0,damage_taken:0,score:0,time_alive:0}
 }
 
-export class Player<S extends object=PlayerStatus>{
+export class Player<S=PlayerStatus>{
     human?:Human
     name:string=""
     join?:JoinData
     connected:boolean=true
+    gameover?:GameOver
     constructor(public conn:PlayerConn,public status:S){
         conn.player=this
     }
@@ -44,7 +46,7 @@ export const DefaultHumanLoadout:LoadoutPreset={
     foot:"black_shoes",
 }
 
-export class PlayersManager<S extends object=PlayerStatus>{
+export class PlayersManager<S=PlayerStatus>{
     players=new Map<number,Player<S>>()
     by_human=new Map<number,Player<S>>()
 

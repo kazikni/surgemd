@@ -1,4 +1,4 @@
-import { AbstractApplication, ClientsManager, SignalManager } from "common/engine/core.ts";
+import { AbstractApplication, ClientsManager, FetchFileManager, type FileManager, SignalManager } from "common/engine/core.ts";
 import { type GameDataBase, type ServerGameApplication } from "common/engine/server/server.ts";
 import { type GameConfig } from "common/scripts/config/config.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts";
@@ -34,6 +34,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
     signals:SignalManager=new SignalManager()
 
     clients:ClientsManager
+    fs:FileManager
     config:GameAppConfig
     game_config?:GameConfig
 
@@ -47,11 +48,12 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
     players:NetPlayerManager=new NetPlayerManager(this)
     handle_connection=this.players.connect.bind(this.players)
 
-    constructor(config:GameAppConfig,clients:ClientsManager,defs:SimulationDefs=simulation_defs){
+    constructor(config:GameAppConfig,clients:ClientsManager,fs:FileManager=new FetchFileManager(),defs:SimulationDefs=simulation_defs){
         super(config.tps)
         this.config=config
         this.ntps=config.ntps
         this.clients=clients
+        this.fs=fs
         this.sim=new SimulationScene(defs)
         this.scene=this.sim
     }

@@ -124,10 +124,12 @@ export class Application extends ClientApplication{
         if(kind!=="none"){
             const mode=params.get("mode")??undefined
             const map=params.get("map")
+            const level=params.get("level")??undefined
             await this.play(kind as PlaySceneKind,{
                 url:params.get("server")??undefined,
                 config:{
                     mode:mode??"normal",
+                    level,
                     settings:map?{map:{def:map}}:{}
                 },
             },undefined,params.get("record")==="true")
@@ -152,6 +154,7 @@ export class Application extends ClientApplication{
             legs:this.save.settings.get_var("loadout_legs"),
             foot:this.save.settings.get_var("loadout_foot"),
             wrapping:this.save.settings.get_var("loadout_wrapping_weapons"),
+            badge:this.save.settings.get_var("loadout_badge")||undefined,
             emote:{
                 dead:this.save.settings.get_var("loadout_emote_death"),
                 win:this.save.settings.get_var("loadout_emote_victory")

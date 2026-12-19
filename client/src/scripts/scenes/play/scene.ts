@@ -18,6 +18,8 @@ import { InventoryUI } from "../../ui/player/inventory.ts";
 import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { EmoteWheelUI } from "../../ui/player/emote_wheel.ts";
+import { GameOverUI } from "../../ui/game_over.ts";
+import { FinishAction, finish_action_signal, type GameoverPacket } from "common/scripts/net/gameover_packet.ts";
 import { is_mobile } from "../../main/config.ts";
 
 export interface PlaySceneDefs{
@@ -74,6 +76,7 @@ export class PlayScene extends GameScene {
     human_ui:HumanUIModule[]=[]
     mobile_ui?:MobileUI
     emote_wheel!:EmoteWheelUI
+    game_over!:GameOverUI
     gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
@@ -93,6 +96,8 @@ export class PlayScene extends GameScene {
         this.ui.init()
         this.additional_info=new AdditionalInfoUI(this)
         this.ui.add(this.additional_info)
+        this.game_over=new GameOverUI(this)
+        this.ui.add(this.game_over)
         if(is_mobile)this.mobile_ui=new MobileUI()
         this.emote_wheel=new EmoteWheelUI()
         this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]
@@ -109,10 +114,7 @@ export class PlayScene extends GameScene {
                 case "escape":{
                     this.can_act=false
                     this.app.menu_scene.popup.popup(yes_no_popup("Exit?")).then(async(v)=>{
-                        if(v){
-                            this.app.scene=this.app.menu_scene
-                            await this.close()
-                        }
+                        if(v)await this.exit()
                         this.can_act=true
                     })
                     break
@@ -122,6 +124,15 @@ export class PlayScene extends GameScene {
         this.app.input.listener.on(InputEventType.ActionUp,(e:InputActionEvent)=>{
             if(e.action==="comunication_mode")this.comunication_mode=false
         })
+    }
+    async exit(){
+        this.app.scene=this.app.menu_scene
+        await this.close()
+    }
+    finish_action(action:FinishAction){
+        this.game_over.hide()
+        if(action===FinishAction.Exit)this.exit()
+        else this.client?.emit(finish_action_signal)
     }
     toggle_record(){
         if(this.gelo.content["recorder"]){
@@ -180,6 +191,10 @@ export class PlayScene extends GameScene {
         this.worker=worker
         worker.addEventListener("error",(e)=>console.error("[PLAY-WORKER]",e))
         const socket=new WorkerSocket(worker)
+        // Without It A Game That Fails To Init Would Load Forever
+        worker.addEventListener("message",(e)=>{
+            if(e.data?.type==="init_error")socket.close?.()
+        })
         await this.attach_client(socket,()=>{
             const msg:WorkerMessage={type:"init",options}
             worker.postMessage(msg)
@@ -325,6 +340,7 @@ export class PlayScene extends GameScene {
             this.worker.terminate()
             this.worker=undefined
         }
+        this.game_over.hide()
         this.set_active(undefined)
         this.active_id=undefined
         this.comunication_mode=false
@@ -368,6 +384,9 @@ export class PlayScene extends GameScene {
             switch(p.Name){
                 case "state":
                     this.gelo_decoder.decode(stream)
+                    break
+                case "gameover":
+                    if(this.kind!=="replay")this.game_over.show((p as GameoverPacket).gameover)
                     break
                 case "update":{
                     const [full]=stream.read_boolean_group()

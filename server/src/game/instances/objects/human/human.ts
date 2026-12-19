@@ -79,6 +79,7 @@ export class Human extends MovingBody implements InventoryOwner{
 
     health={value:100,max:100,invencibility:0}
     boost!:{value:number,max:number,def:BoostDef}
+    killed_by?:SimObject
     knocked_by?:ProjectileOwner
     last_damage_by?:ProjectileOwner
     bleed_timer:number=0
@@ -538,7 +539,11 @@ export class Human extends MovingBody implements InventoryOwner{
     }
     die(params:DamageParams){
         if(this.dead)return
-        if(this.knocked_by&&(!params.owner||params.owner.id===this.id))params.owner=this.knocked_by
+
+        this.killed_by=params.owner??(this.knocked_by)??this.last_damage_by
+        
+
+        //if(this.knocked_by&&(!params.owner||params.owner.id===this.id))params.owner=this.knocked_by
         this.dead=true
         this.knocked=false
         this.downed=false
@@ -554,7 +559,7 @@ export class Human extends MovingBody implements InventoryOwner{
         this.animations.push({type:HumanAnimationType.Die})
         this.stop_momentary(false)
         this.set_dirty_full()
-        ;(params.owner as Human|undefined)?.inventory?.emit_event("kill",{...params,owner:params.owner})
+        if(this.killed_by&&this.killed_by.object_type===ObjectType.Human)(this.killed_by as Human).inventory.emit_event("kill",{...params,victim:this,killer:this.killed_by})
         if(this.visual.dead_emote){
             this.animations.push({type:HumanAnimationType.Emote,id:this.app.definitions.game_objects.keysString[this.visual.dead_emote.id_string]})
         }
@@ -565,14 +570,14 @@ export class Human extends MovingBody implements InventoryOwner{
     revive(health?:number){
         if(!this.dead)return
         this.knocked_by=undefined
+        this.killed_by=undefined
         this.last_damage_by=undefined
         if(!this.registred)this.manager.registry_object(this)
         this.dead=false
         this.knocked=false
         this.downed=false
         this.health.value=health??this.health.max
-        this.health.invencibility=1
-        this.down_timer=0
+        this.health.invencibility=0
         this.secondary_velocity=v2.zero()
         this.velocity=v2.zero()
         this.set_dirty_full()

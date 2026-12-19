@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg
-   width="111.60077"
-   height="24.442984"
+   width="105.2175"
+   height="23.04491"
    fill="none"
-   viewBox="0 0 111.60077 24.442984"
+   viewBox="0 0 105.2175 23.044911"
    version="1.1"
    id="svg97"
    sodipodi:docname="m110a2.svg"
@@ -23,7 +23,7 @@
      inkscape:deskcolor="#d1d1d1"
      showgrid="false"
      inkscape:zoom="7.4042313"
-     inkscape:cx="70.162584"
+     inkscape:cx="47.675442"
      inkscape:cy="-9.3189957"
      inkscape:window-width="1920"
      inkscape:window-height="1008"
@@ -44,7 +44,7 @@
      stroke-dashoffset="0"
      style="mix-blend-mode:normal"
      id="g740"
-     transform="matrix(0.8966833,0,0,0.8966833,-159.482,-149.10825)"><path
+     transform="matrix(0.8453954,0,0,0.8453954,-150.36005,-140.57965)"><path
        d="m 272.62733,177.95441 0.001,-0.88461 2.03846,0.002 -0.002,1.34615 c 0,0 -0.66352,-7.7e-4 -1,-10e-4 -0.34289,-4e-4 -1.03792,-0.46274 -1.03792,-0.46274 z"
        fill="#313333"
        stroke="none"

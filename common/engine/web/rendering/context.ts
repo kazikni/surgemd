@@ -3,7 +3,8 @@ import { Color, ColorM } from "../../core/math/color.ts"
 import { v2, Vec2 } from "../../core/math/vec2.ts"
 import { Batcher, BatcherCommand, BatcherMaterialCommand } from "./batcher.ts"
 import { type Texture, type Material, type Renderer, type WebglRenderer, type GLTexture, GLMaterial } from "./renderer.ts"
-import { Frame } from "../resources/resources.ts"
+import { Frame, type FontAtlas } from "../resources/resources.ts"
+import { type Rect } from "../../core/math/geometry.ts"
 import { Matrix, matrix4 } from "../../core/math/matrix.ts";
 import { Collider2D, ColliderType2D } from "../../core/math/collider.ts";
 import { RenderCMD, RenderCMDType } from "../../core/lang/context_command.ts";
@@ -341,6 +342,38 @@ export abstract class Context2D{
             this.draw_texture(texture)
         }
     }*/
+    text(text:string,font:FontAtlas,size:number,position:Vec2=v2.zero,hotspot:Vec2=v2.zero,matrix:Matrix=matrix4.default.identity):Rect{
+        const w=font.width(text,size)
+        const h=font.line_height*size
+        const x0=position.x-w*hotspot.x
+        const y0=position.y-h*hotspot.y
+        const rect={min:v2(x0,y0),max:v2(x0+w,y0+h)}
+        const color=this.apply_color(this.state.fill_color as Color)
+        if(color.a<=0)return rect
+        const t=this.state.transform_matrix
+        const t0=t[0],t1=t[1],t4=t[4],t5=t[5],t12=t[12],t13=t[13]
+        const model=new Float32Array(12)
+        let pen=x0
+        for(const ch of text){
+            const l=font.letter(ch.codePointAt(0)!)
+            if(!l)continue
+            if(l.frame){
+                const ax=pen+l.offset.x*size
+                const ay=y0+l.offset.y*size
+                const bx=ax+l.size.x*size
+                const by=ay+l.size.y*size
+                model[0]=t0*ax+t4*ay+t12;model[1]=t1*ax+t5*ay+t13
+                model[2]=t0*bx+t4*ay+t12;model[3]=t1*bx+t5*ay+t13
+                model[4]=t0*ax+t4*by+t12;model[5]=t1*ax+t5*by+t13
+                model[6]=model[4];model[7]=model[5]
+                model[8]=model[2];model[9]=model[3]
+                model[10]=t0*bx+t4*by+t12;model[11]=t1*bx+t5*by+t13
+                this.draw_frame2d(l.frame,model,color,matrix,this.state.on_vertex)
+            }
+            pen+=l.advance*size
+        }
+        return rect
+    }
     stroke(matrix:Matrix=matrix4.default.identity,on_vertex?:VertexAddCallback){
         if(!this.state.current_material)return
         const color=this.apply_color(this.state.stroke_color as Color)

@@ -20,12 +20,12 @@ export class Sprite2D extends Container2DObject{
     _frame?:Frame
     _rect:Rect
     hotspot:Vec2=v2(0,0)
-    _size?:Vec2M
 
     child_sprites?:ChildSprite2d[]
 
     pixel_size:number=100
 
+    _size?:Vec2M
     get size():Vec2|undefined{
         return this._size as Vec2|undefined
     }

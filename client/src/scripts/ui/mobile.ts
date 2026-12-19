@@ -19,9 +19,11 @@ export class MobileUI extends HumanUIModule{
     declare element:HTMLDivElement
     left_joystick!:JoystickElement
     right_joystick!:JoystickElement
+
     btn_interact!:HTMLButtonElement
     btn_reload!:HTMLButtonElement
     btn_emotes!:HTMLButtonElement
+    btn_toggle_map!:HTMLButtonElement
 
     movement={dir:0,scale:0}
     aim={angle:0,distance:0}
@@ -51,15 +53,18 @@ export class MobileUI extends HumanUIModule{
                 <button id="btn-mobile-interact"></button>
                 <button id="btn-mobile-reload"></button>
                 <button id="btn-mobile-emotes"></button>
+                <button id="btn-mobile-toggle-map">X</button>
             </div>
         `
-        const q=<T extends HTMLElement>(s:string)=>this.element.querySelector(s) as T
-        this.left_joystick=q("#left-joystick")
-        this.right_joystick=q("#right-joystick")
-        this.btn_interact=q("#btn-mobile-interact")
-        this.btn_reload=q("#btn-mobile-reload")
-        this.btn_emotes=q("#btn-mobile-emotes")
-        for(const e of [this.left_joystick,this.right_joystick,this.btn_interact,this.btn_reload,this.btn_emotes])e.style.pointerEvents="auto"
+        this.left_joystick=this.element.querySelector("#left-joystick") as JoystickElement
+        this.right_joystick=this.element.querySelector("#right-joystick") as JoystickElement
+        this.btn_interact=this.element.querySelector("#btn-mobile-interact") as HTMLButtonElement
+        this.btn_reload=this.element.querySelector("#btn-mobile-reload") as HTMLButtonElement
+        this.btn_emotes=this.element.querySelector("#btn-mobile-emotes") as HTMLButtonElement
+        this.btn_toggle_map=this.element.querySelector("#btn-mobile-toggle-map") as HTMLButtonElement
+
+        HideElement(this.btn_toggle_map)
+        for(const e of [this.left_joystick,this.right_joystick,this.btn_interact,this.btn_reload,this.btn_emotes,this.btn_toggle_map])e.style.pointerEvents="auto"
 
         this.left_joystick.addEventListener("joystickmove",(e)=>{
             const d=(e as JoystickEvent).detail
@@ -96,6 +101,7 @@ export class MobileUI extends HumanUIModule{
             if(wheel?.mode)wheel.close(false)
             else wheel?.open("touch")
         })
+        this.btn_toggle_map.addEventListener("pointerdown",()=>{this.human?.scene.additional_info?.toggle_fullscreen()})
         this.load_icon(this.btn_interact,"/assets/img/menu/gui/buttons/interaction_button.svg")
         this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
         this.load_icon(this.btn_emotes,"/assets/img/menu/gui/emote_wheel.svg")
@@ -141,6 +147,10 @@ export class MobileUI extends HumanUIModule{
     on_update(dt:number){
         if(this.aim_timer>0)this.aim_timer-=dt
         this.update_aim_line()
+
+        const fullscreen=this.human?.scene.additional_info?.fullscreen
+        if(fullscreen) ShowElement(this.btn_toggle_map)
+        else HideElement(this.btn_toggle_map)
     }
     update_aim_line(){
         const h=this.human

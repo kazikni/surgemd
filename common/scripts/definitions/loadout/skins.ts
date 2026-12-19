@@ -241,6 +241,19 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
         },
         {
             item:LoadoutItemKind.Shirt,
+            id_string:"purple_shirt",
+            rank:ItemRank.E,
+            frame:{
+                arm:"human_shirt_1_arm",
+                chest:{
+                    image:"human_shirt_1_chest",
+                    tint:0x3d3d63
+                },
+                arm_tint:0x3d3d63
+            }
+        },
+        {
+            item:LoadoutItemKind.Shirt,
             id_string:"black_shirt",
             rank:ItemRank.E,
             frame:{

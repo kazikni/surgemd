@@ -1,5 +1,5 @@
 import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { InputActionEvent, InputEventType } from "common/engine/web.ts";
+import { HideElement, InputActionEvent, InputEventType } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../../scenes/play/scene.ts";
@@ -57,13 +57,15 @@ export const active_human:GELComponent<ActiveHuman>={
         },
         [gel_events.tick](dt:number){
             if(this.scene.active!==(this as unknown))return
+            if(this.dead){
+                this.release_active()
+            }
             const cam=this.scene.camera
             cam.layer=this.layer
             cam.position=this.container?this.container.position:this.position
             cam.zoom=Numeric.lerp(cam.zoom,this.active.zoom,Numeric.dt_expo_inter(5,dt))
             this.update_below()
             this.update_interaction()
-            if(this.dead)return
             const input=this.read_input()
 
             this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client

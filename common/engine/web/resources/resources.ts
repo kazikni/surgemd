@@ -105,6 +105,58 @@ export class Frame implements SourceBase{
     }
 }
 export const TextureFrame=Frame
+export interface FontLetter{
+    frame?:Frame
+    advance:number
+    offset:Vec2
+    size:Vec2
+}
+export interface FontAtlasOptions{
+    size?:number
+    weight?:string|number
+    chars?:string
+    padding?:number
+    src?:string
+}
+export const font_atlas_default_chars=(()=>{
+    let s=""
+    for(let i=32;i<127;i++)s+=String.fromCharCode(i)
+    for(let i=160;i<256;i++)s+=String.fromCharCode(i)
+    return s
+})()
+export class FontAtlas implements SourceBase{
+    id:string
+    src:string
+    font:string
+    texture?:Texture
+    letters:Record<number,FontLetter>={}
+    line_height:number=1.2
+    ascent:number=0.8
+    fallback?:FontLetter
+
+    constructor(id:string,font:string){
+        this.id=id
+        this.src=id
+        this.font=font
+    }
+    letter(code:number):FontLetter|undefined{
+        return this.letters[code]??this.fallback
+    }
+    width(text:string,size:number):number{
+        let w=0
+        for(const ch of text){
+            const l=this.letter(ch.codePointAt(0)!)
+            if(l)w+=l.advance
+        }
+        return w*size
+    }
+    free(){
+        this.texture?.free()
+        this.texture=undefined
+        this.letters={}
+        this.fallback=undefined
+    }
+}
 export type Source=Frame|Sound|Animation
 export class ResourcesManager {
     // Sources
@@ -113,6 +165,7 @@ export class ResourcesManager {
     sounds:Record<string,Sound>={}
     animations:Record<string,Animation>={}
     reverbs:Record<string,Reverb>={}
+    fonts:Record<string,FontAtlas>={}
 
     blobs:Record<string,{blob:Blob,url:string,group:string}>={}
 
@@ -414,6 +467,91 @@ export class ResourcesManager {
 
         return await this.load_frame_from_canvas(canvas)
     }
+    async font_atlas(id:string,font:string,options:FontAtlasOptions={}):Promise<FontAtlas>{
+        const px=options.size??48
+        const weight=options.weight??"normal"
+        const pad=options.padding??2
+        const chars=options.chars??font_atlas_default_chars
+        if(this.fonts[id])return this.fonts[id]
+
+        if(options.src){
+            const face=new FontFace(font,`url(${options.src})`,{weight:String(weight)})
+            await face.load()
+            document.fonts.add(face)
+        }
+        const generic=["serif","sans-serif","monospace","cursive","fantasy","system-ui"]
+        const family=/[,"']/.test(font)||generic.includes(font)?font:`"${font}"`
+        const css=`${weight} ${px}px ${family}`
+        try{
+            await document.fonts.load(css,chars)
+        }catch{
+            console.warn(`Font "${font}" could not be loaded`)
+        }
+
+        const canvas=document.createElement("canvas")
+        const ctx=canvas.getContext("2d")!
+        ctx.font=css
+        const ref=ctx.measureText("Mg")
+        const ascent=ref.fontBoundingBoxAscent??px*0.8
+        const descent=ref.fontBoundingBoxDescent??px*0.2
+
+        const atlas=new FontAtlas(id,font)
+        atlas.ascent=ascent/px
+        atlas.line_height=(ascent+descent)/px
+
+        const width=1024
+        const places:{code:number,ch:string,x:number,y:number,w:number,h:number,left:number,top:number}[]=[]
+        let x=0,y=0,row=0
+        for(const ch of chars){
+            const code=ch.codePointAt(0)!
+            if(atlas.letters[code])continue
+            const m=ctx.measureText(ch)
+            const left=Math.ceil(m.actualBoundingBoxLeft)
+            const top=Math.ceil(m.actualBoundingBoxAscent)
+            const w=left+Math.ceil(m.actualBoundingBoxRight)
+            const h=top+Math.ceil(m.actualBoundingBoxDescent)
+            atlas.letters[code]={advance:m.width/px,offset:v2((-left-pad)/px,(ascent-top-pad)/px),size:v2((w+pad*2)/px,(h+pad*2)/px)}
+            if(w<=0||h<=0)continue
+            const pw=w+pad*2,ph=h+pad*2
+            if(x+pw>width){
+                x=0
+                y+=row
+                row=0
+            }
+            places.push({code,ch,x,y,w:pw,h:ph,left,top})
+            x+=pw
+            row=Math.max(row,ph)
+        }
+        const height=Math.max(1,y+row)
+        canvas.width=width
+        canvas.height=height
+        ctx.font=css
+        ctx.fillStyle="white"
+        ctx.textBaseline="alphabetic"
+        ctx.clearRect(0,0,width,height)
+        for(const p of places)ctx.fillText(p.ch,p.x+pad+p.left,p.y+pad+p.top)
+
+        const base=await this.load_frame_from_canvas(canvas)
+        atlas.texture=base.texture
+        for(const p of places){
+            const frame=this.create_frame(atlas.texture!,{
+                min:v2(p.x/width,1-((p.y+p.h)/height)),
+                max:v2((p.x+p.w)/width,1-(p.y/height)),
+            },`${id}:${p.code}`)
+            frame.id=frame.src
+            frame.frame_size=v2(p.w,p.h)
+            atlas.letters[p.code].frame=frame
+        }
+        atlas.fallback=atlas.letters["?".codePointAt(0)!]
+        this.fonts[id]=atlas
+        return atlas
+    }
+    unload_font_atlas(id:string){
+        const atlas=this.fonts[id]
+        if(!atlas)return
+        atlas.free()
+        delete this.fonts[id]
+    }
     load_frame_from_canvas(canvas:HTMLCanvasElement){
         const image=new Image()
         const src=canvas.toDataURL()
@@ -497,6 +635,9 @@ export class ResourcesManager {
         }
         for(const r of Object.keys(this.reverbs)){
             this.unload_reverb(r)
+        }
+        for(const r of Object.keys(this.fonts)){
+            this.unload_font_atlas(r)
         }
     }
 

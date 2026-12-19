@@ -6,6 +6,7 @@ export * from "./2d/graphics.ts"
 export * from "./2d/lighting.ts"
 export * from "./2d/others.ts"
 export * from "./2d/sprite.ts"
+export * from "./2d/text.ts"
 
 export * from "./misc/file.ts"
 export * from "./misc/app.ts"

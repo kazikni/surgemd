@@ -108,8 +108,8 @@ export class Application extends ClientApplication{
 
         this.definitions.reset()
         this.definitions.add_definitions({main:{components}})
-
         
+        await this.resources.font_atlas("Russo-One","Russo-One")
         await this.load_resources(["/assets/kspr/common"])
         await this.menu_scene.init(this)
 

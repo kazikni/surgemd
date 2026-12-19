@@ -1,6 +1,6 @@
-import { ease, random, Stream, Tween, v2, Vec2 } from "common/engine/core.ts";
+import { ColorM, ease, random, Stream, Tween, v2, Vec2 } from "common/engine/core.ts";
 import { GameObject } from "../gel.ts";
-import { Sprite2D } from "common/engine/web.ts";
+import { TextInstance2D } from "common/engine/web.ts";
 import { zIndexes } from "common/scripts/others/constants.ts";
 
 export class DamageSplash extends GameObject{
@@ -9,18 +9,18 @@ export class DamageSplash extends GameObject{
     ////////////////////////////
     // Visual                 //
     ////////////////////////////
-    sprite:Sprite2D
+    sprite:TextInstance2D
 
     ////////////////////////////
     // State                 //
     ////////////////////////////
     dying:boolean=false
     can_die:boolean=true
-    tween?:Tween<Sprite2D>
+    tween?:Tween<TextInstance2D>
     lifetime:number=3
     constructor(){
         super()
-        this.sprite=new Sprite2D()
+        this.sprite=new TextInstance2D()
 
         this.sprite.hotspot=v2.half_one
         this.sprite.scale.x=0
@@ -30,12 +30,15 @@ export class DamageSplash extends GameObject{
 
         this.allow_tick=true
     }
-    async _start(args: {critical:boolean,shield:boolean,position:Vec2,count:number}): Promise<void> {
+    _start(args: {critical:boolean,shield:boolean,position:Vec2,count:number}): void {
         const color = args.shield
             ? (args.critical ? "#114e" : "#0f9e")
             : (args.critical ? this.app.get_theme_color("special") : this.app.get_theme_color("tertiary"))
 
-        this.sprite.frame = await this.app.resources.render_text(`${args.count}`, 50, color,"Russo-One")
+        this.sprite.tint=ColorM.hex(color)
+        this.sprite.text=args.count.toString()
+        this.sprite.font=this.app.resources.fonts["Russo-One"]
+        this.sprite.size=0.3
         this.position = args.position
         this.lifetime += Math.random()
 
@@ -75,7 +78,6 @@ export class DamageSplash extends GameObject{
         this.sprite.layer=this.layer
     }
     on_destroy(): void {
-        this.sprite.frame?.free()
         this.sprite.destroy()
         if(this.tween)this.tween.kill()
     }

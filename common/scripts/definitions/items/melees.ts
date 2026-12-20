@@ -754,7 +754,7 @@ export function Melees_Default_Init():MeleeDef[]{
                     {time:0.05,actions:[]},
                     {time:0.2,actions:[
                         {type:"sprite",visible:true,fuser:"weapon"},
-                        {type:"sprite",image:"katana_bag",fuser:"melee_world"},
+                        {type:"sprite",image:"katana_scabbard",fuser:"melee_world"},
                         {type:"tween",ease:ease.sineInOut,to:{position:v2(0.65,0.35),rotation:3},fuser:"weapon"},
                         {type:"tween",ease:ease.sineInOut,fuser:"right_arm",to:{position:v2(0.65,0.35),rotation:0.1}},
                     ]},
@@ -768,7 +768,7 @@ export function Melees_Default_Init():MeleeDef[]{
             },
             character_frame:{
                 equipped_frame:{
-                    image:"katana_bag",
+                    image:"katana_scabbard",
                     position:v2.new(-0.95,0.25),
                     hotspot:v2(1,0.5),
                     scale:2,
@@ -782,7 +782,7 @@ export function Melees_Default_Init():MeleeDef[]{
                     rotation:3.3
                 },
                 downed:{
-                    image:"katana_bag",
+                    image:"katana_scabbard",
                     position:v2.new(-1.1,0.27),
                     hotspot:v2(1,0.5),
                     scale:1.5,

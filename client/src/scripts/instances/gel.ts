@@ -23,6 +23,6 @@ export class GameScene extends ClientScene2D<GameObject,GameGELO> {
     global_interpolation?:number
     ntps:number=32
     can_act:boolean=true
-    comunication_mode:boolean=false
+    communication_mode:boolean=false
     get_reverb(layer:number):ReverbSend[]|undefined{return}
 }

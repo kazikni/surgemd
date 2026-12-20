@@ -1168,90 +1168,21 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                         }
                     }
                 },
-                "rules":{
-                    generate:(parent:HTMLDivElement)=>{
-                        parent.innerHTML=`
-<h1 class="span-text-base">${translation.get("menu.about.rules")}</h1>
-<span>
-<h2>Rules</h2>
-<hr>
-<h3>- Scripts, Hack, Macro and other</h3>
-<h4>What Is A Hack?</h4>
-<ul>
-<p>
-Hack Is An External Program That Gives Super Powers Or Improve Your Skills.
-Programs Like Improved Client:
-When Increse The Fps, Put Some Tools To Reduce Or Improve Graphics, Features Like A FPS Viewer Or More Interpolation.
-Are Allowed. Because Dont Improve Your Skill And Give Powers
-(Example: Better Client For Surgemd, Where It Optimizes, Etc.)
-</p>
-</ul>
-<hr>
-<h3>- Smurf</h3>
-<ul>
-<p>Smurf Are Illegal In ChampionShips, But Not In Ranked Matches(But Dont Abuse Of Smurf In Ranked Matches Else Warn)</p>
-</ul>
-<hr>
-<h3>- Account Share</h3>
-<ul>
-<p>
-Account Share Are Allowed.
-but remember what the user does with his account is YOUR responsibility.
-share your account just with peoples when you trust
-</p>
-</ul>
-<hr>
-<h3>Fake News</h3>
-<ul>
-<p>
-content spreading any lie is prohibited.
-example: I Play The New Update Of Surgemd.io Before Everyone.
-If fake news is something that is not meant to be taken seriously, like jokes and memes: there shouldn't even be a punishment.
-But if it's something serious, like: YouTube, Tiktok Or Instagram videos with the sole purpose of making money.
-Spreading fake news about the game's future on credible sites, except forums.
-menu.rule only applies to fake news. Criticism of the game is not considered fake news.
-Without Power Abuse And Censure.
-</p>
-</ul>
-<hr>
-<h3>Toxic Behaviour</h3>
-<ul>
-<p>
-Toxic Behaviour Are Not Allowed.
-Racism, Xenofoby, Swearing And Another Things.
-Toxic Behaviour Is Just Allowed In Private Rooms.
-But In Public Rooms No.
-</p>
-</ul>
-<hr>
-<h3>Glitchs, Bugs And Exploits</h3>
-<ul>
-<p>
-Bugs And Exploit Are Allowed.
-Example Of Bug:
-You Are Playing And You Kill Someone hitting the air.
-menu.is a bug(luck).
-Example Of Exploit:
-Quickswitch And Overclock
-Glitchs:
-Glitchs Are Allowed Just To Report. If You Want Report A Glith For Developers You Have Permition To Do The Glitch.
-Example Of Glithcs:
-Infinity Ammo. Infinity Consumibles
-</p>
-</ul>
-<hr>
-<h3><strong>Most important rule</strong></h3>
-<ul>
-<p>
-do not commit crimes, the punishment will vary depending on how heavy it was on your country
-menu.rule is above everyone, even me, everyone has to follow it.
-<h4>Examples</h4>
-<p>
-copyright theft, scan, harassment, doxing
-</p>
-</p>
-</ul>
-</span>`
+                "rules": {
+                    generate: async (parent: HTMLDivElement) => {
+                        parent.innerHTML = `<h1 class="span-text-base">${translation.get("menu.about.rules")}</h1>`;
+
+                        const lang = localStorage.getItem("language") || "en";
+
+                        try {
+                            let res = await fetch(`/scripts/rules/${lang}.md`);
+                            if (!res.ok) res = await fetch("/scripts/rules/en.md"); // Fallback to English
+
+                            const markdown = await res.text();
+                            parent.innerHTML += formatToHtml(markdown);
+                        } catch {
+                            parent.innerHTML += `<p class="span-text">Failed to load rules.</p>`;
+                        }
                     }
                 },
                 "credits":{

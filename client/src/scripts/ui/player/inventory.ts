@@ -191,7 +191,7 @@ export class InventoryUI extends HumanUIModule{
         const value=parseInt(el.dataset.item_value??"-1")
         const scene=this.human?.scene
         if(value<0||!scene?.can_act)return
-        if(scene.comunication_mode){
+        if(scene.communication_mode){
             this.emote_slot(kind,value)
             return
         }

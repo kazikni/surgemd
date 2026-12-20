@@ -58,6 +58,7 @@
         margin: 0;
     }
     p {
+        font-family: "Saira", sans-serif;
         font-size: 1.05vw;
         line-height: 1.4;
         color: #d6e9f5;
@@ -100,6 +101,7 @@
         }
     }
     .mp-empty {
+        font-family: "Saira", sans-serif;
         padding: 1.5vw;
         text-align: center;
         color: #9fbfd4;
@@ -149,6 +151,7 @@
         }
     }
     .mp-dropzone {
+        font-family: "Saira", sans-serif;
         align-self: stretch;
         display: flex;
         flex-direction: column;
@@ -565,6 +568,7 @@
         }
         .level-details {
             @extend %level-card;
+            font-family: "Saira", sans-serif;
             position: absolute;
             inset: 0;
             margin: auto;
@@ -581,6 +585,7 @@
                 display: flex;
             }
             .num {
+                font-family: "Russo-One", "Saira", "Inter", sans-serif;
                 font-size: 4vw;
             }
             .close {
@@ -591,6 +596,7 @@
                 padding: 0.3vw 0.9vw;
             }
             .name {
+                font-family: "Russo-One", "Saira", "Inter", sans-serif;
                 padding-top: 2vw;
                 font-size: 2.4vw;
             }

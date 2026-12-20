@@ -17,7 +17,7 @@ export class DamageSplash extends GameObject{
     dying:boolean=false
     can_die:boolean=true
     tween?:Tween<TextInstance2D>
-    lifetime:number=3
+    lifetime:number=1
     constructor(){
         super()
         this.sprite=new TextInstance2D()
@@ -40,7 +40,6 @@ export class DamageSplash extends GameObject{
         this.sprite.font=this.app.resources.fonts["Russo-One"]
         this.sprite.size=0.3
         this.position = args.position
-        this.lifetime += Math.random()
 
         this.sprite.position=this.position
         this.sprite.scale.x = 0
@@ -50,14 +49,14 @@ export class DamageSplash extends GameObject{
 
         const s=((random.float(1.5,2)/this.scene.camera.zoom)*(args.critical?1.5:1))
         this.app.clock.add_tween({
-            duration: 2,
+            duration: 0.4,
             target: this.sprite.scale,
             to: v2.random(s,s),
             ease:ease.elasticOut
         })
 
         this.app.clock.add_tween({
-            duration: 0.6,
+            duration: 0.5,
             target: this.sprite.position,
             to: v2.add(this.sprite.position, v2.scale(v2.random2(v2(-0.2,-0.5),v2(0.2,-0.7)),(args.critical?1.2:1)/this.scene.camera.zoom)),
             onComplete:()=>{
@@ -91,7 +90,7 @@ export class DamageSplash extends GameObject{
             // deno-lint-ignore no-this-alias
             const This=this
             this.app.clock.add_tween({
-                duration:1,
+                duration:0.25,
                 target:this.sprite.scale,
                 to:{x:0,y:0},
                 onComplete(){

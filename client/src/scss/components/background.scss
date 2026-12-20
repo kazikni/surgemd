@@ -15,12 +15,12 @@
         outline: none !important;
     }
 
-    font-family: sans-serif, 'Segoe UI', Tahoma, Geneva, Verdana;
+    font-family: "Saira", sans-serif, 'Segoe UI', Tahoma, Geneva, Verdana;
 }
 .menu-panel-blue {
     @extend .menu-panel-base;
 
-    --item-bg: linear-gradient(135deg, #07aaee1a 0%, #07aaee33 100%);
+    --item-bg: linear-gradient(135deg, #0799dd1a 0%, #0799dd55 100%);
 
     --item-border: #07aaeeaa;
     --item-border-hover: #07aaeeaa;

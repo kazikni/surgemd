@@ -192,7 +192,7 @@
     bottom: 0px;
     top: 0px;
     margin: auto;
-    transition: opacity 2s linear;
+    transition: opacity 0.5s linear;
     .close-btn{
         height: fit-content;
         width: fit-content;
@@ -201,6 +201,7 @@
         font-size: 2vw;
     }
     .tab-title{
+        font-family: "Russo-One";
         position: fixed;
         text-shadow: 0.4vh 0.4vh #077eee77;
         font-size: 5vw;
@@ -597,7 +598,7 @@
 }
 .background-menu-tt{
     padding: 20px;
-    font-family: "Russo-One";
+    font-family: "Saira";
     @include main.medium_screen {
         padding: 10px;
     }

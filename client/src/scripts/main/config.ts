@@ -190,7 +190,7 @@ export const ConfigDefaultActions={
         buttons:[],
         keys:[Key.T]
     },
-    "comunication_mode":{
+    "communication_mode":{
         buttons:[GamepadButtonID.DPAD_Up],
         keys:[Key.C]
     },

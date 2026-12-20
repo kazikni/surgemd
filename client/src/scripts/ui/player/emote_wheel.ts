@@ -83,7 +83,7 @@ export class EmoteWheelUI extends HumanUIModule{
         this.mode=mode
         this.side=-1
         this.center=position??this.screen_center()
-        this.pinging=this.human.scene.comunication_mode
+        this.pinging=this.human.scene.communication_mode
         this.world_position=mode==="mouse"?this.screen_to_world(this.center):v2.clone(this.human.position)
         this.element.style.left=`${this.center.x}px`
         this.element.style.top=`${this.center.y}px`

@@ -110,7 +110,7 @@ export class PlayScene extends GameScene {
 
             switch(e.action){
                 case "replay_startnstop":this.toggle_record();break
-                case "comunication_mode":this.comunication_mode=true;break
+                case "communication_mode":this.communication_mode=true;break
                 case "escape":{
                     this.can_act=false
                     this.app.menu_scene.popup.popup(yes_no_popup("Exit?")).then(async(v)=>{
@@ -122,7 +122,7 @@ export class PlayScene extends GameScene {
             }
         })
         this.app.input.listener.on(InputEventType.ActionUp,(e:InputActionEvent)=>{
-            if(e.action==="comunication_mode")this.comunication_mode=false
+            if(e.action==="communication_mode")this.communication_mode=false
         })
     }
     async exit(){
@@ -343,7 +343,7 @@ export class PlayScene extends GameScene {
         this.game_over.hide()
         this.set_active(undefined)
         this.active_id=undefined
-        this.comunication_mode=false
+        this.communication_mode=false
 
         this.clear()
         for(const id of Object.keys(this.gelo.content)){

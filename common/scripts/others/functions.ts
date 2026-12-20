@@ -24,7 +24,7 @@ export function CalculatePlayerLevelProgress(xp:number,base_xp:number=10,factor:
 export function loot_table_get_item(item:string,count:number,aditional:LootAditional,settings:LootSetting):LootData[]{
     const itemD=settings.definitions.game_items.valueString[item]
     if(!itemD){
-        console.error(item,"Not Founded")
+        console.error(item,"Not found")
         return []
     }
     let skin:number|undefined=aditional.skin

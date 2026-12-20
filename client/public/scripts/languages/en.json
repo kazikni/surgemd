@@ -3,19 +3,19 @@
         "game-name": "Surgemd.io",
         "objects":{
             "barrel": "Barrel",
-            "wood_crate":"Wood Crate",
-            "wood_door":"Wood Door",
-            "small_stove":"Stove",
-            "stove":"Stove"
+            "wood_crate": "Wood Crate",
+            "wood_door": "Wood Door",
+            "small_stove": "Stove",
+            "stove": "Stove"
         },
         "items": {
-            "eyes_vision": "Eyes",
-            "scope_2": "Scope 2x",
-            "scope_3": "Scope 4x",
-            "scope_4": "Scope 6x",
-            "scope_5": "Scope 8x",
-            "scope_6": "Scope 10x",
-            "scope_7": "Scope 12x",
+            "eyes_vision": "Naked eye",
+            "scope_2": "2x Scope",
+            "scope_3": "4x Scope",
+            "scope_4": "6x Scope",
+            "scope_5": "8x Scope",
+            "scope_6": "10x Scope",
+            "scope_7": "12x Scope",
             "bandage": "Bandage",
             "medikit": "Medikit",
             "yellow_soda": "Yellow Soda",
@@ -35,7 +35,7 @@
             "black_soda": "Black Soda",
 
             "bike_helmet": "Bike Helmet",
-            "civil_vest": "Civil Vest",
+            "civil_vest": "Civilian Vest",
             "basic_pack": "Basic Backpack",
 
             "military_helmet": "Military Helmet",
@@ -60,13 +60,14 @@
             "katana": "Katana",
             "bonesaw": "Bonesaw",
             "pan": "Pan",
+            "chainsaw": "Chainsaw",
     
             "m9_dual": "Dual M9",
-            "taurustx_dual": "Dual Taurus-TX 22",
-            "colt1873_dual": "Dual Colt-1873",
+            "taurustx_dual": "Dual Taurus TX 22",
+            "colt1873_dual": "Dual Colt 1873",
             "desert_eagle_dual": "Dual Desert Eagle",
             "yellow_laser_pistol_dual": "Dual Yellow Laser Pistol",
-            "pfeifer_zeliska_dual": "Dual Pfeifer-Zeliska",
+            "pfeifer_zeliska_dual": "Dual Pfeifer Zeliska",
 
             "rip_ammo": "R.I.P Ammo",
             "high_quality_projectiles": "High Quality Projectiles",
@@ -85,38 +86,38 @@
             "frag_grenade": "Frag Grenade",
             "smoke_grenade": "Smoke Grenade",
             "molotov": "Molotov Cocktail",
-            "mirv_grenade": "Mirv Grenade",
-            "submirv_grenade": "Mirv Grenade",
+            "mirv_grenade": "MIRV Grenade",
+            "submirv_grenade": "MIRV Grenade",
             "m79_grenade": "M79",
-            "blue_flare": "Blue flare",
-            "yellow_flare": "Yellow flare",
+            "blue_flare": "Blue Flare",
+            "yellow_flare": "Yellow Flare",
             "red_flare": "Red Flare",
-            "nuke":"Nuke-333",
-            "mini_nuke":"Nuke-126",
+            "nuke": "Nuke-333",
+            "mini_nuke": "Nuke-126",
             "description": {
-                "p76": "P-76 aka 12G. Used in shotguns",
-                "c51": "C-51 aka 762mm. used in snipers and AR.",
-                "c45": "C-45 aka 556mm. used in Snipers and AR. Almost the same thing of C-51",
-                "l19": "L-19 aka 9mm.used in Pistols and SMG.",
-                "c22": "C-45 aka 45acp. used in Snipers and AR. Almost the same thing of C-51",
-                "l15": "L-15 aka 22lr. used in Pistols and SMG. Almost the same thing of l19",
-                "p61": "P-61 aka 50bmg. A big ammo. used into pistols, snipers and dmr",
-                "p85": "P-85 aka 308. Biggerst than a hand. used into pistols, snipers and dmr",
-                "explosive_ammo": "Boom Boom Motherfucker!",
-                "gasoline": "A good fuel. Its also a great liquid to pour at your neighbors house.",
-                "mana_mm": "Mana-MM I'm tired of creating descriptions. It's already 18:50.",
+                "p76": "P-76 (12 Gauge) - Standard buckshot and slugs. Used in shotguns.",
+                "c51": "C-51 (7.62mm) - Heavy rifle cartridge. Used in ARs and sniper rifles.",
+                "c45": "C-45 (5.56mm) - Intermediate rifle cartridge. Used in ARs and marksman rifles.",
+                "l19": "L-19 (9mm) - Standard handgun round. Used in pistols and SMGs.",
+                "c22": "C-22 (.45 ACP) - Heavy handgun round. Used in pistols and SMGs.",
+                "l15": "L-15 (.22 LR) - Light, low-recoil round. Used in pistols and light SMGs.",
+                "p61": "P-61 (.50 BMG) - Massive anti-materiel round. Used in heavy snipers, DMRs, and pistols.",
+                "p85": "P-85 (.308) - High-powered precision round. Used in snipers and DMRs.",
+                "explosive_ammo": "Boom boom, motherfucker!",
+                "gasoline": "A good fuel. It's also a great liquid to pour on your neighbor's house.",
+                "mana_mm": "Mana-MM - I'm tired of creating descriptions. It's already 18:50.",
 
                 "fist": "Ezequiel Marini managed to win without ever touching a weapon. If he could do it, so can you.",
                 "crowbar": "Rise and shine...",
-                "shovel": "Made for digging. But for some reason, gangs like to use it as a weapon. its easy to carry, very quick to handle, and cheap.",
-                "sledgehammer":"A sledgehammer capable of breaking highly resistant objects. Fortunately, its the least brutal of them all, as it only injures you internally by breaking your bones—without causing liters of blood to gush out, unlike a knife.",
-                "survival_knife":"Almost all soldiers during the Third War carried one: a mini survival kit containing matches, along with a metal bar that produces sparks. However, unfortunately, it is less portable compared to pocket knives or butterfly knives.",
-                "baseball_bat": "Almost No One Plays Baseball Here. But Still Is A Good Weapon",
+                "shovel": "Made for digging. But for some reason, gangs like to use it as a weapon. It's easy to carry, very quick to handle, and cheap.",
+                "sledgehammer": "A sledgehammer capable of breaking the toughest of materials. Fortunately, it's the least brutal of them all, as it only injures you internally by breaking your bones—without causing liters of blood to gush out, unlike a knife.",
+                "survival_knife": "Almost all soldiers during the Third War carried one: a mini survival kit containing matches, along with a metal bar that produces sparks. However, unfortunately, it is less portable compared to pocket knives or butterfly knives.",
+                "baseball_bat": "Almost no one plays baseball here. But it's still a good weapon.",
                 "katana": "This katana is of low quality compared to Japanese katanas. Fortunately, Japan is a great friend of RUDAS, and you can easily buy a better one at a weapons shop for R$1000000.",
                 "bonesaw": "Designed for sawing bones in butcher shops, but used by some medics during the Third War for its dual utility—both as a weapon to inflict injury and as a medical tool.",
-                "bonesaw_bloody": "Designed for sawing bones in butcher shops. but whoever used this one, they weren't exactly a pleasant person to visit.",
-                "pan": "Legend had it that the best of the best soldiers used cooking pots to protect themselves from gunfire during the Third War.",
-                "chainsaw":"Although it s very good at destroying objects, a chainsaw is quite poor when it comes to clothing or flesh. Fortunately, no one is foolish enough to use one as a weapon during a raid on a nick shelter, right?",
+                "bonesaw_bloody": "Designed for sawing bones in butcher shops. Whoever used this one, they weren't exactly a pleasant person to visit.",
+                "pan": "Legend has it that the best of the best soldiers used cooking pots to protect themselves from gunfire during the Third War.",
+                "chainsaw": "Although it's very good at destroying objects, a chainsaw is quite poor when it comes to clothing or flesh. Fortunately, no one is foolish enough to use one as a weapon during a raid on a nick shelter, right?",
 
                 "bandage": "A classic bandage.<br>Restores 20 health points.<br>Can only heal up to 75% health.",
                 "medikit": "This small box contains several medical supplies.<br>Restores 100 health points with no healing cap.",
@@ -126,160 +127,160 @@
                 "blue_soda": "A delicious soda.<br>Contains a compound that creates a glass-like barrier around the user.<br>Grants 25 shield up to a maximum of 50%.",
                 "blue_potion": "This bottle was crafted using an ancient method, but its contents use cutting-edge technology.<br>Grants 50 shield.",
                 "blue_pills": "A medicine used by soldiers as a defensive barrier.<br>Features advanced digital technology.<br>Grants 100 shield.",
-                "red_beer": "A delicius beer<br>Grants 50 addiction up to a maximum of 50%.",
+                "red_beer": "A delicious beer.<br>Grants 50 addiction up to a maximum of 50%.",
                 "small_red_crystal": "Even this small amount of RQPU can enhance physical abilities, but it is not enough to satisfy the addiction.<br>Grants 25 addiction.",
                 "red_crystal": "This illegal drug can make you incredibly fast and strong, but it is highly addictive.<br>It seems nobody cares much about the law.<br>Grants 50 addiction.",
                 "red_pills": "This drug is capable of ruining someone's life.<br>Fortunately, the police are always fighting drug trafficking.<br>But where do the confiscated drugs go?<br>Grants 100 addiction.",
                 "green_soda": "This soda is incredibly tasty.<br>After drinking it, you feel blessed.<br>Grants 100 Green Bless.",
-                "black_soda": "This poison is strong enough to kill an elephant.<br>Despite being a poison, it behaves similarly to a bacterium.<br>Triggers Death.",
-                "blue_flare": "Call a airdrop",
-                "yellow_flare": "Call a airstrike",
-                "red_flare": "Call a nuke",
+                "black_soda": "This poison is strong enough to kill an elephant.<br>Despite being a poison, it behaves similarly to a bacterium.<br><b>Kills you.</b>",
+                "blue_flare": "Calls an airdrop.",
+                "yellow_flare": "Calls an airstrike.",
+                "red_flare": "Calls a nuke.",
 
                 "helmet": "Reduces incoming damage by ${reduction}%.",
                 "vest": "Reduces incoming damage by ${reduction}%.",
                 "backpack": "Increases inventory capacity."
             },
             "category":{
-                "0":"Gun",
-                "1":"Ammo",
-                "2":"Consumible",
-                "3":"Helmet",
-                "4":"Vest",
-                "5":"Grenade",
-                "6":"Melee",
-                "7":"Accessory",
-                "8":"Backpack",
-                "9":"Scope"
+                "0": "Gun",
+                "1": "Ammo",
+                "2": "Consumible",
+                "3": "Helmet",
+                "4": "Vest",
+                "5": "Grenade",
+                "6": "Melee",
+                "7": "Accessory",
+                "8": "Backpack",
+                "9": "Scope"
             }
         },
         "emotes":{
-            "happy":"Happy",
-            "sad":"Sad",
-            "neutral":"Neutral",
-            "angry":"Angry",
-            "angry_swearing":"Angry Swearing",
-            "very_love":"Very Love",
-            "demon":"Demon",
-            "pleading":"Pleading",
+            "happy": "Happy",
+            "sad": "Sad",
+            "neutral": "Neutral",
+            "angry": "Angry",
+            "angry_swearing": "Angry Swearing",
+            "very_love": "Very Love",
+            "demon": "Demon",
+            "pleading": "Pleading",
 
-            "heart":"Heart",
-            "skull":"Skull",
-            "ghost":"Ghost",
+            "heart": "Heart",
+            "skull": "Skull",
+            "ghost": "Ghost",
 
-            "logo_md":"MD Logo",
-            "logo_campfire":"Campfire Logo",
-            "logo_knife":"Knife Logo",
-            "logo_vasco_da_gama":"Vasco Da Gama",
+            "logo_md": "MD Logo",
+            "logo_campfire": "Campfire Logo",
+            "logo_knife": "Knife Logo",
+            "logo_vasco_da_gama": "Vasco Da Gama",
 
-            "gg":"GG"
+            "gg": "GG"
         },
         "wrapping":{
-            "":"None",
-            "gradient":"Gradient",
-            "shiny":"Shiny",
-            "aqua":"Aqua",
-            "aqua_blue":"Aqua Blue"
+            "": "None",
+            "gradient": "Gradient",
+            "shiny": "Shiny",
+            "aqua": "Aqua",
+            "aqua_blue": "Aqua Blue"
         },
         "badges":{
-            "stone_1_badge":"Stone-1",
-            "stone_2_badge":"Stone-2",
-            "stone_3_badge":"Stone-3",
+            "stone_1_badge": "Stone-1",
+            "stone_2_badge": "Stone-2",
+            "stone_3_badge": "Stone-3",
 
-            "md_badge":"MD",
-            "campfire_badge":"Campfire"
+            "md_badge": "MD",
+            "campfire_badge": "Campfire"
         },
         "characters": {
-            "mark":"Mark",
-            "maria":"Maria",
-            "mom":"Mom",
-            "dad":"Dad",
+            "mark": "Mark",
+            "maria": "Maria",
+            "mom": "Mom",
+            "dad": "Dad",
             "nick": "Nick",
             "justin": "Justin",
             "shelly": "Shelly",
             "Victoria": "Victoria",
-            "nick_mom": "Nick (Mom)",
-            "nick_dad": "Nick (Dad)",
-            "shelly_mom": "Shelly (Mom)",
-            "shelly_dad": "Shelly (Dad)",
+            "nick_mom": "Nick's mom",
+            "nick_dad": "Nick's dad",
+            "shelly_mom": "Shelly's mom",
+            "shelly_dad": "Shelly's dad",
             "boy": "Boy",
             "girl": "Girl"
         },
         "infobox":{
-            "kill":"You Killed ${victim}<br><p id='infobox-kills'>${kills} Kills</p>",
-            "knock":"You Knockout ${victim}"
+            "kill": "You killed ${victim}<br><p id='infobox-kills'>${kills} Kills</p>",
+            "knock": "You knocked out ${victim}"
         },
         "feed": {
-            "join": "${player} Joined",
+            "join": "${player} joined",
             "kill": {
-                "player": "${player1} Killed ${player2} With ${source}",
-                "explosion": "${player1} Explode ${player2} With ${source}"
+                "player": "${player1} killed ${player2} with ${source}",
+                "explosion": "${player1} exploded ${player2} with ${source}"
             },
             "death": {
-                "abstinence": "${player} Died Of Abstinence",
-                "explosion": "${player1} Explode ${player2} With ${source}",
-                "deadzone": "${player} Was Caught By Deadzone",
-                "side-effect": "${player} Die For SideEffect",
-                "disconnect": "${player} Give Up",
-                "bleend": "${player} Bled To Death"
+                "abstinence": "${player} died from abstinence",
+                "explosion": "${player1} exploded ${player2} with ${source}",
+                "deadzone": "${player} was caught by the Deadzone",
+                "side-effect": "${player} died from a side effect",
+                "disconnect": "${player} gave up",
+                "bleend": "${player} bled to death"
             },
             "down": {
-                "abstinence": "${player} Fell Due To Abstinence",
-                "player": "${player1} Knocked Out ${player2} With ${source}",
-                "deadzone": "Deadzone Took ${player} Forces",
-                "side-effect": "${player} Knocked Out For SideEffect",
-                "disconnect": "${player} Give Up",
-                "bleend": "This Feed Message Are A Bug - Report"
+                "abstinence": "${player} fell due to abstinence",
+                "player": "${player1} knocked out ${player2} with ${source}",
+                "deadzone": "Deadzone took ${player} out",
+                "side-effect": "${player} was knocked out from a side effect",
+                "disconnect": "${player} gave up",
+                "bleend": "This feed message is a bug. Please report it to the developers."
             },
             "leader": {
-                "assigned": "${player} Become The Leader",
-                "dead": "The Leader Are Dead"
+                "assigned": "${player} became the leader!",
+                "dead": "The leader is dead!"
             }
         },
         "global_message":{
             "deadzone":{
                 "adv_state":{
-                    "0":"Deadzone disabled",
-                    "1":"Deadzone Advancing In",
-                    "2":"Deadzone Waiting For",
-                    "3":"Deadzone Fineshed"
+                    "0": "Deadzone disabled",
+                    "1": "Deadzone advancing in",
+                    "2": "Deadzone waiting for",
+                    "3": "Deadzone finished"
                 }
             }
         },
-        "leader-wait": "Waiting For A Leader",
+        "leader-wait": "Waiting for a Leader",
         "interact": {
             "loot": "Take ${source}${count}",
             "obstacles": {
                 "break": "Break ${obstacle}",
                 "door": {
-                    "open": "Open Door",
-                    "close": "Close Door"
+                    "open": "Open door",
+                    "close": "Close door"
                 },
-                "scalable": "Climp",
+                "scalable": "Climb",
                 "transform-into": {
-                    "airdrop_locked": "Unlock Airdrop"
+                    "airdrop_locked": "Unlock airdrop"
                 }
             }
         },
         "gameover": {
-            "you-died": "You Died",
+            "you-died": "You died",
             "actions": {
-                "exit": "Return To Menu",
+                "exit": "Return to Menu",
                 "restart": "Restart",
                 "respawn": "Respawn",
                 "continue": "Continue"
             },
             "press": {
-                "exit": "Press \"R\" To Return To Menu",
-                "restart": "Press \"R\" To Restart",
-                "respawn": "Press \"R\" To Respawn",
-                "continue": "Press \"R\" To Continue"
+                "exit": "Press \"R\" to Return to Menu",
+                "restart": "Press \"R\" to Restart",
+                "respawn": "Press \"R\" to Respawn",
+                "continue": "Press \"R\" to Continue"
             },
-            "eliminated-by": "<span id='gameover-eliminated'>Eliminated By</span> ${player}",
+            "eliminated-by": "<span id='gameover-eliminated'>Eliminated by</span> ${player}",
             "you-win": "<span id='gameover-you-win'>You Win!</span>",
             "restart":{
-                "press":"Press \"R\" To Restart",
-                "click":"Click Here To Restart"
+                "press": "Press \"R\" to Restart",
+                "click": "Click Here to Restart"
             },
             "messages": {
                 "introductions": {
@@ -293,12 +294,12 @@
                     "2": "You died.",
                     "3": "You are dead.",
                     "4": "You lose.",
-                    "5": "Your Hearth Stop.",
+                    "5": "Your heart stopped.",
                     "6": "You were turned inside out",
                     "7": "You were taken apart.",
                     "8": "You suffered brain death.",
-                    "9": "You Dont Exist More",
-                    "10": "You’re sleeping with the fishes."
+                    "9": "You don't exist anymore.",
+                    "10": "You're sleeping with the fishes."
                 },
                 "status": {
                     "kills": "You got ${kills} kills.",
@@ -307,10 +308,10 @@
                 },
                 "hints": {
                     "quickswitch": {
-                        "0": "Have you heard about quickswitch?",
-                        "1": "Quickswitch removes your recoil.",
+                        "0": "Have you heard about quickswitching?",
+                        "1": "Quickswitching removes your recoil.",
                         "2": "Just switch to another weapon after shooting.",
-                        "3": "Quickswitch only works with single-shot weapons...",
+                        "3": "Quickswitching only works with single-shot weapons...",
                         "4": "Weapons like snipers or shotguns."
                     },
                     "movement": {
@@ -388,7 +389,7 @@
                 "play-btn": "Play ${group_size}",
                 "group": "Group",
                 "label-files": "Files",
-                "editor":"Editor",
+                "editor": "Editor",
                 "replay": "Replay",
 
                 "mode-online": "Online",
@@ -435,7 +436,7 @@
                 "open-editor": "Open Editor",
                 "recent-projects": "Recent Projects",
                 "no-projects": "No recent projects.",
-                "drop-replay": "Click to choose a replay file",
+                "drop-replay": "Click to choose a replay file.",
                 "load-replay": "Load Replay",
                 "recent-replays": "Recent Replays",
                 "no-replays": "No recent replays."
@@ -446,7 +447,7 @@
                 "sounds": "Sounds",
                 "ui": "UI",
                 "keybinds": "Keybinds",
-                "file":"File",
+                "file": "File",
                 "debug": "Debug"
             },
             "loadout": {
@@ -470,48 +471,48 @@
                 "unload": "Unloading: ${text}"
             },
             "warnings":{
-                "initial":"<h1>Warning</h1>This game contains content that may be disturbing to some people:</br>Fictional and real illicit drugs.</br>Blood and violence.</br>Firearms and melee weapons.<h1>${version}</h1>This game is not yet complete.<br>This version is just a test.</br>Join our Discord to keep up with news and updates.</br>"
+                "initial": "<h1>Warning</h1>This game contains content that may be disturbing to some people:</br>Fictional and real illicit drugs.</br>Blood and violence.</br>Firearms and melee weapons.<h1>${version}</h1>This game is not yet complete.<br>This version is just a test.</br>Join our Discord to keep up with news and updates.</br>"
             }
         },
         "settings": {
             "game": {
                 "region": "Region",
                 "interpolation": "Interpolation",
-                "client_rot": "Client Side Rotation",
-                "tank_vehicle_control":"Tank Vehicle Control",
-                "friendly_fire": "Friendly Fire",
-                "ammo_outline": "Guns Outline As Ammo Type"
+                "client_rot": "Client-side rotation",
+                "tank_vehicle_control": "Tank vehicle controls",
+                "friendly_fire": "Friendly fire",
+                "ammo_outline": "Gun outlines colored by ammo type"
             },
             "graphics": {
-                "resolution": "Textures Quality",
+                "resolution": "Texture quality",
                 "shadows": "Shadows",
                 "perspective": "Perspective",
                 "particles": "Particles",
                 "lights": "Lights",
-                "post_proccess": "Post Proccess",
+                "post_proccess": "Post-processing",
                 "climate": "Climate",
                 "fullscreen": "Fullscreen"
             },
             "sounds": {
-                "master_volume": "Master Volume",
-                "music_volume": "Music Volume",
-                "ambient_volume": "Ambient Volume",
-                "gameplay_music": "Gameplay Music"
+                "master_volume": "Master volume",
+                "music_volume": "Music volume",
+                "ambient_volume": "Ambient volume",
+                "gameplay_music": "Gameplay music"
             },
             "ui": {
-                "primary_color": "Primary Color",
-                "secondary_color": "Secondary Color",
-                "tertiary_color": "Tertiary Color",
-                "positive_color": "Positive Color",
-                "negative_color": "Negative Color",
-                "special_color": "Special Color",
-                "translation": "Translation",
+                "primary_color": "Primary color",
+                "secondary_color": "Secondary color",
+                "tertiary_color": "Tertiary color",
+                "positive_color": "Positive color",
+                "negative_color": "Negative color",
+                "special_color": "Special color",
+                "translation": "Language",
                 "interactive": "Interactive UI",
                 "show_intro": "Show Intro"
             },
             "debug":{
-                "ping_emulation": "Ping Emulation",
-                "allow_alt_server": "Allow Alt Servers"
+                "ping_emulation": "Ping emulation",
+                "allow_alt_server": "Allow alternative servers"
             }
         },
         "keybinds": {
@@ -523,7 +524,7 @@
             "alt_fire": "Fire Alt/Use Alt",
             "emote_wheel": "Emote Wheel",
             "message": "Message",
-            "comunication_mode": "Comunication Mode",
+            "communication_mode": "Communication Mode",
             "reload": "Reload",
             "interact": "Interact",
             "cancel": "Cancel",
@@ -562,22 +563,22 @@
                 "hair_tint": "Hair Color",
                 "hair_type": "Hair Type",
                 "body_tint": "Body Color",
-                "female": "Is Female",
+                "female": "Is Female?",
                 "shirt": "Shirt",
                 "legs": "Legs",
                 "shoes": "Shoes"
             },
             "emotes":{
-                "left":"Left",
-                "right":"Right",
-                "bottom":"Bottom",
-                "top":"Top",
+                "left": "Left",
+                "right": "Right",
+                "bottom": "Bottom",
+                "top": "Top",
 
-                "victory":"Victory",
-                "death":"Death"
+                "victory": "Victory",
+                "death": "Death"
             },
             "wrapping": {
-                "weapons":"Weapons"
+                "weapons": "Weapons"
             }
         },
         "region": {

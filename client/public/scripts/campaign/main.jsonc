@@ -1,7 +1,7 @@
 {
     "charpters":[
         {
-            "name":"Welcome To The Island",
+            "name":"Welcome to the Island",
             "levels":[
                 "levels/level1",
                 "levels/level2",

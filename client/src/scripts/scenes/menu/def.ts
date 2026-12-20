@@ -1007,7 +1007,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                                 //{name:"Espanhol",value:"es"},
                                 {name:"Brazilian Portuguese",value:"pt-br"},
                                 //{name:"Turkish",value:"tr"},
-                                {name:"Ak-47",value:"ak47"},
+                                {name:"AK-47",value:"ak47"},
                             ],
                         },
 //#if defined(is_desktop_port)
@@ -1094,7 +1094,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                 "file":{
                     generate(p){
                         p.innerHTML=`
-<h1 class="text-span-base">Settings Save</h1>
+<h1 class="span-text-base">Settings Data</h1>
 <button class="btn-blue" id="btn-export-save">Export</button>
 <button class="btn-blue" id="btn-import-save">Import</button>
 <button class="btn-blue" id="btn-reset-save">Reset</button>

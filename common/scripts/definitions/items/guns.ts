@@ -546,7 +546,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.pistol("taurustx","l15",{
-            name:"Taurus-TX 22",
+            name:"Taurus TX 22",
             fire_delay:0.3,
             fire_mode:FireMode.Burst,
             burst:{
@@ -596,7 +596,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.pistol("tec22","l15",{
-            name:"Tec22",
+            name:"TEC-22",
             fire_delay:0.05,
             rank:ItemRank.C,
             fire_mode:FireMode.Auto,
@@ -638,7 +638,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.pistol("colt1873","c22",{
-            name:"Colt-1873",
+            name:"Colt 1873",
             fire_delay:0.3,
             switch_delay:0.2,
             fire_mode:FireMode.Single,
@@ -695,7 +695,7 @@ export function Guns_Default_Init():GunDef[]{
             }
         }),
         guns_factory.pistol("desert_eagle","p61",{
-            name:"Desert-Eagle",
+            name:"Desert Eagle",
             fire_delay:0.25,
             fire_mode:FireMode.Single,
             rank:ItemRank.A,
@@ -744,7 +744,7 @@ export function Guns_Default_Init():GunDef[]{
             }
         }),
         guns_factory.pistol("pfeifer_zeliska","p85",{
-            name:"Pfeifer-Zeliska",
+            name:"Pfeifer Zeliska",
             rank:ItemRank.S,
 
             fire_delay:1.6,
@@ -892,7 +892,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.assault("m16_gl","c45",{
-            name:"M16-GL",
+            name:"M16 & M203",
             fire_delay:0.08,
             spread:8,
             rank:ItemRank.Developer,
@@ -1031,7 +1031,7 @@ export function Guns_Default_Init():GunDef[]{
         //                   SMG                   //
         /////////////////////////////////////////////
         guns_factory.smg("micro_uzi","l19",true,{
-            name:"Micro-Uzi",
+            name:"Micro Uzi",
             rank:ItemRank.D,
             fire_delay:0.035,
             spread:10,
@@ -1100,7 +1100,7 @@ export function Guns_Default_Init():GunDef[]{
         //                 SNIPERS                 //
         /////////////////////////////////////////////
         guns_factory.sniper("kar98k","c51",{
-            name:"Kar98-K",
+            name:"Kar98k",
             fire_delay:1.6,
             spread:0.4,
 
@@ -1232,7 +1232,7 @@ export function Guns_Default_Init():GunDef[]{
             }
         }),
         guns_factory.sniper("rifle_cbc","l15",{
-            name:"Rifle-CBC",
+            name:"CBC Rifle",
             fire_delay:0.9,
             spread:2,
             idle_spread:0.75,
@@ -1322,7 +1322,7 @@ export function Guns_Default_Init():GunDef[]{
             }
         }),
         guns_factory.shotgun("spas12","p76",{
-            name:"Spas12",
+            name:"SPAS-12",
             rank:ItemRank.B,
 
             fire_delay:1,
@@ -1382,7 +1382,7 @@ export function Guns_Default_Init():GunDef[]{
         //                   DMR                   //
         /////////////////////////////////////////////
         guns_factory.dmr("m110a2","c51",{
-            name:"M110 A2",
+            name:"M110A2",
             fire_delay:0.25,
             spread:2.5,
             ammo_spawn:{
@@ -1445,7 +1445,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.dmr("m1_garand","c51",{
-            name:"M1-Garand",
+            name:"M1 Garand",
             fire_delay:0.31,
             spread:3,
 
@@ -1583,7 +1583,7 @@ export function Guns_Default_Init():GunDef[]{
             },
         }),
         guns_factory.lmg("xm556","c45",{
-            name:"XM556-Minigun",
+            name:"XM556",
 
             fire_delay:0.045,
             switch_delay:1,
@@ -1709,7 +1709,7 @@ export function Guns_Default_Init():GunDef[]{
         },
         {
             id_string:"m2_2",
-            name:"M2-2",
+            name:"M2",
             class:GunClasses.Miscellaneous,
             rank:ItemRank.A,
 

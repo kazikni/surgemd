@@ -180,15 +180,15 @@ export const game_version="Beta-1.0"
 
 export const FinalCredits=[
     {
-        role: "Created By",
+        role: "Created by",
         users: "Kazikni / Hugo Mendonça Santana"
     },
     {
-        role: "Programmed By",
+        role: "Programmed by",
         users: "@kazikni"
     },
     {
-        role: "Game Designs / Graphics",
+        role: "Game Design / Graphics",
         users: [
             "@kazikni",
             "@cheerfulbull_29688",
@@ -216,7 +216,7 @@ export const FinalCredits=[
             "@teardwop",
             "Surviv.io",
             "Suroi.io",
-            "Free Sounds On Net",
+            "Free Sounds on the web",
             "Half-Life",
             "Postal 2",
             "Fortnite"
@@ -230,12 +230,12 @@ export const FinalCredits=[
             "@rivals2444",
             "Wreckfest",
             "Super Chicken Jumper",
-            "I Wanna Be The Guy",
-            "Various YouTube Music",
+            "I Wanna Be the Guy",
+            "Various YouTube music",
             "NoCopyrightSounds",
             "Hotline Miami 2",
             "Five Nights at Freddy's",
-            "StickFight The Game"
+            "StickFight the Game"
         ]
     },
 
@@ -282,7 +282,7 @@ export const FinalCredits=[
     {
         role: "Special Thanks",
         users: [
-            "Surviv.io creators",
+            "Justin Kim and Nick Clark",
             "@hasanger",
             "@1092384",
             "@sloistice",
@@ -290,7 +290,7 @@ export const FinalCredits=[
             "@leia_uwu",
             "@guiz3rabrr2466._24385",
             "@jgpow",
-            "Everyone Who Played",
+            "Everyone who played",
         ]
     }
 ]

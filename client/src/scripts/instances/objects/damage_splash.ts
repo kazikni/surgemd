@@ -49,10 +49,10 @@ export class DamageSplash extends GameObject{
 
         const s=((random.float(1.5,2)/this.scene.camera.zoom)*(args.critical?1.5:1))
         this.app.clock.add_tween({
-            duration: 0.4,
+            duration: 1,
             target: this.sprite.scale,
             to: v2.random(s,s),
-            ease:ease.elasticOut
+            ease:ease.elasticOut2
         })
 
         this.app.clock.add_tween({

@@ -53,7 +53,6 @@ export class Room {
     happening=false
     host?:RoomPlayer
     host_ready=false
-    ice:RTCIceServer[]=[{urls:"stun:stun.l.google.com:19302"}]
 
     constructor(public manager:RoomsManager){}
     get leader(){
@@ -103,7 +102,7 @@ export class Room {
         this.happening=true
         this.host=this.leader
         this.host_ready=false
-        this.host.send({type:"start",config,ice:this.ice})
+        this.host.send({type:"start",config,ice:this.manager.api.config.game.ice})
         this.send_snapshot()
     }
     end(){
@@ -116,7 +115,7 @@ export class Room {
     }
     join_host(player:RoomPlayer){
         if(!this.happening||!this.host_ready||player===this.host)return
-        player.send({type:"join_host",ice:this.ice})
+        player.send({type:"join_host",ice:this.manager.api.config.game.ice})
     }
     on_message(player:RoomPlayer,msg:any){
         switch(msg.type){

@@ -68,6 +68,7 @@ export interface ApiServerConfig{
     users?: Record<string,ApiUserDefinition>
     game:{
         regions:string[]
+        ice:RTCIceServer[]
         play_options:GamePlayOption[]
         play_time?:PlayTimeConfig
     }
@@ -138,6 +139,7 @@ export function ZeroApiServerConfig():ApiServerConfig{
         },
         game:{
             regions:[],
+            ice:[],
             play_options:[],
         }
     }

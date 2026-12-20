@@ -34,7 +34,7 @@ export const sources={
         "/assets/img/menu/loading_screens/normal.png",
         "/assets/img/menu/loading_screens/tundra.png",
         "/assets/img/menu/loading_screens/paper.png",
-        "/assets/img/menu/loading_screens/nick_florest.png"
+        "/assets/img/menu/loading_screens/forest.png"
     ] as string[],
 }
 

@@ -4,14 +4,7 @@
         "location": "Debug Single Building Island",
         "description": "Debug",
         "size":"medium",
-        "difficulty":"easy"
-    },
-    "mode":{
-        "mode":"debug",
-        "settings":{
-            "map":{
-                "def":"single_building"
-            }
-        }
+        "difficulty":"easy",
+        "playable":true
     }
 }

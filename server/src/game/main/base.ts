@@ -15,6 +15,7 @@ export interface AmbientManager{
 export type SimApplication={
     definitions:GameDefinition
     fs:FileManager
+    globals:Record<string,any>
 }&AbstractApplication
 
 export type SimulatedScene={

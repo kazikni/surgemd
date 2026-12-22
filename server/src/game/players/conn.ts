@@ -9,6 +9,8 @@ import { type ServerGELO, type ServerObject } from "../main/scene.ts";
 import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
 import { type Player } from "./players.ts";
 import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
+import { type SI_Level } from "../instances/gelo/mode/level.ts";
+import { cutscene_end_signal } from "common/scripts/net/level.ts";
 
 export const PlayerViewSize=v2(12,7)
 
@@ -226,6 +228,9 @@ export class NetPlayerManager{
         })
         client.on(finish_action_signal,()=>{
             if(conn.player)game.sim.mode.finish_action(conn.player)
+        })
+        client.on(cutscene_end_signal,()=>{
+            (game.sim.gelo.name_id["level"] as SI_Level|undefined)?.end_cutscene()
         })
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(conn.human)console.log(`[GAME-${game.id}] ${conn.human.name} Disconnected`)

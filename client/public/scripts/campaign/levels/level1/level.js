@@ -1,19 +1,19 @@
-return (class extends LevelPlayerScript{
-    async initialize_mode(){
-        await this.game.auto_init({
-            mode:"normal",
-            settings:{
-                map:{
-                    def:NormalMap/*{
-                        ...NormalMap,
-                        loot_tables:{...LootTables,...SimpleLootTables}
-                    }*/
-                },
-                events:[]
+return {
+    methods:{
+        initialize_mode(){
+            return {
+                mode:"battle_royale",
+                settings:{}
             }
-        })
-    }
-    on_start(){
+        }
+    },
+    events:{
+        async [level_events.begin](){
+            this.cutscene=await this.load_json("cutscenes/begin.jsonc")
+            this.character=await this.load_character({path:"../../characters/nick.jsonc"})
+        },
+        [level_events.start](){
+            /*
         this.game.modeManager.add_enemies([
             {
                 "def": {
@@ -296,26 +296,17 @@ return (class extends LevelPlayerScript{
                 "count": 70
             }
         ])
-    }
-    on_spawn_player(player){
-        player.set_preset(this.preset)
-    }
-    async on_begin(){
-        this.cutscene=await this.load_json("cutscenes/begin.jsonc")
-        this.preset=await this.level.load_character({"path": "../../characters/nick.jsonc"})
-    }
-    async on_before(start_with_intro){
-        const cutscene=[
-        ]
-        if(start_with_intro){
-            cutscene.push(
-                //...this.cutscene,
+            */
+        },
+        async [level_events.spawn_player](player,human,first){
+            if(this.character)this.apply_character(human,this.character)
+            if(!first)return
+            await this.show_cutscene([
                 {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/normal.png"},
                 {type:CutsceneCommandType.WaitInput},
-                {type:CutsceneCommandType.SetFrame}
-            )
+                {type:CutsceneCommandType.SetFrame},
+                ...this.make_level_intro(),
+            ])
         }
-        cutscene.push(...this.make_level_intro(),)
-        await this.show_cutscene(cutscene)
     }
-})
+}

@@ -2,12 +2,14 @@ import { AbstractApplication, ClientsManager, FetchFileManager, type FileManager
 import { type GameDataBase, type ServerGameApplication } from "common/engine/server/server.ts";
 import { type GameConfig } from "common/scripts/config/config.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts";
-import { type SimApplication } from "./base.ts";
+import { GELONet, type SimApplication } from "./base.ts";
 import { mode_events } from "../modes/mode_manager.ts";
 import { setup_game_scene } from "../modes/modes.ts";
 import { simulation_defs, SimulationDefs, SimulationScene } from "./scene.ts";
 import { NetPlayerManager } from "../players/conn.ts";
 import { components } from "./components.ts";
+import {globals} from "common/scripts/scripts.ts"
+import { level_events } from "../instances/gelo/mode/level.ts";
 
 export interface GameData extends GameDataBase{
     initialized:boolean
@@ -44,6 +46,13 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
     initialized:boolean=false
     private net_timer:number=0
     private last_data:string=""
+
+
+    globals:Record<string,any>={
+        ...globals,
+        level_events,
+        GELONet
+    }
 
     players:NetPlayerManager=new NetPlayerManager(this)
     handle_connection=this.players.connect.bind(this.players)

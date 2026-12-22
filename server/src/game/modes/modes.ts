@@ -20,16 +20,15 @@ export async function setup_game_scene(scene:SimulatedScene,config:GameConfig):P
     let level:SI_Level|undefined
     if(config.level){
         level=scene.make_gelo("level") as SI_Level
-        await level.load(scene.app.fs,config.level)
         scene.gelo.registry(level)
-        config=level.get_config(config)
+        await level.load(scene.app.fs,config.level)
+        config=await level.get_config(config)
     }
 
     const Mode=get_game_mode(config.mode)
     const mode=new Mode(config.settings??{})
-    if(level){
-        await level.init(mode)
-    }
+    level?.init(mode)
     await mode.init(scene)
+    await level?.begin()
     return mode
 }

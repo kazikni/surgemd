@@ -6,9 +6,5 @@
         "size":"medium",
         "difficulty":"easy",
         "playable":true
-    },
-    "mode":{
-        "mode":"debug",
-        "settings":{}
     }
 }

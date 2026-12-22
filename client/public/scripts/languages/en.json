@@ -268,6 +268,7 @@
         },
         "gameover": {
             "you-died": "You died",
+            "return":"Return To Menu",
             "restart": {
                 "click": "Click Here To Restart",
                 "press": "Press \"R\" to Restart"

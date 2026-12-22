@@ -41,6 +41,7 @@ export class GameOverUI extends UIModule<Application>{
         this.menu_btn.onclick=()=>{
             this.hide()
             this.scene.close()
+            this.app.scene=this.app.menu_scene
         }
         this.restart.onclick=()=>{
             this.hide()
@@ -71,7 +72,7 @@ export class GameOverUI extends UIModule<Application>{
             })
         }else this.message.innerHTML=tr.get("gameover.you-died")
 
-        this.menu_btn.textContent=tr.get("gameover.actions.exit")
+        this.menu_btn.textContent=tr.get("gameover.return")
         HideElement(this.root.parent)
         ShowElement(this.classic)
     }

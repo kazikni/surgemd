@@ -62,6 +62,14 @@ export class Loot extends GameObject{
     override can_interact(user:Human):boolean{
         return !this.destroyed&&this.loot_data!==undefined&&this.loot_data.count>0&&user.collider.colliding_with(this.collider)
     }
+    override interaction_message():string{
+        if(!this.loot_data)return ""
+        const item=this.loot_data.item
+        return this.app.translation.get("interact.loot",{
+            source:this.app.translation.get(item.tname??`items.${item.id_string}`,{},item.name??item.id_string),
+            count:this.loot_data.count>1?` (${this.loot_data.count})`:"",
+        })
+    }
     set_loot_data(data:LootData){
         this.loot_data=data
         this.base_collider=new CircleCollider2D(v2(0,0),GameConstants.loot.main_radius[data.item.item_type!]??0.5)

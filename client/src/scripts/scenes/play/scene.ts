@@ -19,6 +19,7 @@ import { BottomLeftModule } from "../../ui/player/bottom_left_container.ts";
 import { MobileUI } from "../../ui/mobile.ts";
 import { EmoteWheelUI } from "../../ui/player/emote_wheel.ts";
 import { GameOverUI } from "../../ui/game_over.ts";
+import { InformationBoxUI } from "../../ui/information_box.ts";
 import { FinishAction, finish_action_signal, type GameoverPacket } from "common/scripts/net/gameover_packet.ts";
 import { is_mobile } from "../../main/config.ts";
 
@@ -77,6 +78,7 @@ export class PlayScene extends GameScene {
     mobile_ui?:MobileUI
     emote_wheel!:EmoteWheelUI
     game_over!:GameOverUI
+    information_box!:InformationBoxUI
     gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
@@ -98,6 +100,8 @@ export class PlayScene extends GameScene {
         this.ui.add(this.additional_info)
         this.game_over=new GameOverUI(this)
         this.ui.add(this.game_over)
+        this.information_box=new InformationBoxUI(this)
+        this.ui.add(this.information_box)
         if(is_mobile)this.mobile_ui=new MobileUI()
         this.emote_wheel=new EmoteWheelUI()
         this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]

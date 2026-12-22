@@ -216,6 +216,25 @@
 
     text-align: center;
 }
+#information-interaction{
+    display: flex;
+    align-items: center;
+    gap: 0.5vw;
+    .information-key{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.6em;
+        height: 1.6em;
+        padding: 0 0.35em;
+        box-sizing: border-box;
+        border: 0.12em solid var(--ui-theme-primary);
+        border-bottom-width: 0.25em;
+        border-radius: 0.25em;
+        background: color-mix(in srgb,var(--ui-theme-secondary) 85%, #0000);
+        line-height: 1;
+    }
+}
 #information-killbox{
     p{
         color: var(--ui-theme-primary);

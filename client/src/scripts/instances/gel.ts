@@ -11,6 +11,7 @@ export class GameObject extends ClientSceneObject2D{
     can_interact(_user:Human):boolean{
         return false
     }
+    interaction_message():string{return ""}
 }
 export class GameGELO extends BaseGELO implements SceneGELO{
     declare app: Application

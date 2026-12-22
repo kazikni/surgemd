@@ -1,5 +1,5 @@
 import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
-import { HideElement, InputActionEvent, InputEventType } from "common/engine/web.ts";
+import { InputActionEvent, InputEventType } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
 import { type Human } from "./human.ts";
 import { type PlayScene } from "../../../scenes/play/scene.ts";
@@ -250,7 +250,10 @@ export const active_human:GELComponent<ActiveHuman>={
         release_active(){
             if(!this.active?.appended)return
             this.active.appended=false
-            this.active.interaction=undefined
+            if(this.active.interaction){
+                this.active.interaction=undefined
+                this.scene.ui.signal("interaction",undefined)
+            }
             this.active.fire=false
             this.active.fire_alt=false
             for(const t of this.active.below)t.set_below(false)

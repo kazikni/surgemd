@@ -257,6 +257,10 @@
                     "close": "Close door"
                 },
                 "scalable": "Climb",
+                "playaudio": "Play ${obstacle}",
+                "press": "Press ${obstacle}",
+                "pickup": "Pick up ${obstacle}",
+                "use": "Use ${obstacle}",
                 "transform-into": {
                     "airdrop_locked": "Unlock airdrop"
                 }

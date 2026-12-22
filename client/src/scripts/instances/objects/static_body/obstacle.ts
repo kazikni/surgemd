@@ -3,7 +3,7 @@ import { Container2D, Shadow2D, Sprite2D } from "common/engine/web.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { object_instance_type, zIndexes } from "common/scripts/others/constants.ts";
 import { StaticBody } from "./static_body.ts";
-import { obstacle_behaviors } from "./behaviors.ts";
+import { type DoorObstacle, obstacle_behaviors } from "./behaviors.ts";
 import { type Human } from "../human/human.ts";
 
 export function obstacle_rad(o:Obstacle){
@@ -69,6 +69,30 @@ export class Obstacle extends StaticBody{
         if(this.destroyed||this.health?.dead)return false
         if(!this.interactable&&!(this.def.interactDestroy&&this.health))return false
         return new CircleCollider2D(user.position,user.interaction_radius).colliding_with(this.collider)
+    }
+    override interaction_message():string{
+        const tr=this.app.translation
+        const obstacle=tr.get(this.def.tname??`objects.${this.def.id_string}`,{},this.def.name??this.def.id_string)
+        const b=this.def.expanded_behavior
+        if(!b||!this.interactable)return this.def.interactDestroy&&this.health&&!this.health.dead?tr.get("interact.obstacles.break",{obstacle}):""
+        switch(b.type){
+            case 0:{
+                const open=(this as unknown as DoorObstacle).door?.open??0
+                if(open!==0&&b.cant_close)return ""
+                return tr.get(`interact.obstacles.door.${open===0?"open":"close"}`,{obstacle})
+            }
+            case 1:
+                return tr.get("interact.obstacles.playaudio",{obstacle})
+            case 2:
+                return tr.get("interact.obstacles.scalable",{obstacle})
+            case 3:
+                return tr.get(`interact.obstacles.transform-into.${this.def.id_string}`,{obstacle},tr.get("interact.obstacles.use",{obstacle}))
+            case 4:
+                return tr.get("interact.obstacles.press",{obstacle})
+            case 5:
+                return tr.get("interact.obstacles.pickup",{obstacle})
+        }
+        return ""
     }
     can_below(col:Collider2D):boolean{
         return this.def.below!==undefined&&!this.health?.dead&&col.colliding_with(this.below_collider??this.collider)

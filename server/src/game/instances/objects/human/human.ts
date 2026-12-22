@@ -539,9 +539,10 @@ export class Human extends MovingBody implements InventoryOwner{
     }
     die(params:DamageParams){
         if(this.dead)return
+        if(this.last_damage_by?.dead)this.last_damage_by=undefined
+        if(this.knocked_by)this.knocked_by=undefined
 
         this.killed_by=params.owner??(this.knocked_by)??this.last_damage_by
-        
 
         //if(this.knocked_by&&(!params.owner||params.owner.id===this.id))params.owner=this.knocked_by
         this.dead=true

@@ -41,6 +41,19 @@ export function Instances_Default_Init():InstanceDef[]{
             }
         },
         {
+            id_string:"general_info",
+            client:{
+                components:[
+                    "cc_general_info",
+                ]
+            },
+            server:{
+                components:[
+                    "si_general_info",
+                ]
+            }
+        },
+        {
             id_string:"deadzone",
             client:{
                 components:[

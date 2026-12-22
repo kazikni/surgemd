@@ -33,7 +33,6 @@ export interface VisiblePlayerInstance{
 export type CC_PlayerInfo=GameGELO&{
     players:Map<number,VisiblePlayerInstance>
 
-    zones:MapZone[]
     minimap_layer:MinimapLayer
 
     pings:PingInstance[]
@@ -46,9 +45,9 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
     id_string:"cc_player_info",
     events:{
         [gel_events.bind]:function(){
-            this.zones=[]
+            this.name_id="player_info"
             this.minimap_layer={
-                zIndex:20,
+                zIndex:3,
                 draw:(ctx,ui)=>this.draw_minimap(ctx,ui)
             }
 
@@ -57,10 +56,10 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
             this.players=new Map()
         },
         [gel_events.registry](){
-            this.scene.additional_info?.add_layer(this.minimap_layer)
+            this.scene.ui?.additional_info?.add_layer(this.minimap_layer)
         },
         [gel_events.unregistry](){
-            this.scene.additional_info?.remove_layer(this.minimap_layer)
+            this.scene.ui?.additional_info?.remove_layer(this.minimap_layer)
             for(const p of this.pings){
                 p.sprite?.destroy?.()
             }
@@ -86,7 +85,7 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
             }
         },
         [gel_events.net_decode](stream:Stream){
-            const [has_pings,has_zones,has_players]=stream.read_boolean_group()
+            const [has_pings,has_players]=stream.read_boolean_group()
             if(has_pings){
                 stream.read_array(()=>{
                     const def=this.app.definitions.pings.getFromNumber(stream.read_uint16())
@@ -132,18 +131,6 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                     this.pings.push(instance)
                 })
             }
-            if(has_zones){
-                this.zones=stream.read_array(()=>{
-                    const [has_icon]=stream.read_boolean_group()
-                    return {
-                        id:stream.read_id(),
-                        position:stream.read_pos2(),
-                        radius:stream.read_float32(),
-                        color:stream.read_uint32(),
-                        icon:has_icon?stream.read_string():undefined
-                    }
-                })
-            }
             const alive=new Set<number>()
             if(has_players){
                 stream.read_array(()=>{
@@ -167,21 +154,6 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
     },
     methods:{
         draw_minimap(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI){
-            for(const z of this.zones){
-                const color=ColorM.number2hex(z.color)
-                ctx.beginPath()
-                ctx.arc(z.position.x,z.position.y,z.radius,0,Math.PI*2)
-                ctx.fillStyle=color+"99"
-                ctx.strokeStyle=color
-                ctx.lineWidth=0.6*ui.unit
-                ctx.fill()
-                ctx.stroke()
-                if(!z.icon)continue
-                const img=this.scene.additional_info!.get_icon(z.icon,0xffffff)
-                if(!img)continue
-                const size=5*ui.unit
-                ctx.drawImage(img,z.position.x-size/2,z.position.y-size/2,size,size)
-            }
             for(const p of this.pings){
                 if(p.pulse<100){
                     ctx.globalAlpha=1-p.pulse/100
@@ -192,14 +164,14 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                     ctx.stroke()
                     ctx.globalAlpha=1
                 }
-                const img=this.scene.additional_info!.get_icon(p.def.id_string,p.color)
+                const img=this.scene.ui!.additional_info!.get_icon(p.def.id_string,p.color)
                 if(!img)continue
                 const size=5*ui.unit
                 ctx.drawImage(img,p.position.x-size/2,p.position.y-size/2,size,size)
             }
             for(const p of this.players.values()){
                 const icon=p.dead?"dead":p.knocked?"downed":p.icon
-                const img=this.scene.additional_info!.get_icon(icon,p.color)
+                const img=this.scene.ui!.additional_info!.get_icon(icon,p.color)
                 if(!img)continue
                 const scale=0.1*p.icon_scale*ui.unit
                 const w=img.naturalWidth*scale

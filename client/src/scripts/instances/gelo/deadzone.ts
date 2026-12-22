@@ -46,6 +46,7 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
 
     events: {
         [gel_events.bind]: function () {
+            this.name_id="deadzone"
             this.state=DeadzoneState.Deenabled
             this.position=v2.zero()
             this.radius=100
@@ -114,18 +115,18 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.sprite.initialize(this.scene.camera.ctx)
             this.scene.camera.add_object(this.sprite)
 
-            this.ambience_controller = this.app.sounds.create_controller("ambient",`gelo_${this.id}`)
+            this.ambience_controller = this.app.sounds.create_controller("ambient",`gelo_${this.net_id}`)
             this.ambience_sound = this.app.resources.get_sound("deadzone_ambience")
 
             this.set_current(DeadzoneState.Deenabled, v2(0, 0), 10)
-            this.scene.additional_info?.add_layer(this.minimap_layer)
-            this.scene.additional_info?.add_item("top",this.info.element,10)
+            this.scene.ui?.additional_info?.add_layer(this.minimap_layer)
+            this.scene.ui?.additional_info?.add_item("top",this.info.element,10)
         },
         [gel_events.unregistry]: function () {
             this.sprite.destroy()
             this.ambience_controller.destroyed = true
-            this.scene.additional_info?.remove_layer(this.minimap_layer)
-            this.scene.additional_info?.remove_item(this.info.element)
+            this.scene.ui?.additional_info?.remove_layer(this.minimap_layer)
+            this.scene.ui?.additional_info?.remove_item(this.info.element)
         },
         [gel_events.net_decode](stream:Stream){
             const state=stream.read_uint8() as DeadzoneState

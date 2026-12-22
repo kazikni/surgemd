@@ -3,7 +3,7 @@ import { BaseGELO, SceneGELO } from "common/engine/core.ts"
 import { type Application } from "../main/app.ts"
 import { type CC_GameMap } from "./gelo/map.ts"
 import { type Human } from "./objects/human/human.ts"
-import { type AdditionalInfoUI } from "../ui/additional_info.ts"
+import { type GameSceneUI } from "../ui/manager.ts";
 
 export class GameObject extends ClientSceneObject2D{
     declare app:Application
@@ -20,10 +20,11 @@ export class GameGELO extends BaseGELO implements SceneGELO{
 export class GameScene extends ClientScene2D<GameObject,GameGELO> {
     declare app:Application
     map!:CC_GameMap
-    additional_info?:AdditionalInfoUI
     global_interpolation?:number
     ntps:number=32
     can_act:boolean=true
+    ui?:GameSceneUI
+
     communication_mode:boolean=false
     get_reverb(layer:number):ReverbSend[]|undefined{return}
 }

@@ -287,7 +287,9 @@ export class BaseGEL{
 }
 
 export class BaseGELO extends BaseGEL{
-    id!:string|number
+    net_id!:number
+    name_id?:string
+
     instance_type:number=0
 
     net_type:string|number=0
@@ -296,7 +298,8 @@ export class BaseGELO extends BaseGEL{
     net_cache:boolean=true
 }
 export class GELOManager<GELO extends BaseGELO=BaseGELO>{
-    content:Record<string|number,GELO>={}
+    name_id:Partial<Record<string,GELO>>={}
+    net_id:Record<number,GELO>={}
 
     registry_gelo_cb?:(gelo:GELO)=>void
 
@@ -307,28 +310,26 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
         let ret=0
         do {
             ret = random.id()
-        } while (this.content[ret]||ret===0)
+        } while (this.net_id[ret]||ret===0)
         return ret
     }
-    registry(gelo:GELO,id?:string|number){
+    registry(gelo:GELO,id?:number){
         if(id===undefined)id=this.generate_object_id()
-        this.content[id]=gelo
-        gelo.id=id
+        this.net_id[id]=gelo
+        gelo.net_id=id
+        if(gelo.name_id!==undefined)this.name_id[gelo.name_id]=gelo
         this.registry_gelo_cb?.(gelo)
         gelo.emit_event(gel_events.registry)
         return gelo
     }
-    unregistry(id:string|number){
-        const gelo=this.content[id]
-        if(gelo){
-            gelo.emit_event(gel_events.unregistry)
-            delete this.content[id]
-        }
+    unregistry(gelo?:GELO){
+        if(!gelo||this.net_id[gelo.net_id]!==gelo)return
+        gelo.emit_event(gel_events.unregistry)
+        delete this.net_id[gelo.net_id]
+        if(gelo.name_id!==undefined)delete this.name_id[gelo.name_id]
     }
     clear(){
-        for(const k in this.content){
-            this.unregistry(k)
-        }
+        for(const k in this.net_id)this.unregistry(this.net_id[k])
     }
 
     net_encode_gelo(gelo: GELO, stream: Stream, full: boolean, args?: any) {
@@ -338,7 +339,7 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
 
         const start = stream.index
 
-        stream.write_any(gelo.id)
+        stream.write_id(gelo.net_id)
         stream.write_uint8(gelo.instance_type)
         stream.write_boolean_group(full)
 
@@ -363,10 +364,10 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
                 throw new Error(`Invalid GELO packet size: ${size}`)
             }
 
-            const id = stream.read_any() as string | number
+            const id = stream.read_id() as number
             tp = stream.read_uint8()
 
-            let gelo:GELO|undefined = this.content[id]
+            let gelo:GELO|undefined = this.net_id[id]
             if (!gelo) {
                 gelo = this.make_gelo_net_cb?.(tp)
                 if (!gelo) {
@@ -401,10 +402,10 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
         }
     }
 
-    net_encode_list(gelos:GELO[],stream:Stream,full:boolean){
+    net_encode_list(gelos:GELO[],stream:Stream,full:boolean,args?:any){
         stream.write_uint16(gelos.length)
         for(const g of gelos){
-            this.net_encode_gelo(g,stream,full)
+            this.net_encode_gelo(g,stream,full,args)
         }
     }
     net_proccess_list(stream:Stream){
@@ -415,14 +416,14 @@ export class GELOManager<GELO extends BaseGELO=BaseGELO>{
     }
 
     call_all(event:string|number,...args:any){
-        for(const g in this.content){
-            this.content[g].emit_event(event,...args)
+        for(const g in this.net_id){
+            this.net_id[g].emit_event(event,...args)
         }
     }
     tick(dt:number,net_update?:boolean){
-        for(const g in this.content){
-            this.content[g].emit_event(gel_events.tick,dt)
-            if(net_update)this.content[g].emit_event(gel_events.net_update,dt)
+        for(const g in this.net_id){
+            this.net_id[g].emit_event(gel_events.tick,dt)
+            if(net_update)this.net_id[g].emit_event(gel_events.net_update,dt)
         }
     }
 }
@@ -449,7 +450,7 @@ interface GELOEncoderCache<GELO extends BaseGELO>{
 }
 interface GELOEncoderGroup<GELO extends BaseGELO>{
     config:GELOEncoderGroupConfig<GELO>
-    known:Set<string|number>
+    known:Set<number>
     full?:GELOEncoderCache<GELO>
     part?:GELOEncoderCache<GELO>
 }
@@ -467,9 +468,15 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
     }
     members(type:string|number):GELO[]{
         const ret:GELO[]=[]
-        for(const k in this.manager.content){
-            const g=this.manager.content[k]
-            if(g.net_type===type)ret.push(g)
+        for(const k in this.manager.net_id){
+            const g=this.manager.net_id[k]
+            if(Array.isArray(g.net_type))for(const t of g.net_type){
+                if(t===type){
+                    ret.push(g)
+                    break
+                }
+            }
+            else if(g.net_type===type)ret.push(g)
         }
         return ret
     }
@@ -498,7 +505,7 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         const full=entry.full??false
         const gelos=this.gelos(entry.type,entry.args)
         const cache=group.config.cache===true&&entry.args===undefined&&gelos.every((g)=>g.net_cache)
-        const dirty=full?[]:gelos.map((g)=>g.net_dirty||g.net_dirty_full||!group.known.has(g.id))
+        const dirty=full?[]:gelos.map((g)=>g.net_dirty||g.net_dirty_full||!group.known.has(g.net_id))
         if(cache){
             const cached=full?group.full:group.part
             if(cached&&cached.gelos.length===gelos.length&&cached.gelos.every((g,i)=>g===gelos[i]&&(full||cached.dirty[i]===dirty[i])))return cached
@@ -510,7 +517,7 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         for(let i=0;i<gelos.length;i++){
             const g=gelos[i]
             if(!full&&!group.config.always&&!dirty[i])continue
-            this.manager.net_encode_gelo(g,buf,full||g.net_dirty_full||!group.known.has(g.id),entry.args)
+            this.manager.net_encode_gelo(g,buf,full||g.net_dirty_full||!group.known.has(g.net_id),entry.args,)
             count++
         }
         const data=buf.data.slice(0,buf.length)
@@ -518,10 +525,10 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         buf.clear()
         let deleted_count=0
         if(!full){
-            const members=new Set(this.members(entry.type).map((g)=>g.id))
+            const members=new Set(this.members(entry.type).map((g)=>g.net_id))
             for(const id of group.known){
                 if(members.has(id))continue
-                buf.write_any(id)
+                buf.write_id(id)
                 deleted_count++
             }
         }
@@ -536,7 +543,7 @@ export class GELOEncoder<GELO extends BaseGELO=BaseGELO>{
         for(const [t,group] of this.groups){
             if(type!==undefined&&t!==type)continue
             const members=this.members(t)
-            const ids=new Set(members.map((g)=>g.id))
+            const ids=new Set(members.map((g)=>g.net_id))
             let changed=group.config.always===true||ids.size!==group.known.size
             for(const id of ids)if(!group.known.has(id))changed=true
             for(const g of (args===undefined?members:this.gelos(t,args))){
@@ -559,6 +566,6 @@ export class GELODecoder<GELO extends BaseGELO=BaseGELO>{
         const count=stream.read_uint16()
         for(let i=0;i<count;i++)this.manager.net_proccess_gelo(stream)
         const deleted=stream.read_uint16()
-        for(let i=0;i<deleted;i++)this.manager.unregistry(stream.read_any() as string|number)
+        for(let i=0;i<deleted;i++)this.manager.unregistry(this.manager.net_id[stream.read_id()])
     }
 }

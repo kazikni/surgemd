@@ -50,7 +50,7 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
     override async generate_map():Promise<void>{
         const map=this.scene.make_gelo("gamemap") as SI_GameMap
         this.scene.map=map
-        this.scene.gelo.registry(map,"map")
+        this.scene.gelo.registry(map)
         const def=get_map_def(this.settings.map?.def??"debug")
         map.generate(def,this.settings.map?.seed)
 

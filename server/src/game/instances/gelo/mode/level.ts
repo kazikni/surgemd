@@ -29,6 +29,7 @@ export const si_level:ComponentDef<SI_Level>={
     id_string:"si_level",
     events:{
         [gel_events.bind](){
+            this.name_id="level"
             this.net_type=GELONet.General
         },
         [gel_events.net_encode](stream:Stream){

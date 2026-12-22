@@ -56,7 +56,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         this.deadzone=this.scene.make_gelo("deadzone") as SI_Deadzone
         this.deadzone.config={...DefaultDeadzone,...config}
         if(this.deadzone.config.stages)this.deadzone.stages=this.deadzone.config.stages
-        this.scene.gelo.registry(this.deadzone,"deadzone")
+        this.scene.gelo.registry(this.deadzone)
     }
 
     override can_join():boolean{
@@ -209,7 +209,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
     override async generate_map():Promise<void>{
         const map=this.scene.make_gelo("gamemap") as SI_GameMap
         this.scene.map=map
-        this.scene.gelo.registry(map,"map")
+        this.scene.gelo.registry(map)
         const def=get_map_def(this.settings.map?.def) as BRMapDef
         map.generate(def,this.settings.map?.seed)
 

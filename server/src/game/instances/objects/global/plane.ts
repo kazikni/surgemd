@@ -6,6 +6,7 @@ import { AirBody } from "./airbody.ts";
 import { SimObject } from "../../../main/base.ts";
 import { si_global_object } from "./base.ts";
 import { type Grenade } from "../projectile/grenade.ts";
+import { type SI_PlayerInfo } from "../../gelo/player_info.ts";
 export class Plane extends AirBody {
     override instance_type = object_instance_type.plane
 
@@ -45,7 +46,7 @@ export class Plane extends AirBody {
             switch (this.type) {
                 case 0:
                     this.scene.add_object(this.scene.make_object(object_instance_type.parachute),this.layer,undefined,{position:this.target_pos,obstacle:this.obstacle!})
-                    this.scene.map.player_info?.add_ping(this.app.definitions.pings.getFromString("ping_airdrop"),0xffffff,this.position)
+                    (this.scene.gelo.name_id["player_info"] as SI_PlayerInfo|undefined)?.add_ping(this.app.definitions.pings.getFromString("ping_airdrop"),0xffffff,this.position)
                     break
                 case 1: {
                     for(let c=0;c<this.count;c++){

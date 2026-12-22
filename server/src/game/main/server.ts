@@ -78,7 +78,7 @@ export class GameServer extends AbstractGameServer<GameData,GameConfig,GameServe
         super(factory,server,config,fs)
         this.clients_factory=clients_factory
         if(config.use_workers){
-            console.warn("[GAME-SERVER] use_workers ainda nao foi refeito na nova arquitetura. Usando containers locais.")
+            console.warn("[GAME-SERVER]")
         }
         if(config.authentication&&config.region){
             this.api_conn=new ApiConnection(this,config)
@@ -95,7 +95,7 @@ export class GameServer extends AbstractGameServer<GameData,GameConfig,GameServe
         for(const g of this.games.values()){
             if(
                 g.data&&g.data.running&&g.data.can_join&&
-                (!g.config||(g.config.mode===config?.mode&&g.config.level===config?.level&&deepEqual(g.config.settings,config.settings)))
+                (!g.config||(g.config.mode===config?.mode&&g.config.level===config?.level&&deepEqual(g.config.settings,config?.settings??{})))
             ){
                 return g
             }

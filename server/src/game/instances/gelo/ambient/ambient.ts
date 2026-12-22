@@ -1,4 +1,4 @@
-import { gel_events, GELComponent, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { gel_events, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { AmbientManager, GELONet, type SimulatedGELO } from "../../../main/base.ts";
 import { DefaultRain, SI_Rain } from "./rain.ts";

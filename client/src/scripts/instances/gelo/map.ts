@@ -61,6 +61,7 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
 
     events:{
         [gel_events.bind]:function(){
+            this.name_id="gamemap"
             this.terrain=new TerrainManager()
 
             this.grid_gfx=new Grid2D()
@@ -117,12 +118,12 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
         [gel_events.registry]:function(){
             this.scene.map=this
             this.scene.camera.add_object(this.grid_gfx)
-            this.scene.additional_info?.add_layer(this.minimap.layer)
+            this.scene.ui?.additional_info?.add_layer(this.minimap.layer)
         },
 
         [gel_events.unregistry]:function(){
             this.grid_gfx.destroy()
-            this.scene.additional_info?.remove_layer(this.minimap.layer)
+            this.scene.ui?.additional_info?.remove_layer(this.minimap.layer)
 
             for(const key in this.terrain_gfx){
                 this.terrain_gfx[key].destroy()

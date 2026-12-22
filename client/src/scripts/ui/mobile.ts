@@ -97,11 +97,11 @@ export class MobileUI extends HumanUIModule{
         this.btn_reload.addEventListener("pointerdown",()=>{this.reload=true})
         this.btn_emotes.addEventListener("pointerdown",(e)=>{
             e.stopPropagation()
-            const wheel=this.human?.scene.emote_wheel
+            const wheel=this.human?.scene.ui.emote_wheel
             if(wheel?.mode)wheel.close(false)
             else wheel?.open("touch")
         })
-        this.btn_toggle_map.addEventListener("pointerdown",()=>{this.human?.scene.additional_info?.toggle_fullscreen()})
+        this.btn_toggle_map.addEventListener("pointerdown",()=>{this.human?.scene.ui.additional_info.toggle_fullscreen()})
         this.load_icon(this.btn_interact,"/assets/img/menu/gui/buttons/interaction_button.svg")
         this.load_icon(this.btn_reload,"/assets/img/menu/gui/buttons/reload_button.svg")
         this.load_icon(this.btn_emotes,"/assets/img/menu/gui/emote_wheel.svg")
@@ -148,7 +148,7 @@ export class MobileUI extends HumanUIModule{
         if(this.aim_timer>0)this.aim_timer-=dt
         this.update_aim_line()
 
-        const fullscreen=this.human?.scene.additional_info?.fullscreen
+        const fullscreen=this.human?.scene.ui.additional_info.fullscreen
         if(fullscreen) ShowElement(this.btn_toggle_map)
         else HideElement(this.btn_toggle_map)
     }

@@ -119,6 +119,7 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         this.app=scene.app
         scene.mode=this
         this.on_init()
+        this.create_info()
         await this.generate_map()
         this.signals.emit(mode_events.map_generated,this.scene.map)
 
@@ -129,6 +130,12 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     }
     on_init(){}
     on_initialized(){}
+    create_info(){
+        for(const id of ["general_info","player_info"]){
+            const gelo=this.scene.make_gelo(id)
+            if(gelo)this.scene.gelo.registry(gelo)
+        }
+    }
 
     abstract generate_map():Promise<void>
 

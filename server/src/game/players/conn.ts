@@ -8,8 +8,9 @@ import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
 import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
 import { type Player } from "./players.ts";
+import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
 
-export const PlayerViewSize=v2(12,10)
+export const PlayerViewSize=v2(12,7)
 
 export abstract class PlayerConn{
     private static _next_id=1
@@ -55,12 +56,13 @@ export abstract class PlayerConn{
 
     on_input(p:InputPacket){
         if(!this.human||this.human.dead||this.spectating)return
+        const info=this.human.scene.gelo.name_id["player_info"] as SI_PlayerInfo|undefined
         for(let i=0;i<p.data.actions.length;i++){
             const a=p.data.actions[i]
             if(a.type===InputActionType.ping){
                 const def=this.human.app.definitions.pings.getFromNumberSafe(a.ping)
                 if(def&&def.allow_player&&this.ping_delay<=0){
-                    this.human.scene.map?.player_info?.add_ping(def,0xffff00,a.position,this)
+                    info?.add_ping(def,0xffff00,a.position,this)
                     this.ping_delay=0.5
                 }
                 p.data.actions.splice(i,1)

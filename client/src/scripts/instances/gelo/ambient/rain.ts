@@ -166,7 +166,7 @@ export const cc_rain:ComponentDef<CC_Rain>={
                     })
                 },
             })
-            this.ambience=this.app.sounds.create_controller("ambient",`gelo_${this.id}`)
+            this.ambience=this.app.sounds.create_controller("ambient",`gelo_${this.net_id}`)
         },
         [gel_events.unregistry](){
             this.rain_emitter.destroyed=true

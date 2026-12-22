@@ -1,4 +1,4 @@
-import { gel_events, GELComponent, Numeric, random, Stream } from "common/engine/core.ts";
+import { gel_events, Numeric, random, Stream } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { GELONet, SimulatedGELO } from "../../../main/base.ts";
 import { type SI_Ambient } from "./ambient.ts";

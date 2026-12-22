@@ -21,7 +21,7 @@ export async function setup_game_scene(scene:SimulatedScene,config:GameConfig):P
     if(config.level){
         level=scene.make_gelo("level") as SI_Level
         await level.load(scene.app.fs,config.level)
-        scene.gelo.registry(level,"level")
+        scene.gelo.registry(level)
         config=level.get_config(config)
     }
 

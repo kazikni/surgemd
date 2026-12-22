@@ -20,7 +20,7 @@ export const cc_ambient:ComponentDef<CC_Ambient>={
         },
         [gel_events.registry](){
             this.emitter=this.make_emitter()
-            this.ambience=this.app.sounds.create_controller("ambient",`gelo_${this.id}`)
+            this.ambience=this.app.sounds.create_controller("ambient",`gelo_${this.net_id}`)
             this.wind=v2(1,1)
         },
         [gel_events.unregistry](){

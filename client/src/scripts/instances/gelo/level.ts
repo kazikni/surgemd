@@ -11,6 +11,7 @@ export const cc_level:ComponentDef<CC_Level>={
     id_string:"cc_level",
     events:{
         [gel_events.bind](){
+            this.name_id="level"
             this.path=""
         },
         [gel_events.net_decode](stream:Stream){

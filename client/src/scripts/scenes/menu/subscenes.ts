@@ -158,7 +158,7 @@ export class MenuLoadoutScene extends MenuSubScene{
         this.game.init(this.app.menu.app)
         this.game.map=new GameGELO() as CC_GameMap
         this.game.map.add_component(cc_gamemap)
-        this.game.gelo.registry(this.game.map,"map")
+        this.game.gelo.registry(this.game.map)
 
         //const random=new SeededRandom(0)
         this.game.map.set_map({

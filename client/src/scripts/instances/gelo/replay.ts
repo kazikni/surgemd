@@ -24,6 +24,7 @@ export class ReplayRecorder extends GameGELO{
 
     constructor(){
         super()
+        this.name_id="recorder"
         this.son(gel_events.registry,"on_registry")
         this.son(gel_events.unregistry,"on_unregistry")
     }
@@ -166,8 +167,9 @@ export class ReplayWatcher extends GameGELO{
         s.active_id=undefined
         s.objects.clear()
         s.particles.clear()
-        for(const id of Object.keys(s.gelo.content)){
-            if(s.gelo.content[id]!==this)s.gelo.unregistry(id)
+        for(const id in s.gelo.net_id){
+            const gelo=s.gelo.net_id[id]
+            if(gelo!==this)s.gelo.unregistry(gelo)
         }
         s.packets_queue.length=0
         this.index=0

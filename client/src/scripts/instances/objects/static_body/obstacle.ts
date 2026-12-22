@@ -86,7 +86,7 @@ export class Obstacle extends StaticBody{
             case 2:
                 return tr.get("interact.obstacles.scalable",{obstacle})
             case 3:
-                return tr.get(`interact.obstacles.transform-into.${this.def.id_string}`,{obstacle},tr.get("interact.obstacles.use",{obstacle}))
+                return tr.get(`interact.obstacles.transform-into.${this.def.id_string}`,{obstacle},tr.get(this.def.interaction_tname??"interact.obstacles.use",{obstacle}))
             case 4:
                 return tr.get("interact.obstacles.press",{obstacle})
             case 5:

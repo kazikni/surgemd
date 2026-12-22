@@ -57,6 +57,7 @@ export interface ObstacleDef extends Definition{
     def_type?:GameObjectDefinitionType.obstacle
     name?:string
     tname?:string
+    interaction_tname?:string
 
     // Life
     health?:number
@@ -139,6 +140,7 @@ export const obstacles_factory={
     }={}){
         const tint=settings.tint===undefined?0x583b08:settings.tint
         return mergeDeep({id_string:settings.id??((weapon?.id_string??"")+"_mount")},{
+            interaction_tname:"interact.obstacles.pickup",
             health:65,
             height:1,
             collider:new RectCollider2D(v2(-0.65,-0.15),v2(0.65,0.15)),

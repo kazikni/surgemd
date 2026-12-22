@@ -68,7 +68,7 @@ export const active_human:GELComponent<ActiveHuman>={
             this.update_interaction()
             const input=this.read_input()
 
-            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client||this.scene.game_over.current!==undefined
+            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client||this.scene.ui?.game_over?.current!==undefined
             if(!this._rotation_set){
                 this.rotation=input.rotation
                 this.container.rotation=input.rotation
@@ -149,7 +149,7 @@ export const active_human:GELComponent<ActiveHuman>={
                 }
             })
             this.scene.camera.position=v2.clone(this.position)
-            for(const m of this.scene.human_ui)m.activate(this)
+            for(const m of this.scene.ui.human_ui)m.activate(this)
             apply_ui_theme(this.app,this.scene.ui.parent)
         },
         decode_active(stream:Stream){
@@ -240,10 +240,10 @@ export const active_human:GELComponent<ActiveHuman>={
                 data.reload=input.adown.has("reload")
                 data.cancel=input.adown.has("cancel")
                 data.swap_guns=input.adown.has("swap_guns")
-                this.scene.mobile_ui?.apply(data)
+                this.scene.ui.mobile_ui?.apply(data)
                 return data
             }
-            this.scene.mobile_ui?.apply(data)
+            this.scene.ui.mobile_ui?.apply(data)
             return data
 
         },
@@ -260,7 +260,7 @@ export const active_human:GELComponent<ActiveHuman>={
             this.active.below.clear()
 
             let owner=false
-            for(const m of this.scene.human_ui){
+            for(const m of this.scene.ui.human_ui){
                 if(m.human!==this)continue
                 m.deactivate()
                 owner=true

@@ -111,14 +111,10 @@ export class MobileUI extends HumanUIModule{
     }
     override on_activate(){
         this.element.style.pointerEvents="none"
-        document.body.classList.toggle("game-mobile-version",true)
-        document.body.style.setProperty("--ui-panel-backdrop-filter","initial")
         self.addEventListener("mobile-back",this.back_listener)
     }
     override on_deactivate(){
         self.removeEventListener("mobile-back",this.back_listener)
-        document.body.classList.toggle("game-mobile-version",false)
-        document.body.style.removeProperty("--ui-panel-backdrop-filter")
     }
     async load_icon(btn:HTMLButtonElement,url:string){
         try{

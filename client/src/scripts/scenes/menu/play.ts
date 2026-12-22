@@ -1,9 +1,10 @@
-import { BaseGEL, matrix4, parseJSONC, random, v2 } from "common/engine/core.ts";
+import { BaseGEL, parseJSONC, random } from "common/engine/core.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
-import { Context2D, GL2D_CosmicBatchArgs, GL2D_CosmicBatchAttr, GLMaterial, HideElement, ShowElement, Sound, WebglRenderer } from "common/engine/web.ts";
+import { ShowElement, Sound } from "common/engine/web.ts";
 import { RoomClient, RoomSnapshot } from "../../main/room.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
+import { yes_no_popup } from "./def.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -20,6 +21,12 @@ export interface CampaignLevelInfo{
     card_background?:string
     card_icon?:string
     completed:boolean
+    start_question?:({
+        type:"yn",
+
+    })&{
+        question:string
+    }
 }
 export interface CampaignInfo{
     chapters:{name:string,levels:CampaignLevelInfo[]}[]
@@ -34,12 +41,12 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
             const name=chapter.name??`${c+1}`
             const levels:CampaignLevelInfo[]=[]
             for(const level_path of chapter.levels??[]){
+                let level:Record<string,any>={}
                 let meta:Record<string,any>={}
                 try{
-                    meta=parseJSONC(await menu.app.fs.read_file(`${path}/${level_path}/level.jsonc`)).meta??{}
-                }catch{
-                    meta={}
-                }
+                    level=parseJSONC(await menu.app.fs.read_file(`${path}/${level_path}/level.jsonc`))
+                    meta=level.meta??{}
+                }catch{/**/}
                 levels.push({
                     path:`${path}/${level_path}`,
                     chapter:c,
@@ -55,6 +62,7 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
                     card_background:meta.card?.background,
                     card_icon:meta.card?.icon,
                     completed:false,
+                    start_question:level.start_question
                 })
             }
             info.chapters.push({name,levels})
@@ -233,7 +241,16 @@ export const play_modes:PlayModeDef[]=[
                 ;(details.querySelector(".mp-play-btn") as HTMLButtonElement).onclick=async()=>{
                     const app=scene.app.menu.app
                     app.sounds.play(scene.app.menu.sounds.click)
+    
+                    let question_response=undefined
+                    if(info.start_question){
+                        if(info.start_question.type==="yn"){
+                            question_response=await scene.app.menu.popup.popup(yes_no_popup(app.translation.get(info.start_question.question)))
+                        }
+                    }
+
                     app.scene=app.loading_scene
+                    
                     try{
                         await app.play("worker",{config:{level:info.path}})
                     }catch(e){
@@ -595,6 +612,11 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
     <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.recent-projects"))}</h3>
     <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-projects"))}</div>
 </div>`
+            const open=section.querySelector(".mp-play-btn") as HTMLButtonElement
+            open.onclick=()=>{
+                scene.app.menu.app.editor_scene.clear()
+                scene.app.menu.app.scene=scene.app.menu.app.editor_scene
+            }
         }
     },
     {

@@ -3,6 +3,8 @@ import { type Application } from "../main/app.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
 import { type GameObject } from "../instances/gel.ts";
 import { is_mobile } from "../main/config.ts";
+import { type Human } from "../instances/objects/human/human.ts";
+import { GameItemType } from "common/scripts/definitions/utils.ts";
 
 export interface InformationMessage{
     msg:string
@@ -12,13 +14,32 @@ export interface InformationMessage{
 }
 
 function key_name(key:Key):string{
-    return Key[key].replace(/^Number_/,"").replaceAll("_"," ")
+    return Key[key]?.replace(/^Number_/,"").replaceAll("_"," ")??""
 }
+
+export interface HelpHint{
+    action:string
+    text:string
+    condition:(scene:PlayScene)=>boolean
+    elem?:HTMLDivElement
+    key?:string
+}
+
+function holding(scene:PlayScene,type:GameItemType):boolean{
+    const h=scene.active as unknown as Human|undefined
+    return !!h&&!h.destroyed&&!h.dead&&!h.downed&&h.hand?.item_type===type
+}
+
+export const HelpHints:HelpHint[]=[
+    {action:"reload",text:"keybinds.reload",condition:(s)=>holding(s,GameItemType.gun)},
+]
 
 export class InformationBoxUI extends UIModule<Application>{
     container!:HTMLDivElement
     killbox!:HTMLDivElement
     interaction!:HTMLDivElement
+    help!:HTMLDivElement
+    hints:HelpHint[]=HelpHints.map((h)=>({...h}))
 
     queue:InformationMessage[]=[]
     time:number=0
@@ -34,6 +55,7 @@ export class InformationBoxUI extends UIModule<Application>{
         this.container=document.querySelector("#information-box-container") as HTMLDivElement
         this.killbox=this.container.querySelector("#information-killbox") as HTMLDivElement
         this.interaction=this.container.querySelector("#information-interaction") as HTMLDivElement
+        this.help=document.querySelector("#help-gui") as HTMLDivElement
         this.clear()
     }
 
@@ -43,10 +65,32 @@ export class InformationBoxUI extends UIModule<Application>{
         this.queue.push(m)
     }
 
-    interact_key():string{
+    action_key(action:string):string{
         if(is_mobile)return ""
-        const key=this.app.input.actions["interact"]?.keys[0]
+        const key=this.app.input.actions[action]?.keys[0]
         return key===undefined?"":key_name(key)
+    }
+    interact_key():string{
+        return this.action_key("interact")
+    }
+    render_help(){
+        if(is_mobile)return
+        for(const h of this.hints){
+            const key=h.condition(this.scene)?this.action_key(h.action):""
+            if(key===h.key)continue
+            h.key=key
+            if(!key){
+                h.elem?.remove()
+                h.elem=undefined
+                continue
+            }
+            if(!h.elem){
+                h.elem=document.createElement("div")
+                h.elem.classList.add("help-hint")
+                this.help.appendChild(h.elem)
+            }
+            h.elem.innerHTML=`<span class="information-key">${key}</span><span class="information-message">${this.app.translation.get(h.text)}</span>`
+        }
     }
     render_interaction(){
         const msg=this.target&&!this.target.destroyed?this.target.interaction_message():""
@@ -69,6 +113,7 @@ export class InformationBoxUI extends UIModule<Application>{
     }
     on_update(dt:number){
         if(this.target)this.render_interaction()
+        this.render_help()
 
         if(this.queue.length===0)return
         const m=this.queue[0]
@@ -95,6 +140,11 @@ export class InformationBoxUI extends UIModule<Application>{
         this.target_key=""
         this.killbox.innerHTML=""
         this.interaction.innerHTML=""
+        for(const h of this.hints){
+            h.elem=undefined
+            h.key=undefined
+        }
+        this.help.innerHTML=""
         HideElement(this.killbox)
         HideElement(this.interaction)
     }

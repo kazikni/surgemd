@@ -1,5 +1,5 @@
 import { ClientApplication, HideElement, Renderer, ShowElement } from "common/engine/web.ts"
-import { api, ConfigCasters, ConfigDefaultActions, ConfigDefaultValues, sources } from "./config.ts"
+import { api, ConfigCasters, ConfigDefaultActions, ConfigDefaultValues, is_mobile, sources } from "./config.ts"
 import { LoadingScreenScene } from "../scenes/loading_screen.ts";
 import { MenuScene } from "../scenes/menu/scene.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts"
@@ -20,6 +20,7 @@ export class Application extends ClientApplication{
     menu_scene=new MenuScene()
     loading_scene=new LoadingScreenScene()
     cutscene_scene=new CutsceneScene()
+    editor_scene=new EditorScene(this,false)
     play_scene!:PlayScene
 
     loaded:boolean=false
@@ -70,6 +71,11 @@ export class Application extends ClientApplication{
     }
 
     async initialize(){
+        document.body.classList.toggle("game-mobile-version",is_mobile)
+        if(is_mobile){
+            document.body.style.setProperty("--ui-panel-backdrop-filter","none")
+        }
+
         await this.save.settings.init({
             type:"localstorage",
             key:sources.save.key
@@ -123,9 +129,8 @@ export class Application extends ClientApplication{
         const params=new URLSearchParams(location.search)
         const kind=(params.get("play")??"none")
         if(kind==="editor"){
-            const editor=new EditorScene(this,params.get("desktop")==="true")
-            editor.clear()
-            this.scene=editor
+            this.editor_scene.clear()
+            this.scene=this.editor_scene
         }else if(kind!=="none"){
             const mode=params.get("mode")??undefined
             const map=params.get("map")

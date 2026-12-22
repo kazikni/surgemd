@@ -62,7 +62,9 @@
     }
     #btn-mobile-emotes{
         left:71vw;
-        bottom: 0.75vh;
+        bottom: 3vh;
+        width: 8vh;
+        height: 8vh;
     }
     #btn-mobile-toggle-map{
         right:4vw;
@@ -72,6 +74,9 @@
     }
 }
 body.game-mobile-version{
+    #information-interaction{
+        font-size: 1.5vw;
+    }
     .inventory-item-slot {
         width: 4.5vw;
         height: 4.5vw;

@@ -220,7 +220,11 @@
     display: flex;
     align-items: center;
     gap: 0.5vw;
+}
+#information-interaction,
+#help-gui{
     .information-key{
+        font-family: "Russo-One";
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -247,9 +251,16 @@
     left: 0.5vh;
     top: 50%;
     flex-direction: column;
+    gap: 0.5vh;
     transform: translateY(-50%);
     font-family: "Russo-One";
     font-size: 1.5vh;
+    .help-hint{
+        display: flex;
+        align-items: center;
+        gap: 0.5vh;
+        @extend .span-text;
+    }
 }
 #debug-show{
     position: absolute;
@@ -287,6 +298,7 @@
 }
 #additional-info-1{
     @extend .span-text;
+    font-family: "Russo-One";
     font-size: 0.8vw;
     pointer-events: none;
     display: flex;
@@ -315,6 +327,7 @@
 }
 .additional-info{
     @extend .span-text-base;
+    font-family: "Russo-One";
 
     display:flex;
     flex-direction:row;

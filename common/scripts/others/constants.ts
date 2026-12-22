@@ -63,6 +63,7 @@ export const object_instance_type={
     plane:11,
     parachute:12,
     building:13,
+    editor_custom:14,
 }
 export enum InventoryDisplay{
     None,

@@ -61,6 +61,12 @@ export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements
     global_objects: Record<number, SimObject>={}
     damage_splashes: Record<number, DamageSplash[]>={}
 
+    loading_request={
+        language_paths:[],
+        textures:[],
+        definitions:[]
+    }
+
     constructor(defs:SimulationDefs=simulation_defs){
         super()
         this.defs=defs

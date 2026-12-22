@@ -40,6 +40,15 @@
     }
 }
 
+#menu-play-container {
+    position: absolute;
+    background: linear-gradient(to right, #1105, #0034), url("/assets/img/menu/background/background.png");
+    background-size: contain, contain;
+    background-repeat: no-repeat, no-repeat;
+    background-position: center, center;
+    width: 100vw;
+    height: 100vh;
+}
 #menu-play {
     position: absolute;
     inset: 0;

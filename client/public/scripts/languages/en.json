@@ -597,6 +597,9 @@
                 "3": "Trio",
                 "4": "Squad"
             }
+        },
+        "popup":{
+            "start_with_intro":"Start With Intro?"
         }
     }
 }

@@ -1,5 +1,5 @@
 import { CircleCollider2D, Collider2D, gel_events, Orientation, Polygon2D, PolygonCollider2D, random, Rect, RectCollider2D, SeededRandom, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { MapDef, MapObjectGeneration, MapStructureDef } from "../../maps/base.ts";
+import { MapDef, MapObjectFixedGeneration, MapObjectGeneration, MapStructureDef } from "../../maps/base.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { Layers, MinimapObject, MinimapObjectType, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
@@ -60,6 +60,7 @@ export type SI_GameMap=SimulatedGELO&{
     generate_object(name:string,layer?:Layers,spawn?:SpawnMode,gen_position?:map_gen_position,gen_valid?:map_gen_valid):SimulatedObject
     generate_objects(obj:MapObjectGeneration,gen_position?:map_gen_position,gen_valid?:map_gen_valid):void
 
+    generate_fixed_object(o:MapObjectFixedGeneration,parent_position?:Vec2):void
     generate_structures(structures:MapStructureDef[],spawn:CircleCollider2D):void
     generate_structure_before(spawn:CircleCollider2D,def:MapStructureDef):MapStructure|undefined
     generate_structure_after(struct:MapStructure):void
@@ -212,6 +213,7 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 id:{},
                 list:[]
             }
+
             const random=new SeededRandom(definition.seed??seed)
             this.random=random
 
@@ -274,6 +276,8 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
             for(const spawn of definition.generation.spawn??[]){
                 this.generate_objects(spawn)
             }
+
+            this.scene.loading_request.textures.push(...definition.assets?.textures??[])
 
             this.net_dirty=true
         },
@@ -343,6 +347,25 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 this.generate_object(name,obj.layer,obj.spawn,gen_position,gen_valid)
             }
         },
+        generate_fixed_object(obj:MapObjectFixedGeneration,parent_position:Vec2=v2.zero){
+            switch(obj.type){
+                case 1:{
+                    const def=this.app.definitions.obstacles.getFromStringSafe(obj.def)
+                    if(!def)break
+                    const o=this.scene.add_object(this.scene.make_object(object_instance_type.obstacle),obj.layer??this.default_layer,undefined,{def}) as Obstacle
+                    o.init(obj.rotation,obj.scale,obj.variation)
+                    o.set_position(v2.add(obj.position,parent_position))
+                    break
+                }
+                case 2:{
+                    const def=this.app.definitions.buildings.getFromStringSafe(obj.def)
+                    if(!def)break
+                    const b=this.scene.add_object(this.scene.make_object(object_instance_type.building),obj.layer??this.default_layer,undefined,{def,side:obj.side??this.random.int(0,3)}) as Building
+                    b.generate(v2.add(obj.position,parent_position))
+                    break
+                }
+            }
+        },
         generate_structures(structures:MapStructureDef[],spawn:CircleCollider2D){
             for(const def of structures){
                 this.generate_structure_before(spawn,def)
@@ -352,7 +375,7 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
             }
         },
         generate_structure_before(spawn:CircleCollider2D,def:MapStructureDef):MapStructure|undefined{
-            let position:Vec2|undefined
+            let position:Vec2|undefined=def.position
             const circle_hb=new CircleCollider2D(v2(0,0),def.radius)
             let attempts=100
             while(attempts>0&&position===undefined){

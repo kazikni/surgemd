@@ -11,6 +11,10 @@
             "color":"#85d2d4"
         }
     },
+    "start_question":{
+        "question":"popup.start_with_intro",
+        "type":"yn"
+    },
     "assets": {
         "load": {
             "assets": {

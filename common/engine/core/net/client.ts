@@ -142,6 +142,7 @@ export class Client{
                         break
                     case 65529:
                         if(this.manager.packets_name[(packet as SignalMessagePacket).signal]!==undefined)return
+                        this.signals.emit(packet.Name,(packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg,stream)
                         this.signals.emit((packet as SignalMessagePacket).signal,(packet as SignalMessagePacket).msg,stream)
                         break
                     case StreamSignalPacket.PacketID:{

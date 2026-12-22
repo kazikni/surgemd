@@ -627,15 +627,11 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
 export class MenuPlayScene extends MenuSubScene{
     gel!:BaseGEL
     element:HTMLDivElement=document.createElement("div")
-    //background?:CBackgrounds
 
     root:HTMLDivElement=document.createElement("div")
     header!:HTMLHeadingElement
     modes:Record<string,{def:PlayModeDef,button:HTMLButtonElement,section:HTMLElement,view?:PlayModeView}>={}
     mode:string="online"
-
-    ctx!:Context2D
-    cosmic!:GLMaterial<GL2D_CosmicBatchArgs,GL2D_CosmicBatchAttr>
 
     campaign:CampaignInfo={chapters:[]}
 
@@ -648,76 +644,6 @@ export class MenuPlayScene extends MenuSubScene{
     override async on_init(){
         this.gel=new BaseGEL()
         this.gel.__owner=this.app.menu
-        this.ctx=this.app.menu.app.renderer.create_context()
-        this.cosmic=(this.app.menu.app.renderer as WebglRenderer).factorys2D.cosmic_batch.create({
-            speed:2,
-            seed:1,
-            scale:5,
-            drift_x:-0.1,
-            drift_y:0.12,
-
-            nebula_scale:1.5,
-            nebula_strength:0.32,
-            nebula_detail:7,
-            nebula_warp:1.4,
-
-            color1:{r:3,g:5,b:22,a:255},
-            color2:{r:12,g:14,b:55,a:255},
-            color3:{r:18,g:8,b:58,a:255},
-            color4:{r:5,g:30,b:58,a:255},
-
-            stars:[
-                {
-                    quantity:0.22,
-                    scale:170,
-                    size:0.012,
-                    brightness:0.55,
-                    move_scale:0.35,
-                    color:{r:150,g:175,b:220,a:255}
-                },
-                {
-                    quantity:0.12,
-                    scale:90,
-                    size:0.018,
-                    brightness:0.65,
-                    move_scale:0.55,
-                    color:{r:170,g:180,b:240,a:255}
-                },
-                {
-                    quantity:0.045,
-                    scale:48,
-                    size:0.028,
-                    brightness:0.85,
-                    move_scale:0.8,
-                    color:{r:130,g:170,b:255,a:255}
-                },
-                {
-                    quantity:0.012,
-                    scale:25,
-                    size:0.045,
-                    brightness:1.5,
-                    move_scale:1.1,
-                    color:{r:90,g:220,b:255,a:255}
-                },
-                {
-                    quantity:0.003,
-                    scale:15,
-                    size:0.075,
-                    brightness:4,
-                    move_scale:1.5,
-                    color:{r:100,g:230,b:255,a:255}
-                },
-                {
-                    quantity:0.001,
-                    scale:9,
-                    size:0.1,
-                    brightness:5,
-                    move_scale:1.8,
-                    color:{r:170,g:100,b:255,a:255}
-                }
-            ]
-        })
-
         /*this.background=new CBackgrounds(backgrounds.smoke_2,this.element)
         this.gel.add_component(this.background)*/
 
@@ -738,25 +664,12 @@ export class MenuPlayScene extends MenuSubScene{
     override on_unset(){
         removeEventListener("keydown",this.key_listener)
         this.element.remove()
-        HideElement(this.app.menu.app.renderer.canvas)
     }
     override on_after_set(){
-        ShowElement(this.app.menu.app.renderer.canvas)
-    }
-    override update(dt:number){
-        this.app.menu.app.renderer.clear()
-        this.app.menu.app.renderer.full_canvas()
-
-        const matrix=matrix4.projection(v2(this.app.menu.app.renderer.canvas.width/100,this.app.menu.app.renderer.canvas.height/100),500)
-        this.ctx.material=this.cosmic
-        this.ctx.begin_path()
-        this.ctx.rect(v2(0,0),v2(30,30))
-        this.ctx.fill(matrix)
-        this.ctx.render(this.app.menu.app.renderer)
-        this.ctx.clear()
     }
 
     build(){
+        this.element.id="menu-play-container"
         this.root.id="menu-play"
         this.root.innerHTML=`
 <header class="header">

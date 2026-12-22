@@ -25,6 +25,30 @@ export function Decals_Default_Init():DecalDef[]{
         },
         {
             id_string:"wood_pallet",
+        },
+        {
+            id_string:"liquid_decal_1",
+        },
+        {
+            id_string:"liquid_decal_2",
+        },
+        {
+            id_string:"liquid_decal_3",
+            assets:{
+                main:{image:"blood_splash_1"}
+            }
+        },
+        {
+            id_string:"liquid_decal_4",
+            assets:{
+                main:{image:"blood_splash_2"}
+            }
+        },
+        {
+            id_string:"liquid_decal_5",
+            assets:{
+                main:{image:"blood_splash_3"}
+            }
         }
     ]
 }

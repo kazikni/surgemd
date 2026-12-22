@@ -6,7 +6,7 @@ import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { finish_action_signal, type GameOver, GameoverPacket } from "common/scripts/net/gameover_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
-import { mode_events, type ModeManager } from "../modes/mode_manager.ts";
+import { type ModeManager } from "../modes/mode_manager.ts";
 import { type Player } from "./players.ts";
 import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
 import { type SI_Level } from "../instances/gelo/mode/level.ts";
@@ -143,6 +143,21 @@ export class NetPlayerConn extends PlayerConn{
     override send_gameover(g:GameOver){
         if(this.client.opened)this.client.emit_packet(new GameoverPacket(g))
     }
+
+    on_signal_message(signal:string,message:any){
+        switch(signal){
+            case finish_action_signal:{
+                if(this.player&&this.human)this.human.scene.mode.finish_action(this.player)
+                break
+            }
+            case cutscene_end_signal:{
+                if(!this.player||!this.human)break
+                (this.human.scene.gelo.name_id["level"] as SI_Level|undefined)?.end_cutscene?.()
+                break
+            }
+        }
+    }
+
     net_update(geloc:GELOEncoder<ServerGELO>,general_stream?:Stream){
         if(!this.client.opened)return
         const sim=this.game.sim
@@ -245,12 +260,7 @@ export class NetPlayerManager{
                 conn.on_input(p)
             }catch{}
         })
-        client.on(finish_action_signal,()=>{
-            if(conn.player)game.sim.mode.finish_action(conn.player)
-        })
-        client.on(cutscene_end_signal,()=>{
-            (game.sim.gelo.name_id["level"] as SI_Level|undefined)?.end_cutscene()
-        })
+        client.on("signal_message",(signal:string,msg:any)=>conn.on_signal_message(signal,msg))
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(conn.human)console.log(`[GAME-${game.id}] ${conn.human.name} Disconnected`)
             this.conns.delete(client.ID)
@@ -258,15 +268,10 @@ export class NetPlayerManager{
             conn.disconnect()
         })
 
-        this.start_encode()
+        if(!this.start_stream||this.start_stream.length===0)this.start_encode()
         if(this.start_stream)client.send_stream(this.start_stream)
     }
     bind_mode(mode:ModeManager<any,any>){
-        mode.signals.on(mode_events.human_die,(h:Human)=>{
-            for(const conn of this.conns.values()){
-                if(conn.human===h)conn.spectating=true
-            }
-        })
     }
     start_encode(){
         if(this.start_stream)this.start_stream.clear()

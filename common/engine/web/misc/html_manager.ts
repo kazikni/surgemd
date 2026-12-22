@@ -141,7 +141,7 @@ export const RGBAInput:SettingDef={
         return ColorM.hex2number(b)
     },
     make_initial(b,def){
-        return ColorM.number2hex(b)
+        return b===undefined?b:ColorM.number2hex(b)
     }
 }
 export const FrameTransformSettings:SettingDef[]=[
@@ -149,7 +149,7 @@ export const FrameTransformSettings:SettingDef[]=[
     {type:"input",can_disable:true,name:"Rotation",var:"rotation"},
     {type:"input",can_disable:true,name:"Scale",var:"scale"},
     {...Vec2Input,can_disable:true,name:"Scale2",var:"scale2"},
-    {type:"range",min:0,max:255,can_disable:true,name:"Alpha",var:"Alpha"},
+    {type:"range",min:0,max:255,can_disable:true,name:"Alpha",var:"alpha"},
     {type:"input",can_disable:true,name:"zIndex",var:"zIndex"},
     {type:"input",can_disable:true,name:"Layer",var:"layer"},
     {type:"toggle",can_disable:true,name:"Visible",var:"visible"},

@@ -3,10 +3,31 @@ import { LootAditional, MinimapObject, MinimapObjectType, SpawnMode, type Layers
 import { Collider2D, LootTable, Orientation, Random1, Rect,  Vec2, WeightDefinition } from "common/engine/core.ts";
 import { type GameADefinitions } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
+import { WallsDef } from "common/scripts/definitions/objects/walls.ts";
 
 export type MapObjectGeneration={def:string|(WeightDefinition&{def:string})[],count:Random1,layer?:Layers,spawn?:SpawnMode}
+export type MapObjectFixedGeneration={
+    type:1 // Obstacle
+    position:Vec2
+    def:string
+    layer?:number
+    rotation?:number
+    scale?:number
+    variation?:number
+}|{
+    type:2 // Building
+    position:Vec2
+    def:string
+    layer?:number
+    side?:number
+}|({
+    type:3 // Wall
+    position:Vec2
+}&WallsDef)
 export interface MapStructureDef extends TerrainShapeDef{
+    position?:Vec2
     spawn?:MapObjectGeneration[]
+    fixed?:{}
     region?:MinimapObject&{type:MinimapObjectType.Region}
 }
 export interface IslandDef{
@@ -50,10 +71,6 @@ export interface MapDef{
         spawn?:MapObjectGeneration[]
         islands?:IslandDef[]
         callback?:(map:SI_GameMap)=>void
-        objects?:{
-            buildings?:MapObjectBuilding[]
-            items?:MapObjectItem[]
-        }
     }
     assets?:{
         textures?:string[]

@@ -8,6 +8,7 @@ import { ApiSettings, game_version } from "common/scripts/config/config.ts";
 import { warning_popup } from "../scenes/menu/def.ts";
 import { CutsceneScene } from "../scenes/cutscene/scene.ts";
 import { OnlineGameOptions, P2PGameOptions, PlayScene, ReplayGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
+import { EditorScene } from "../scenes/editor/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
 import { JoinData } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
@@ -121,7 +122,11 @@ export class Application extends ClientApplication{
         await intro
         const params=new URLSearchParams(location.search)
         const kind=(params.get("play")??"none")
-        if(kind!=="none"){
+        if(kind==="editor"){
+            const editor=new EditorScene(this,params.get("desktop")==="true")
+            editor.clear()
+            this.scene=editor
+        }else if(kind!=="none"){
             const mode=params.get("mode")??undefined
             const map=params.get("map")
             const level=params.get("level")??undefined

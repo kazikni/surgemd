@@ -1,7 +1,11 @@
 import { Packet, Stream } from "../../engine/core.ts";
 import { LoadoutPreset } from "../definitions/utils.ts";
 import { GameConstants } from "../others/constants.ts";
-
+export interface LoadingRequest{
+    language_paths:string[]
+    textures:string[]
+    definitions:string[]
+}
 export interface JoinData{
     name:string
     group_token?:string

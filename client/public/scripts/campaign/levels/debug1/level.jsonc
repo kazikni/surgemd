@@ -4,7 +4,6 @@
         "location": "Debug Island",
         "description": "Debug",
         "size":"medium",
-        "difficulty":"easy",
-        "playable":true
+        "difficulty":"easy"
     }
 }

@@ -25,7 +25,6 @@ import { Inventory, InventoryAction, type InventoryGroupDef, type InventoryOwner
 import { DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
 import { type Building } from "../static_body/building.ts";
 
-
 export interface HumanCreateArgs{
     position?:Vec2
     name?:string
@@ -61,9 +60,6 @@ export class Human extends MovingBody implements InventoryOwner{
     current_floor:FloorType=FloorType.Void
 
     visual!:HumanVisual&{dirty:boolean,dead_emote?:EmoteDef,win_emote?:EmoteDef}
-
-    ui_colors?:Record<string,number>
-    ui_colors_dirty:boolean=false
 
     momentary?:{
         def:HumanoidMomentaryDef
@@ -543,8 +539,6 @@ export class Human extends MovingBody implements InventoryOwner{
         if(this.knocked_by)this.knocked_by=undefined
 
         this.killed_by=params.owner??(this.knocked_by)??this.last_damage_by
-
-        //if(this.knocked_by&&(!params.owner||params.owner.id===this.id))params.owner=this.knocked_by
         this.dead=true
         this.knocked=false
         this.downed=false
@@ -690,11 +684,7 @@ export class Human extends MovingBody implements InventoryOwner{
             const id=typeof preset.wrapping==="string"?preset.wrapping:random.choose(preset.wrapping)
             v.wrapping=id?this.app.definitions.wrapping.getFromStringSafe(id):undefined
         }
-        if(preset.colors!==undefined){
-            this.ui_colors={}
-            for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)
-            this.ui_colors_dirty=true
-        }
+        this.emit_event(human_events.loadout_preset,preset)
         this.visual.dead_emote=this.app.definitions.emotes.getFromStringSafe(preset.emote?.dead??"")
         this.visual.win_emote=this.app.definitions.emotes.getFromStringSafe(preset.emote?.win??"")
     }
@@ -744,7 +734,6 @@ export class Human extends MovingBody implements InventoryOwner{
         this.visual.dirty=false
         this.momentary_dirty=false
         this.effects_dirty=false
-        this.ui_colors_dirty=false
         this.animations.length=0
         this.inventory.net_update()
         this.actions.net_update()

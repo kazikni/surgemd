@@ -1,18 +1,13 @@
 import { HideElement, InputEventType, type InputKeyEvent, Key, ShowElement, UIModule } from "common/engine/web.ts";
-import { FinishAction, type GameOver, GameoverPacket, GameOverType } from "common/scripts/net/gameover_packet.ts";
+import { finish_action_signal, type GameOver, GameoverPacket, GameOverType } from "common/scripts/net/gameover_packet.ts";
 import { type Application } from "../main/app.ts";
+import { is_mobile } from "../main/config.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
 import { PlaySceneUI } from "./manager.ts";
 import { Packet } from "common/engine/core.ts";
 
 function esc(text:string):string{
     return text.replace(/[&<>"']/g,(c)=>`&#${c.charCodeAt(0)};`)
-}
-const action_names:Record<FinishAction,string>={
-    [FinishAction.Exit]:"exit",
-    [FinishAction.Restart]:"restart",
-    [FinishAction.Respawn]:"respawn",
-    [FinishAction.Custom]:"continue",
 }
 
 export class GameOverUI extends UIModule<Application>{
@@ -23,13 +18,14 @@ export class GameOverUI extends UIModule<Application>{
     classic!:HTMLDivElement
     restart!:HTMLDivElement
     message!:HTMLDivElement
-    action_btn!:HTMLButtonElement
     menu_btn!:HTMLButtonElement
 
     key_down=(e:InputKeyEvent)=>{
         if(e.key!==Key.R||this.current?.type!==GameOverType.Restart)return
-        if(this.app.scene!==this.scene||!this.scene.can_act)return
-        this.root.finish_action(this.current.finish_action)
+        if(this.app.scene!==this.scene)return
+
+        this.hide()
+        this.scene.client?.emit(finish_action_signal)
     }
 
     constructor(scene:PlayScene){
@@ -40,15 +36,15 @@ export class GameOverUI extends UIModule<Application>{
         this.classic=document.querySelector("#normal-gameover-container") as HTMLDivElement
         this.restart=document.querySelector("#restart-gameover-container") as HTMLDivElement
         this.message=document.querySelector("#gameover-main-message") as HTMLDivElement
-        this.action_btn=document.querySelector("#gameover-action-btn") as HTMLButtonElement
         this.menu_btn=document.querySelector("#gameover-menu-btn") as HTMLButtonElement
 
-        this.action_btn.onclick=()=>{
-            if(this.current)this.root.finish_action(this.current.finish_action)
+        this.menu_btn.onclick=()=>{
+            this.hide()
+            this.scene.close()
         }
-        this.menu_btn.onclick=()=>this.root.finish_action(FinishAction.Exit)
         this.restart.onclick=()=>{
-            if(this.current)this.root.finish_action(this.current.finish_action)
+            this.hide()
+            this.scene.client?.emit(finish_action_signal)
         }
         this.app.input.listener.on(InputEventType.KeyDown,this.key_down)
         this.hide()
@@ -57,11 +53,11 @@ export class GameOverUI extends UIModule<Application>{
         this.hide()
         this.current=g
         const tr=this.app.translation
-        const action=action_names[g.finish_action]
         if(g.dead)this.app.sounds.play(this.app.resources.get_sound("ui_death"),{bus:"ui"})
 
-        if(g.type===GameOverType.Restart){
-            this.restart.innerHTML=`<div class="go-message">${tr.get(`gameover.press.${action}`)}</div>`
+        if(g.type===GameOverType.Restart&&!g.win){
+            this.restart.innerHTML=`<div class="go-message">${tr.get(is_mobile?"gameover.restart.click":`gameover.restart.press`)}</div>`
+            HideElement(this.root.parent)
             this.restart.classList.remove("hidden")
             return
         }
@@ -75,10 +71,7 @@ export class GameOverUI extends UIModule<Application>{
             })
         }else this.message.innerHTML=tr.get("gameover.you-died")
 
-        this.action_btn.textContent=tr.get(`gameover.actions.${action}`)
         this.menu_btn.textContent=tr.get("gameover.actions.exit")
-        if(g.finish_action===FinishAction.Exit)HideElement(this.menu_btn)
-        else ShowElement(this.menu_btn)
         HideElement(this.root.parent)
         ShowElement(this.classic)
     }
@@ -97,7 +90,8 @@ export class GameOverUI extends UIModule<Application>{
             }
         }
     }
-    on_update(_dt:number){}
+    on_update(dt:number){
+    }
     on_clear(){
         this.hide()
     }

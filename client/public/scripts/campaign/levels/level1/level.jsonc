@@ -6,7 +6,6 @@
         "date":"1976/06/15 12:29",
         "size": "medium",
         "difficulty": "easy",
-        "playable": true,
         "card":{
             "icon":"/assets/img/menu/background/background.png",
             "color":"#85d2d4"

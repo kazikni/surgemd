@@ -1,16 +1,17 @@
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { GELONet, type SimulatedGELO } from "../../../main/base.ts";
-import { create_script, type CutsceneCommand, CutsceneCommandType, type FileManager, gel_events, mergeDeep, parseJSONC, Path, random, type Stream, v2 } from "common/engine/core.ts";
+import { create_script, type CutsceneCommand, CutsceneCommandType, type FileManager, gel_events, mergeDeep, parseJSONC, Path, type Stream } from "common/engine/core.ts";
 import { type GameConfig } from "common/scripts/config/config.ts";
 import { type LevelCharacter, type LevelDefinition } from "../../../maps/level_definition.ts";
 import { mode_events, type ModeManager } from "../../../modes/mode_manager.ts";
-import { FinishAction, type GameOver } from "common/scripts/net/gameover_packet.ts";
+import { GameOverType, type GameOver } from "common/scripts/net/gameover_packet.ts";
 import { type Player } from "../../../players/players.ts";
 import { type Human } from "../../objects/human/human.ts";
 import { apply_modifiers } from "common/scripts/others/functions.ts";
 
 export const level_events={
     begin:"level_begin",
+    init:"level_init",
     start:"level_start",
     spawn_player:"level_spawn_player",
     game_finish:"level_game_finish",
@@ -92,7 +93,7 @@ export const si_level:ComponentDef<SI_Level>={
         init(mode:ModeManager<any,any>){
             this.mode=mode
             mode.signals.on(mode_events.player_make_gameover,(e:GameOver)=>{
-                e.finish_action=e.win?FinishAction.Restart:FinishAction.Restart
+                e.type=GameOverType.Restart
                 return e
             })
             mode.signals.on(mode_events.player_join,()=>{
@@ -113,6 +114,8 @@ export const si_level:ComponentDef<SI_Level>={
                 const win=winners.some((w)=>w.connected&&!w.is_bot&&w.alive)
                 this.emit_event(level_events.game_finish,{winners,win} satisfies LevelFinishEvent)
             })
+            
+            this.emit_event(level_events.init)
         },
         async begin(){
             const events=this.__events.get(level_events.begin)??[]

@@ -30,7 +30,7 @@ export const cc_level:ComponentDef<CC_Level>={
     },
     methods:{
         async play_cutscene(cutscene:CutsceneCommand[]){
-            if(this.playing)return
+            if(this.playing||this.app.save.settings.get_var("debug_no_cutscenes"))return
             const scene=this.scene as unknown as PlayScene
             if(scene.kind==="replay")return
             this.playing=true

@@ -99,6 +99,7 @@ export const ConfigCasters=Object.freeze({
     debug_enabled:Casters.toBoolean,
     debug_ping_emulation:Casters.toNumber,
     debug_api_replace:Casters.toString,
+    debug_no_cutscenes:Casters.toBoolean,
 
     save_tutorial_enabled:Casters.toBoolean
 })
@@ -158,6 +159,7 @@ export const ConfigDefaultValues={
     debug_enabled:false,
     debug_ping_emulation:0,
     debug_api_replace:"",
+    debug_no_cutscenes:false,
 
     save_tutorial_enabled:true
 }

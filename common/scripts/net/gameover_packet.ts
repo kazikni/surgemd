@@ -12,12 +12,6 @@ export enum GameOverType{
     Restart, // Press R To Restart
     Classic, // Classic Game Over
 }
-export enum FinishAction{
-    Exit, // Return To Menu
-    Restart, // Restart From The Last Checkpoint
-    Respawn, // Respawn In The Same Game
-    Custom, // Handled By The Mode
-}
 export type GameOver=({
     type:GameOverType.Restart
 }|{
@@ -25,8 +19,6 @@ export type GameOver=({
 
     //status:Record<HumanStatusType,any>
 })&{
-    finish_action:FinishAction
-
     win:boolean
     dead:boolean
     killerID?:number
@@ -53,7 +45,6 @@ export class GameoverPacket extends Packet{
         const g=this.gameover
         stream.write_boolean_group(g.win,g.dead,g.killerID!==undefined,g.killerName!==undefined,g.killerBadge!==undefined)
         .write_uint8(g.type)
-        .write_uint8(g.finish_action)
         if(g.killerID!==undefined)stream.write_id(g.killerID)
         if(g.killerName!==undefined)stream.write_string_sized(g.killerName,killer_name_size)
         if(g.killerBadge!==undefined)stream.write_uint16(g.killerBadge)
@@ -62,7 +53,6 @@ export class GameoverPacket extends Packet{
         const [win,dead,has_id,has_name,has_badge]=stream.read_boolean_group()
         this.gameover={
             type:stream.read_uint8() as GameOverType,
-            finish_action:stream.read_uint8() as FinishAction,
             win,
             dead,
             killerID:has_id?stream.read_id():undefined,

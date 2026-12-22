@@ -20,7 +20,6 @@ export interface CampaignLevelInfo{
     card_background?:string
     card_icon?:string
     completed:boolean
-    playable:boolean
 }
 export interface CampaignInfo{
     chapters:{name:string,levels:CampaignLevelInfo[]}[]
@@ -56,7 +55,6 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
                     card_background:meta.card?.background,
                     card_icon:meta.card?.icon,
                     completed:false,
-                    playable:meta.playable===true,
                 })
             }
             info.chapters.push({name,levels})
@@ -231,7 +229,7 @@ export const play_modes:PlayModeDef[]=[
     ${info.difficulty?`<span><b>${esc(scene.app.menu.app.translation.get("menu.play.difficulty"))}</b> ${esc(info.difficulty)}</span>`:""}
 </div>
 <p>${esc(info.description)}</p>
-<button class="btn-green mp-play-btn"${info.playable?"":" disabled"}>${esc(scene.app.menu.app.translation.get(info.playable?"menu.play.start-level":"menu.play.unavailable"))}</button>`
+<button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.start-level"))}</button>`
                 ;(details.querySelector(".mp-play-btn") as HTMLButtonElement).onclick=async()=>{
                     const app=scene.app.menu.app
                     app.sounds.play(scene.app.menu.sounds.click)

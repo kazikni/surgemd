@@ -1,4 +1,4 @@
-import { Client, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { Client, ColorM, DefaultSignals, DynamicStream, GELOEncoder, RectCollider2D, Stream, v2, Vec2 } from "common/engine/core.ts";
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { InputActionType, type InputPacket } from "common/scripts/net/input_packet.ts";
@@ -11,6 +11,8 @@ import { type Player } from "./players.ts";
 import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
 import { type SI_Level } from "../instances/gelo/mode/level.ts";
 import { cutscene_end_signal } from "common/scripts/net/level.ts";
+import { human_events } from "../instances/objects/human/events.ts";
+import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 
 export const PlayerViewSize=v2(12,7)
 
@@ -28,6 +30,9 @@ export abstract class PlayerConn{
 
     ping_delay:number=0
 
+    ui_colors?:Record<string,number>
+    ui_colors_dirty:boolean=false
+
     constructor(id?:number){
         this.id=id??PlayerConn._next_id++
     }
@@ -39,6 +44,15 @@ export abstract class PlayerConn{
     set_human(human?:Human){
         this.human=human
         this.spectating=false
+        if(human){
+            human.on(human_events.loadout_preset,(preset:LoadoutPreset)=>{
+                if(preset.colors!==undefined){
+                    this.ui_colors={}
+                    for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)
+                    this.ui_colors_dirty=true
+                }
+            })
+        }
     }
     spectate(human?:Human){
         this.human=human
@@ -47,6 +61,9 @@ export abstract class PlayerConn{
 
     on_tick(dt:number):void{
         if(this.ping_delay>0)this.ping_delay-=dt
+    }
+    on_net_update(){
+        this.ui_colors_dirty=false
     }
 
     disconnect(){
@@ -76,7 +93,7 @@ export abstract class PlayerConn{
 
     on_encode_self(stream:Stream,full:boolean){
         if(!this.human)return
-        const colors=(full||this.human.ui_colors_dirty)&&this.human.ui_colors!==undefined
+        const colors=(full||this.ui_colors_dirty)&&this.ui_colors!==undefined
         stream.write_boolean_group(full,this.human.actions.dirty,this.human.actions.current_action!==undefined,colors)
         stream.write_float32(this.human.zoom)
 
@@ -89,7 +106,7 @@ export abstract class PlayerConn{
 
         if(this.human.actions.dirty&&this.human.actions.current_action!==undefined)stream.write_float32(this.human.actions.current_delay)
 
-        if(colors)stream.write_string_dict(this.human.ui_colors!,(c)=>stream.write_uint32(c))
+        if(colors)stream.write_string_dict(this.ui_colors!,(c)=>stream.write_uint32(c))
         this.human.inventory.encode_self(stream,full)
     }
 }
@@ -164,6 +181,8 @@ export class NetPlayerConn extends PlayerConn{
         this.full=false
         if(general_stream)this.update.write_stream(general_stream)
         this.client.send_stream(this.update)
+
+        this.on_net_update()
     }
 }
 

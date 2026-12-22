@@ -11,7 +11,7 @@ import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { type PlayerConn } from "../players/conn.ts";
 import { DefaultHumanLoadout, Player, PlayerStatus } from "../players/players.ts";
 import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
-import { FinishAction, GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
+import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
 
 export type ModeGameover<S>={
     player:Player<S>
@@ -212,7 +212,6 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     player_make_gameover(p:Player<S>,win:boolean,_params?:DamageParams):GameOver|undefined{
         const ret:GameOver={
             type:GameOverType.Classic,
-            finish_action:FinishAction.Exit,
             win,
             dead:p.human?.dead??false,
             killerID:p.human?.killed_by?.id,
@@ -222,22 +221,11 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     finish_action(p:Player<S>){
         const g=p.gameover
         if(!g)return
-        switch(g.finish_action){
-            case FinishAction.Exit:
-                return
-            case FinishAction.Respawn:
-                p.gameover=undefined
-                this.respawn_player(p)
-                break
-            case FinishAction.Restart:
-            case FinishAction.Custom:
-                p.gameover=undefined
-                this.on_custom_finish_action(p,g)
-                break
-        }
+        p.gameover=undefined
+        this.on_finish_action(p,g)
         this.signals.emit(mode_events.player_finish_action,p,g)
     }
-    on_custom_finish_action(_p:Player<S>,_g:GameOver){}
+    on_finish_action(_p:Player<S>,_g:GameOver){}
 
     spawn_player(p:Player<S>):Human{
         const h=this.scene.add_object(this.scene.make_object(object_instance_type.human),this.spawn_layer,undefined,{
@@ -252,6 +240,7 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         h.on(human_events.die,(params:DamageParams)=>{
             const g=this.signals.emit_arg_sequence(mode_events.player_make_gameover,this.player_make_gameover(p,false,params),p,params)
             if(!g)return
+            p.gameover=g
             p.conn.send_gameover(g)
         })
         this.on_player_spawn(p,h)

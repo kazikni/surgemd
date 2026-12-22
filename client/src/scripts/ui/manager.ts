@@ -11,7 +11,6 @@ import { InformationBoxUI } from "./information_box.ts";
 import { is_mobile } from "../main/config.ts";
 import { BottomLeftModule } from "./player/bottom_left_container.ts";
 import { InventoryUI } from "./player/inventory.ts";
-import { finish_action_signal, FinishAction } from "common/scripts/net/gameover_packet.ts";
 export class GameSceneUI extends UIRoot<Application>{
     scene:GameScene
     additional_info:AdditionalInfoUI
@@ -23,8 +22,6 @@ export class GameSceneUI extends UIRoot<Application>{
         this.additional_info=new AdditionalInfoUI(scene)
         this.add(this.additional_info)
     }
-
-    finish_action(action:FinishAction){}
 }
 export class PlaySceneUI extends GameSceneUI{
     declare scene:PlayScene
@@ -51,11 +48,5 @@ export class PlaySceneUI extends GameSceneUI{
         this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]
         if(this.mobile_ui)this.human_ui.push(this.mobile_ui)
         for(const m of this.human_ui)this.add(m)
-    }
-
-    override finish_action(action:FinishAction){
-        this.game_over.hide()
-        if(action===FinishAction.Exit)this.scene.exit()
-        else this.scene.client?.emit(finish_action_signal)
     }
 }

@@ -1,5 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
-import { Numeric, parseJSONC, Replay, TranslationManager } from "common/engine/core.ts";
+import { Numeric, parseJSONC, TranslationManager } from "common/engine/core.ts";
 import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement, SettingsSaveManager } from "common/engine/web.ts";
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
@@ -12,7 +12,7 @@ import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
 import { GameItemType, GameObjectDefinitionType } from "common/scripts/definitions/utils.ts";
 import { EmoteDef } from "common/scripts/definitions/loadout/emotes.ts";
 import { GameDefinition, GameItem } from "common/scripts/definitions/game_defs.ts";
-import { FireMode, ItemRank } from "common/scripts/others/item.ts";
+import { ItemRank } from "common/scripts/others/item.ts";
 import { GunClasses, GunDef } from "common/scripts/definitions/items/guns.ts";
 import { MeleeDef } from "common/scripts/definitions/items/melees.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
@@ -1088,6 +1088,11 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
                             type:"input",
                             tname:"settings.debug.api_replace",
                             var:"debug_api_replace",
+                        },
+                        {
+                            type:"toggle",
+                            tname:"settings.ui.no_cutscenes",
+                            var:"debug_no_cutscenes",
                         }
                     ],translation),
                 },

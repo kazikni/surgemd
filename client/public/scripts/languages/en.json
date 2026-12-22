@@ -268,24 +268,12 @@
         },
         "gameover": {
             "you-died": "You died",
-            "actions": {
-                "exit": "Return to Menu",
-                "restart": "Restart",
-                "respawn": "Respawn",
-                "continue": "Continue"
-            },
-            "press": {
-                "exit": "Press \"R\" to Return to Menu",
-                "restart": "Press \"R\" to Restart",
-                "respawn": "Press \"R\" to Respawn",
-                "continue": "Press \"R\" to Continue"
+            "restart": {
+                "click": "Click Here To Restart",
+                "press": "Press \"R\" to Restart"
             },
             "eliminated-by": "<span id='gameover-eliminated'>Eliminated by</span> ${player}",
             "you-win": "<span id='gameover-you-win'>You Win!</span>",
-            "restart":{
-                "press": "Press \"R\" to Restart",
-                "click": "Click Here to Restart"
-            },
             "messages": {
                 "introductions": {
                     "0": "Hi",

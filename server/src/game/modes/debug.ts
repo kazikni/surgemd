@@ -6,7 +6,7 @@ import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { ModeManager } from "./mode_manager.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
-import { FinishAction, GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
+import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
 import { DefaultPlayerStatus, Player, PlayerStatus } from "../players/players.ts";
 
 export interface DebugModeSettings{
@@ -35,9 +35,12 @@ export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
         //h.play_momentary(HumanAnimations.getFromString("sit"),{force:true,duration:2})
         //h.app.clock.add_timeout(()=>h.play_momentary(HumanAnimations.getFromString("suicide"),{force:true}),5)
     }
+    override on_finish_action(p: Player<PlayerStatus>, _g: GameOver): void {
+        this.respawn_player(p)
+    }
     override player_make_gameover(p:Player<PlayerStatus>,win:boolean,params?:DamageParams):GameOver|undefined{
         const g=super.player_make_gameover(p,win,params)
-        return g&&{...g,type:GameOverType.Restart,finish_action:FinishAction.Respawn}
+        return g&&{...g,type:GameOverType.Restart}
     }
     override on_human_die(h:Human,params:DamageParams){
         super.on_human_die(h,params)

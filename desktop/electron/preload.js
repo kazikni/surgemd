@@ -9,5 +9,7 @@ contextBridge.exposeInMainWorld("electronAPI",{
     writeFileB:(path,content)=>ipcRenderer.invoke("fs-write-b",path,content),
     exist:path=>ipcRenderer.invoke("fs-exist",path),
     listDir:path=>ipcRenderer.invoke("fs-list",path),
-    fullscreen:enable=>ipcRenderer.invoke("fullscreen",enable)
+    remove:path=>ipcRenderer.invoke("fs-remove",path),
+    fullscreen:enable=>ipcRenderer.invoke("fullscreen",enable),
+    toggle_dev_mode:()=>ipcRenderer.invoke("dev_mode")
 })

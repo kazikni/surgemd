@@ -4,7 +4,9 @@ import { MenuSubScene } from "./subscenes.ts";
 import { ShowElement, Sound } from "common/engine/web.ts";
 import { RoomClient, RoomSnapshot } from "../../main/room.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
-import { yes_no_popup } from "./def.ts";
+import { input_popup, warning_popup, yes_no_popup } from "./def.ts";
+import { download_file, is_binary, is_binary_computer } from "../../main/desktop.ts";
+import { sources } from "../../main/config.ts";
 
 export interface CampaignLevelInfo{
     path:string
@@ -23,7 +25,6 @@ export interface CampaignLevelInfo{
     completed:boolean
     start_question?:({
         type:"yn",
-
     })&{
         question:string
     }
@@ -75,6 +76,33 @@ export async function load_campaign_info(menu:MenuScene,path:string="scripts/cam
 
 function esc(text:string|number):string{
     return String(text).replace(/[&<>"']/g,(c)=>`&#${c.charCodeAt(0)};`)
+}
+
+export interface ListItemAction{
+    text:string
+    color:string
+    on_click():void
+}
+function list_item(scene:MenuPlayScene,content:string,actions:ListItemAction[]=[]):HTMLDivElement{
+    const item=document.createElement("div")
+    item.className="mp-list-item"
+    item.innerHTML=content
+    if(actions.length){
+        const container=document.createElement("div")
+        container.className="actions"
+        for(const a of actions){
+            const button=document.createElement("button")
+            button.className=`btn-${a.color}`
+            button.textContent=a.text
+            button.onclick=()=>{
+                scene.app.menu.app.sounds.play(scene.app.menu.sounds.click)
+                a.on_click()
+            }
+            container.appendChild(button)
+        }
+        item.appendChild(container)
+    }
+    return item
 }
 
 export interface PlayModeView{
@@ -252,7 +280,12 @@ export const play_modes:PlayModeDef[]=[
                     app.scene=app.loading_scene
                     
                     try{
-                        await app.play("worker",{config:{level:info.path}})
+                        await app.play("worker",{config:{
+                            level:{
+                                path:info.path,
+                                start_question:question_response
+                            }
+                        }})
                     }catch(e){
                         console.error(e)
                         await app.play_scene.close()
@@ -391,7 +424,7 @@ export const play_modes:PlayModeDef[]=[
     </div>
     <div class="players mp-card">
         <h3 class="span-text-base">${esc(app.translation.get("menu.play.players"))}</h3>
-        <div class="list"></div>
+        <div class="mp-list"></div>
     </div>
     <details class="advanced mp-card">
         <summary class="span-text-base">${esc(app.translation.get("menu.play.advanced-settings"))}</summary>
@@ -404,7 +437,7 @@ export const play_modes:PlayModeDef[]=[
             const title=popup.querySelector(".title") as HTMLHeadingElement
             const btn_code=popup.querySelector(".code") as HTMLButtonElement
             const p2p=popup.querySelector(".p2p input") as HTMLInputElement
-            const list=popup.querySelector(".players .list") as HTMLDivElement
+            const list=popup.querySelector(".players .mp-list") as HTMLDivElement
             const textarea=popup.querySelector("textarea") as HTMLTextAreaElement
             const error=popup.querySelector(".advanced .error") as HTMLSpanElement
             const btn_play=popup.querySelector(".mp-play-btn") as HTMLButtonElement
@@ -443,26 +476,17 @@ export const play_modes:PlayModeDef[]=[
                 popup.classList.toggle("no-owner",kind!=="local"&&!is_leader)
                 list.replaceChildren()
                 players.forEach((p,i)=>{
-                    const row=document.createElement("div")
-                    row.className="player"
                     const badge=p.badge?app.resources.get_frame(p.badge)?.url:undefined
-                    row.innerHTML=`
+                    list.appendChild(list_item(scene,`
 ${badge?`<img class="badge" src="${esc(badge)}">`:""}
 <span class="name">${esc(p.name||GameConstants.player.defaultName)}</span>
 ${i===self?`<span class="tag">${esc(app.translation.get("menu.play.you"))}</span>`:""}
 ${kind==="room"&&i===leader?`<span class="tag leader">${esc(app.translation.get("menu.play.leader"))}</span>`:""}
-${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.translation.get("menu.play.host"))}</span>`:""}`
-                    if(kind==="room"&&is_leader&&i!==leader){
-                        const kick=document.createElement("button")
-                        kick.className="btn-red kick"
-                        kick.textContent=app.translation.get("menu.play.kick")
-                        kick.onclick=()=>{
-                            app.sounds.play(scene.app.menu.sounds.click)
-                            app.room?.send?.({type:"kick",id:p.id})
-                        }
-                        row.appendChild(kick)
-                    }
-                    list.appendChild(row)
+${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.translation.get("menu.play.host"))}</span>`:""}`,kind==="room"&&is_leader&&i!==leader?[{
+                        text:app.translation.get("menu.play.kick"),
+                        color:"red",
+                        on_click:()=>app.room?.send?.({type:"kick",id:p.id}),
+                    }]:[]))
                 })
                 if(kind==="room"){
                     btn_code.textContent=snapshot?.code??""
@@ -603,20 +627,102 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
         color:"blue",
         generate(scene,section){
             section.innerHTML=`
-<div class="mp-feature">
-    <h2 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.mode-editor"))}</h2>
-    <p>${esc(scene.app.menu.app.translation.get("menu.play.mode-editor-desc"))}</p>
-    <button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.open-editor"))}</button>
-</div>
+<h2 class="span-text-base text-title">${esc(scene.app.menu.app.translation.get(`menu.play.mode-editor`))}</h2>
+<button class="btn-green mp-play-btn">${esc(scene.app.menu.app.translation.get("menu.play.new-map"))}</button>
+${is_binary_computer?`
 <div class="mp-card">
-    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.recent-projects"))}</h3>
-    <div class="mp-empty">${esc(scene.app.menu.app.translation.get("menu.play.no-projects"))}</div>
-</div>`
+    <h3 class="span-text-base">${esc(scene.app.menu.app.translation.get("menu.play.maps"))}</h3>
+    <div class="mp-list"></div>
+</div>
+`:""}`
             const open=section.querySelector(".mp-play-btn") as HTMLButtonElement
-            open.onclick=()=>{
-                scene.app.menu.app.editor_scene.clear()
-                scene.app.menu.app.scene=scene.app.menu.app.editor_scene
+
+            if(is_binary){
+                open.onclick=async()=>{
+                    const name=(await scene.app.menu.popup.popup(input_popup(scene.app.menu.app.translation.get("menu.play.map-name")))) as string
+                    scene.app.menu.app.editor_scene.settings_default["name"]=name
+                    scene.app.menu.app.editor_scene.clear()
+                    scene.app.menu.app.scene=scene.app.menu.app.editor_scene
+                }
+            }else{
+                open.onclick=()=>{
+                    scene.app.menu.app.editor_scene.clear()
+                    scene.app.menu.app.scene=scene.app.menu.app.editor_scene
+                }
             }
+            if(!is_binary_computer)return
+
+            const app=scene.app.menu.app
+            const popup=scene.app.menu.popup
+            const list=section.querySelector(".mp-list") as HTMLDivElement
+            const {editor_path,editor_extension}=sources.save
+            const path_of=(name:string)=>`${editor_path}/${name}${editor_extension}`
+            const text=(id:string,vars:Record<string,string>={})=>app.translation.get(`menu.play.${id}`,vars)
+
+            const ask_name=async(value:string):Promise<string|undefined>=>{
+                const name=(await popup.popup<string|undefined>(input_popup(text("map-name"),"",undefined,undefined,value)))?.trim()
+                if(!name||name===value)return
+                if(/[\\/:*?"<>|]/.test(name)||name.startsWith(".")){
+                    await popup.popup(warning_popup(text("map-invalid-name")))
+                    return
+                }
+                if(await app.fs.exist(path_of(name))){
+                    await popup.popup(warning_popup(text("map-exists",{name:esc(name)})))
+                    return
+                }
+                return name
+            }
+            const open_map=async(name:string)=>{
+                await app.editor_scene.load(path_of(name))
+                app.editor_scene.settings["name"]=name
+                app.editor_scene.update_settings_window()
+                app.scene=app.editor_scene
+            }
+            const rename_map=async(name:string)=>{
+                const to=await ask_name(name)
+                if(!to)return
+                await app.fs.write_fileb(path_of(to),await app.fs.read_fileb(path_of(name)))
+                await app.fs.remove(path_of(name))
+            }
+            const copy_map=async(name:string)=>{
+                const to=await ask_name(name)
+                if(to)await app.fs.write_fileb(path_of(to),await app.fs.read_fileb(path_of(name)))
+            }
+            const download_map=async(name:string)=>{
+                download_file(name+editor_extension,await app.fs.read_fileb(path_of(name)))
+            }
+            const delete_map=async(name:string)=>{
+                if(await popup.popup<boolean>(yes_no_popup(text("map-delete-question",{name:esc(name)}))))await app.fs.remove(path_of(name))
+            }
+
+            const update=async()=>{
+                const files=await app.fs.exist(editor_path)?await app.fs.list_dir(editor_path):[]
+                const maps=files.filter((f)=>f.endsWith(editor_extension)).map((f)=>f.slice(0,-editor_extension.length)).sort((a,b)=>a.localeCompare(b))
+                list.replaceChildren(...maps.map((name)=>{
+                    const action=(id:string,color:string,func:(name:string)=>Promise<void>):ListItemAction=>({
+                        text:text(id),
+                        color,
+                        on_click:async()=>{
+                            try{
+                                await func(name)
+                            }catch(e){
+                                console.error(e)
+                                await popup.popup(warning_popup(text("map-error",{name:esc(name)})))
+                            }
+                            await update()
+                        }
+                    })
+                    return list_item(scene,`<span class="name">${esc(name)}</span>`,[
+                        action("map-open","green",open_map),
+                        action("map-rename","blue",rename_map),
+                        action("map-copy","blue",copy_map),
+                        action("map-download","blue",download_map),
+                        action("map-delete","red",delete_map),
+                    ])
+                }))
+                if(!maps.length)list.innerHTML=`<div class="mp-empty">${esc(text("no-maps"))}</div>`
+            }
+            return {on_open:update}
         }
     },
     {
@@ -704,7 +810,7 @@ export class MenuPlayScene extends MenuSubScene{
 </div>`
         this.header=this.root.querySelector("header") as HTMLHeadingElement
 
-        ;(this.header.querySelector(".back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene,"tv")
+        ;(this.header.querySelector(".back") as HTMLButtonElement).onclick=()=>this.app.menu.sub.transition(this.app.menu.main_scene)
         const nav=this.root.querySelector(".modes") as HTMLElement
         const small=this.root.querySelector(".small-modes") as HTMLDivElement
         const content=this.root.querySelector(".content") as HTMLElement

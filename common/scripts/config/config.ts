@@ -2,9 +2,14 @@ import { type HostConfig } from "../../engine/core.ts";
 import { KSPRResolutionDefinition, type KSPRDefinition } from "../../engine/core/lang/kspr.ts";
 import { ConnectionLimitConfig } from "../../engine/core/definition/definitions.ts";
 
+export interface GameLevelConfig{
+    path:string
+    start_question?:any
+    apply?:any
+}
 export interface GameConfig{
     mode?:string
-    level?:string
+    level?:GameLevelConfig
     settings?:any
     name?:string
 }
@@ -230,6 +235,7 @@ export const FinalCredits=[
         users: [
             "@showusmusic",
             "@rivals2444",
+            "Chillpeach",
             "Wreckfest",
             "Super Chicken Jumper",
             "I Wanna Be the Guy",

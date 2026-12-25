@@ -958,6 +958,9 @@ export function Guns_Default_Init():GunDef[]{
                 duration:0.2,
                 speed:0.6
             },
+            assets:{
+                world_tint:0x44455f,
+            }
         }),
         guns_factory.assault("m1921","c22",{
             name:"M1921",
@@ -1443,6 +1446,9 @@ export function Guns_Default_Init():GunDef[]{
                 duration:0.5,
                 speed:0.65
             },
+            assets:{
+                world_tint:0xffee22,
+            }
         }),
         guns_factory.dmr("m1_garand","c51",{
             name:"M1 Garand",

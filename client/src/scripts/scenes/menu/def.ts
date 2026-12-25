@@ -51,7 +51,7 @@ export function warning_popup(msg:string,btn_msg:string="Ok"): PopupFunction {
         }
     }
 }
-export function input_popup(msg:string,placeholder="message",enter_msg="Enter",limit?:number): PopupFunction {
+export function input_popup(msg:string,placeholder="message",enter_msg="Enter",limit?:number,value:string=""): PopupFunction {
     return (popup) => {
         popup.parent.innerHTML=`
 <p class="span-text">${msg}</p>
@@ -61,6 +61,7 @@ export function input_popup(msg:string,placeholder="message",enter_msg="Enter",l
 </div>`
         const input = popup.parent.querySelector("#popup-input") as HTMLInputElement
         const enter = popup.parent.querySelector("#popup-enter") as HTMLButtonElement
+        input.value=value
         input.onkeydown=(e)=>{
             if(e.keyCode===13)popup.resolve(input.value)
         }
@@ -767,7 +768,7 @@ export async function MenuInitDefault(c:CTabs,menu:MenuScene){
             id:"play",
             name:"menu.options.play",
             subscene:"play",
-            transition:"tv"
+            //transition:"tv"
         },
         {
             id:"loadout",

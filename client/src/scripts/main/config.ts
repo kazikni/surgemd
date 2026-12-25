@@ -1,6 +1,8 @@
 import { Casters, GamepadButtonID,is_mobile as is_mobile_test, Key } from "common/engine/web.ts";
+import { is_binary } from "./desktop.ts";
 
 export const api={
+    binary:is_binary,
     enabled:true,
     url:"://localhost:8000"
 }
@@ -25,11 +27,21 @@ export const socials={
 export const sources={
     save:{
         key:"surgemd-settings",
-        file:"save/settings.json"
+        file:"save/settings.json",
+
+        editor_path:"save/editor",
+        editor_extension:".map"
     },
 
     menu_music:"/assets/sounds/musics/menu_music.mp3",
     intro:"/assets/videos/intro.mp4",
+
+    editor_musics:[
+        "/assets/sounds/musics/editor_music_1.mp3",
+        "/assets/sounds/musics/editor_music_2.wav",
+        "/assets/sounds/musics/editor_music_3.mp3",
+    ] as string[],
+
     loading_screens:[
         "/assets/img/menu/loading_screens/normal.png",
         "/assets/img/menu/loading_screens/tundra.png",

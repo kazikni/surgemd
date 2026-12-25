@@ -301,12 +301,17 @@ return {
         async [level_events.spawn_player](player,human,first){
             if(this.character)this.apply_character(human,this.character)
             if(!first)return
-            await this.show_cutscene([
-                {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/normal.png"},
-                {type:CutsceneCommandType.WaitInput},
-                {type:CutsceneCommandType.SetFrame},
-                ...this.make_level_intro(),
-            ])
+
+            const cutscene=[]
+            if(this.config.start_question){
+                cutscene.push(
+                    {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/normal.png"},
+                    {type:CutsceneCommandType.WaitInput},
+                    {type:CutsceneCommandType.SetFrame}
+                )
+            }
+            cutscene.push(...this.make_level_intro())
+            await this.show_cutscene(cutscene)
         }
     }
 }

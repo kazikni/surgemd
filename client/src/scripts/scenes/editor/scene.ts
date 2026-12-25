@@ -1,10 +1,12 @@
-import { ColorM, DynamicStream, StaticStream, Stream, v2, Vec2 } from "common/engine/core.ts";
-import { build_setting_input, ClientScene2D, HideElement, InputEventType, Key, SettingDef, ShowElement, SMDE_Menu } from "common/engine/web.ts";
+import { ColorM, DynamicStream, random, StaticStream, Stream, v2, Vec2 } from "common/engine/core.ts";
+import { build_setting_input, ClientScene2D, HideElement, InputEventType, Key, SettingDef, ShowElement, SMDE_Menu, Sound } from "common/engine/web.ts";
 import { type BuildingDef } from "common/scripts/definitions/objects/buildings_base.ts";
 import { Layers } from "common/scripts/others/constants.ts";
 import { type Application } from "../../main/app.ts";
 import { PlayScene } from "../play/scene.ts";
 import { building_to_string, editor_events, editor_objects, type EditorObject, type EditorObjectDef } from "./objects.ts";
+import { download_file, is_binary } from "../../main/desktop.ts";
+import { sources } from "../../main/config.ts";
 
 export class EditorWindow{
     editor:EditorScene
@@ -76,8 +78,6 @@ export class ObjectsEditorWindow extends EditorWindow{
 }
 
 export class EditorScene extends PlayScene{
-    desktop:boolean
-
     editor_defs:Record<string,EditorObjectDef>={}
     editor_list:EditorObject[]=[]
     selected?:EditorObject
@@ -102,9 +102,8 @@ export class EditorScene extends PlayScene{
     drag_moved:boolean=false
     mouse_screen:Vec2=v2.zero()
 
-    constructor(app:Application,desktop:boolean=false){
+    constructor(app:Application){
         super()
-        this.desktop=desktop
         for(const def of editor_objects)this.add_editor_def(def)
         this.init(app)
         this.clear()
@@ -461,33 +460,24 @@ export class EditorScene extends PlayScene{
         return this.reload_sources()
     }
 
-    async save(name:string=this.get_setting("name"),path:string="save/editor"){
+    async save(name:string=this.get_setting("name"),path:string=sources.save.editor_path){
         const stream=new DynamicStream()
         this.encode(stream)
         const data=stream.data.slice(0,stream.length)
-        if(this.desktop){
-            const fs=this.app.save.fs
-            if(!fs)throw new Error("File system unavailable")
-            if(!await fs.exist(path))await fs.make_dir(path)
-            await fs.write_fileb(`${path}/${name}.smde`,data)
-            return
+        const file=name+sources.save.editor_extension
+        if(is_binary){
+            if(!this.app.fs)throw new Error("File system unavailable")
+            if(!await this.app.fs.exist(path))await this.app.fs.make_dir(path)
+            await this.app.fs.write_fileb(`${path}/${file}`,data)
+        }else{
+            download_file(file,data)
         }
-        const url=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}))
-        const a=document.createElement("a")
-        a.href=url
-        a.download=`${name}.smde`
-        document.body.appendChild(a)
-        a.click()
-        setTimeout(()=>{
-            URL.revokeObjectURL(url)
-            a.remove()
-        },1000)
     }
     async load(source?:string|ArrayBuffer|Uint8Array){
         if(source===undefined){
             const input=document.createElement("input")
             input.type="file"
-            input.accept=".smde"
+            input.accept=sources.save.editor_extension
             input.onchange=async()=>{
                 const file=input.files?.[0]
                 if(file)await this.load(await file.arrayBuffer())
@@ -496,7 +486,7 @@ export class EditorScene extends PlayScene{
             return
         }
         if(typeof source==="string"){
-            const fs=this.app.save.fs
+            const fs=this.app.fs
             if(!fs)throw new Error("File system unavailable")
             source=await fs.read_fileb(source)
         }
@@ -544,11 +534,41 @@ export class EditorScene extends PlayScene{
         }
     }
 
+    music_loading:boolean=false
+    music?:Sound|Promise<Sound>
+    stop_music(){
+        const c=this.app.sounds.controllers["music"]
+        c?.set?.(undefined)
+        if(this.music!==undefined){
+            if(!this.music_loading&&(this.music as Sound).id)this.app.resources.unload_sound((this.music as Sound).id)
+        }
+        this.music=undefined
+        this.music_loading=false
+    }
+    play_music(){
+        this.stop_music()
+        this.music_loading=true
+        const c=this.app.sounds.controllers["music"]
+
+        this.music=this.app.resources.load_sound("__music",{src:random.choose(sources.editor_musics)})
+        this.music.then((v)=>{
+            this.music_loading=false
+            if(this.music){
+                this.music=v
+                c?.set?.(this.music,{on_complete:this.play_music.bind(this),volume:0.5})
+            }else{
+                this.app.resources.unload_sound(v.id)
+            }
+        })
+    }
+
     override on_set(){
         super.on_set()
         HideElement(this.game_ui)
         ShowElement(this.ui_root)
-        void this.reload_sources()
+        this.reload_sources()
+
+        this.play_music()
     }
     override on_unset(){
         super.on_unset()
@@ -557,6 +577,8 @@ export class EditorScene extends PlayScene{
         this.menu?.remove()
         this.menu=undefined
         this.dragging=undefined
+
+        this.stop_music()
     }
 
     override update(dt:number){

@@ -79,7 +79,7 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
                 arm2:"human_hand_1_2",
             },
             mounth:{
-                position:v2(0.33,0),
+                position:v2(0.33,0), //v2(0.35,0)
                 normal:"human_mounth_1_1",
                 open:"human_mounth_1_2"
             }
@@ -139,13 +139,13 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
         //Eyes
         {
             item:LoadoutItemKind.Eyes,
-            position:v2(0.2,0),
+            position:v2(0.2,0), // v2(0.25,0)
             id_string:"eyes_1",
             rank:ItemRank.E,
         },
         {
             item:LoadoutItemKind.Eyes,
-            position:v2(0.2,0),
+            position:v2(0.2,0), // v2(0.25,0)
             id_string:"eyes_2",
             rank:ItemRank.E,
         },
@@ -430,6 +430,18 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
                 rotation:-1.1,
                 zIndex:9,
                 scale:1.7
+            }
+        },
+        {
+            item:LoadoutItemKind.Accessory,
+            id_string:"white_cap",
+            rank:ItemRank.E,
+            frame:{
+                image:"cap",
+                position:v2(-0.11,0),
+                rotation:0,
+                zIndex:9,
+                scale:2.2
             }
         },
     ]

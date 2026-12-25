@@ -1,7 +1,7 @@
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { GELONet, type SimulatedGELO } from "../../../main/base.ts";
 import { create_script, type CutsceneCommand, CutsceneCommandType, type FileManager, gel_events, mergeDeep, parseJSONC, Path, type Stream } from "common/engine/core.ts";
-import { type GameConfig } from "common/scripts/config/config.ts";
+import { GameLevelConfig, type GameConfig } from "common/scripts/config/config.ts";
 import { type LevelCharacter, type LevelDefinition } from "../../../maps/level_definition.ts";
 import { mode_events, type ModeManager } from "../../../modes/mode_manager.ts";
 import { GameOverType, type GameOver } from "common/scripts/net/gameover_packet.ts";
@@ -26,6 +26,7 @@ export interface LevelFinishEvent{
 export type SI_Level=SimulatedGELO&{
     fs:FileManager
     path:string
+    config:GameLevelConfig
     def:LevelDefinition
     mode?:ModeManager<any,any>
     spawned:Set<number>
@@ -38,7 +39,7 @@ export type SI_Level=SimulatedGELO&{
 
     initialize_mode?:(config:GameConfig)=>GameConfig|undefined|Promise<GameConfig|undefined>
 
-    load(fs:FileManager,path:string):Promise<void>
+    load(fs:FileManager,config:GameLevelConfig):Promise<void>
     get_config(config:GameConfig):Promise<GameConfig>
     init(mode:ModeManager<any,any>):void
     begin():Promise<void>
@@ -72,9 +73,10 @@ export const si_level:ComponentDef<SI_Level>={
         },
     },
     methods:{
-        async load(fs:FileManager,path:string){
+        async load(fs:FileManager,config:GameLevelConfig){
             this.fs=fs
-            this.path=path
+            this.path=config.path
+            this.config=config
             this.def=parseJSONC(await fs.read_file(this.resolve_path("level.jsonc"))) as LevelDefinition
             const source=await fs.read_file(this.resolve_path(this.def.script??"level.js"))
             const script=create_script(source,this.app.globals)() as ComponentDef|undefined
@@ -86,6 +88,7 @@ export const si_level:ComponentDef<SI_Level>={
             if(!mode?.mode)throw new Error(`Level "${this.path}" Has No Mode`)
             return {
                 ...config,
+                level:this.config,
                 mode:mode.mode,
                 settings:{...config.settings,...mode.settings},
             }
@@ -115,11 +118,11 @@ export const si_level:ComponentDef<SI_Level>={
                 this.emit_event(level_events.game_finish,{winners,win} satisfies LevelFinishEvent)
             })
             
-            this.emit_event(level_events.init)
+            this.emit_event(level_events.init,this.config)
         },
         async begin(){
             const events=this.__events.get(level_events.begin)??[]
-            await Promise.all(events.map((e)=>e(this.mode)))
+            await Promise.all(events.map((e)=>e(this.mode,this.config)))
         },
         show_cutscene(cutscene:CutsceneCommand[]):Promise<void>{
             this._cutscene?.solve()

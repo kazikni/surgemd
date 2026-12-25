@@ -15,12 +15,13 @@ import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type WorkerGameOptions } from "../scenes/play/worker.ts";
 import { RoomClient } from "./room.ts";
 import { components } from "../instances/components.ts";
+import { is_binary } from "./desktop.ts";
 
 export class Application extends ClientApplication{
     menu_scene=new MenuScene()
     loading_scene=new LoadingScreenScene()
     cutscene_scene=new CutsceneScene()
-    editor_scene=new EditorScene(this,false)
+    editor_scene=new EditorScene(this)
     play_scene!:PlayScene
 
     loaded:boolean=false
@@ -76,7 +77,7 @@ export class Application extends ClientApplication{
             document.body.style.setProperty("--ui-panel-backdrop-filter","none")
         }
 
-        await this.save.settings.init({
+        await this.save.settings.init(is_binary?{type:"file",fs:this.fs,path:sources.save.file}:{
             type:"localstorage",
             key:sources.save.key
         })
@@ -139,7 +140,7 @@ export class Application extends ClientApplication{
                 url:params.get("server")??undefined,
                 config:{
                     mode:mode??"normal",
-                    level,
+                    level:level===undefined?undefined:JSON.parse(level),
                     settings:map?{map:{def:map}}:{}
                 },
             },undefined,params.get("record")==="true")

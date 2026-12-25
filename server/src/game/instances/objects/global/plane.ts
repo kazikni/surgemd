@@ -46,7 +46,8 @@ export class Plane extends AirBody {
             switch (this.type) {
                 case 0:
                     this.scene.add_object(this.scene.make_object(object_instance_type.parachute),this.layer,undefined,{position:this.target_pos,obstacle:this.obstacle!})
-                    (this.scene.gelo.name_id["player_info"] as SI_PlayerInfo|undefined)?.add_ping(this.app.definitions.pings.getFromString("ping_airdrop"),0xffffff,this.position)
+                    ;(this.scene.gelo.name_id["player_info"] as SI_PlayerInfo|undefined)?.add_ping(this.app.definitions.pings.getFromString("ping_airdrop"),0xffffff,this.position)
+                    //this.destroy()
                     break
                 case 1: {
                     for(let c=0;c<this.count;c++){
@@ -109,7 +110,7 @@ export class Plane extends AirBody {
             hasObstacle
         ] = stream.read_boolean_group()
 
-        this.called = called
+        //this.called = called
         if(hasOwner){
             this.owner = this.manager.objects[ctx.coid[stream.read_id()]] as SimObject|undefined
         }

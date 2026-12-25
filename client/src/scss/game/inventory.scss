@@ -206,6 +206,7 @@
             object-fit: contain;
         }
         span {
+            font-family: "Russo-One";
             position: absolute;
             top: -5%;
             transform: translateY(-100%);
@@ -238,6 +239,7 @@
     transform: translate(-100%,-100%);
 
     #item-tooltip-title{
+        font-family: "Russo-One";
         font-weight:bold;
         margin-bottom:2%;
         font-size:2vh;

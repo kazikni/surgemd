@@ -3,6 +3,7 @@ import { Application } from "./main/app.ts";
 import "../scss/main.scss"
 import { FetchFileManager } from "common/engine/core.ts";
 import { is_mobile } from "./main/config.ts";
+import { BinFileManager, is_binary } from "./main/desktop.ts";
 
 async function requestImmersive() {
     const el = document.documentElement;
@@ -32,7 +33,7 @@ if(is_mobile){
 
 const canvas=document.querySelector("#game-canvas") as HTMLCanvasElement
 const renderer=new WebglRenderer(canvas)
-const app = new Application(new FetchFileManager(),renderer)
+const app = new Application(is_binary?new BinFileManager():new FetchFileManager(),renderer)
 app.bind()
 app.mainloop(true)
 

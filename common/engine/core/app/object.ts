@@ -156,9 +156,9 @@ export const default_objects2d_components={
         methods:{
             physics_unfreeze():void{
                 const frozen=this.physics_timer<=0
-                this.physics_timer=1
+                this.physics_timer=0.5
                 if(!frozen||!this.registred)return
-                this.manager.layers[this.layer].physics_tick.push(this.id)
+                this.manager.layers[this.layer].physics_tick.push(this)
             }
         }
     },
@@ -416,11 +416,11 @@ export type CheckpointContext={
 }
 export class Layer2D{
     id:number=0
-    orden:number[]=[]
-    ticks:number[]=[]
-    physics_tick:number[]=[]
-    net_update:number[]=[]
-    render:number[]=[]
+    orden:BaseObject2D[]=[]
+    ticks:BaseObject2D[]=[]
+    physics_tick:BaseObject2D[]=[]
+    net_update:BaseObject2D[]=[]
+    render:BaseObject2D[]=[]
 }
 
 export class GameObjectPool2D<GameObject extends BaseObject2D> {
@@ -527,10 +527,10 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     }
     update_layers_orden(){
         for(const layer of this.layers_orden){ 
-            layer.ticks=layer.orden.filter((v)=>this.objects[v].allow_tick)
-            layer.render=layer.orden.filter((v)=>this.objects[v].allow_render)
-            layer.net_update=layer.orden.filter((v)=>this.objects[v].allow_net_update)
-            layer.physics_tick=layer.orden.filter((v)=>(this.objects[v].__components.has("dc_physics")&&(this.objects[v] as unknown as BaseObject2D_Physics).physics_timer>0))
+            layer.ticks=layer.orden.filter((v)=>v.allow_tick)
+            layer.render=layer.orden.filter((v)=>v.allow_render)
+            layer.net_update=layer.orden.filter((v)=>v.allow_net_update)
+            layer.physics_tick=layer.orden.filter((v)=>(v.__components.has("dc_physics")&&(v as unknown as BaseObject2D_Physics).physics_timer>0))
         }
     }
     set_layer(obj: GameObject, new_layer: number) {
@@ -581,20 +581,20 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         obj.set_dirty_full()
 
         this.objects[obj.id]=obj
-        this.layers[obj.layer].orden.push(obj.id)
+        this.layers[obj.layer].orden.push(obj)
         this.cells.registry(obj)
 
         if(obj.allow_tick){
-            this.layers[obj.layer].ticks.push(obj.id)
+            this.layers[obj.layer].ticks.push(obj)
         }
         if(obj.allow_render){
-            this.layers[obj.layer].render.push(obj.id)
+            this.layers[obj.layer].render.push(obj)
         }
         if(obj.allow_net_update){
-            this.layers[obj.layer].net_update.push(obj.id)
+            this.layers[obj.layer].net_update.push(obj)
         }
         if((obj as unknown as BaseObject2D_Physics).physics_timer&&(obj as unknown as BaseObject2D_Physics).physics_timer>0){
-            this.layers[obj.layer].physics_tick.push(obj.id)
+            this.layers[obj.layer].physics_tick.push(obj)
         }
         this.cells.update_object(obj)
     }
@@ -603,22 +603,22 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         obj.registred=false
         if(obj.pool)obj.pool.release(obj)
         this.cells.unregistry(obj)
-        let idx=this.layers[obj.layer].orden.indexOf(obj.id)
+        let idx=this.layers[obj.layer].orden.indexOf(obj)
         if(idx>=0)this.layers[obj.layer].orden.splice(idx,1)
         if(obj.allow_tick){
-            idx=this.layers[obj.layer].ticks.indexOf(obj.id)
+            idx=this.layers[obj.layer].ticks.indexOf(obj)
             if(idx>=0)this.layers[obj.layer].ticks.splice(idx,1)
         }
         if((obj as unknown as BaseObject2D_Physics).physics_timer&&(obj as unknown as BaseObject2D_Physics).physics_timer>0){
-            idx=this.layers[obj.layer].physics_tick.indexOf(obj.id)
+            idx=this.layers[obj.layer].physics_tick.indexOf(obj)
             if(idx>=0)this.layers[obj.layer].physics_tick.splice(idx,1)
         }
         if(obj.allow_net_update){
-            idx=this.layers[obj.layer].net_update.indexOf(obj.id)
+            idx=this.layers[obj.layer].net_update.indexOf(obj)
             if(idx>=0)this.layers[obj.layer].net_update.splice(idx,1)
         }
         if(obj.allow_render){
-            idx=this.layers[obj.layer].render.indexOf(obj.id)
+            idx=this.layers[obj.layer].render.indexOf(obj)
             if(idx>=0)this.layers[obj.layer].render.splice(idx,1)
         }
         if(this.part_dirty_cache[obj.id])delete this.part_dirty_cache[obj.id]
@@ -892,12 +892,12 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
             const objects:GameObject[]=[]
             stream.write_uint8(l.id)
             for(const o of l.orden){
-                if(this.objects[o]?.allow_checkpoint){
-                    if(this.valid_encode_object_checkpoint_cb&&!this.valid_encode_object_checkpoint_cb(this.objects[o]))continue
-                    if(!blacklist.has(this.objects[o].instance_type)){
-                        objects.push(this.objects[o])
-                        ctx.coid[idx]=this.objects[o].id
-                        ctx.idco[this.objects[o].id]=idx
+                if(o?.allow_checkpoint){
+                    if(this.valid_encode_object_checkpoint_cb&&!this.valid_encode_object_checkpoint_cb(o as GameObject))continue
+                    if(!blacklist.has(o.instance_type)){
+                        objects.push(o as GameObject)
+                        ctx.coid[idx]=o.id
+                        ctx.idco[o.id]=idx
                         idx++
                     }
                 }
@@ -964,8 +964,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     }
     tick(dt:number){
         for(const l of this.layers_orden){
-            for(const o of l.ticks){
-                const obj=this.objects[o]
+            for(const obj of l.ticks){
                 try{
                     obj.tick(dt)
                 }catch(err){
@@ -973,8 +972,8 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
                 }
             }
             for(let ii=0;ii<l.physics_tick.length;ii++){
-                const id=l.physics_tick[ii]
-                const obj=this.objects[id] as unknown as BaseObject2D_Physics
+                const obj=l.physics_tick[ii] as unknown as BaseObject2D_Physics
+                const id=obj.id
                 if(obj.destroyed){
                     obj.physics_timer=0
                     l.physics_tick.splice(ii,1)
@@ -991,7 +990,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
                     this.cells.update_object(this.objects[id])
                     this.cells.dirty_objects.delete(id)
                 }
-                if(l.physics_tick[ii]!==id){
+                if(l.physics_tick[ii]!==obj){
                     ii--
                 }else if(obj.physics_timer<=0){
                     l.physics_tick.splice(ii,1)
@@ -1003,8 +1002,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     }
     render(dt:number){
         for(const l of this.layers_orden){
-            for(const o of l.render){
-                const obj=this.objects[o]
+            for(const obj of l.render){
                 obj.emit_event(gel_events.render,dt)
             }
         }
@@ -1025,8 +1023,8 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         this.full_dirty_objects={}
         this.part_dirty_objects={}
         for(const l of this.layers_orden){
-            for(const o of l.net_update){
-                this.objects[o].emit_event(gel_events.net_update)
+            for(const obj of l.net_update){
+                obj.emit_event(gel_events.net_update)
             }
         }
     }

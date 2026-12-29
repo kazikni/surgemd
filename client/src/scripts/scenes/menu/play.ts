@@ -127,10 +127,11 @@ export const play_modes:PlayModeDef[]=[
         regenerate:true,
         generate(scene,section,button){
             const api=scene.app.menu.app.api_public
-            button.classList.toggle("btn-green-adv",!!api)
-            button.classList.toggle("btn-orange-adv",!api)
+            const ok=api?.regions?.length!==undefined&&api.regions.length>0
+            button.classList.toggle("btn-green-adv",!!ok)
+            button.classList.toggle("btn-orange-adv",!ok)
             button.querySelector(".status")?.remove()
-            if(!api){
+            if(!ok){
                 button.insertAdjacentHTML("beforeend",`<span class="status">${esc(scene.app.menu.app.translation.get("menu.play.status-offline"))}</span>`)
                 section.innerHTML=`
 <div class="mp-unavailable">

@@ -70,7 +70,7 @@ export const TutorialMap:MapDef={
     },
     generation:{
         base:FloorType.Grass,
-        objects:{
+        /*objects:{
             buildings:[
                 {def:"main_structure",position:v2(0,0),side:0},
             ],
@@ -81,7 +81,7 @@ export const TutorialMap:MapDef={
                 {def:"ak47",count:1,position:v2(19,49.5)},
                 {def:"c51",count:240,position:v2(19,50.5)}
             ]
-        }
+        }*/
     },
 }
 export const map=TutorialMap

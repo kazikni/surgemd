@@ -133,7 +133,6 @@ export const TundraBiome:MapBiomeDef={
         "/assets/sounds/musics/online/game_tundra_music_3.mp3",
         "/assets/sounds/musics/online/game_tundra_music_4.mp3",
     ],
-    particles:[],
     ambient_sound:"snowstorm_ambience"
 }
 // No Shotguns

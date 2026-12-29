@@ -22,7 +22,9 @@ export abstract class MovingBody extends SimObject{
         }
         if((obj as unknown as StaticBody).physical.no_collision)return
         const collisions:OverlapCollision2D[]=this.collider.overlap_collisions(obj.collider)
-        for(const col of collisions)v2m.sub(this.position,this.position,v2.scale(col.dir,col.pen))
+        for(const col of collisions){
+            this.position=v2.sub(this.position,v2.scale(col.dir,col.pen))
+        }
     }
     move(dt:number){
         this.position=this.scene.map.clamp_collider(v2.add(this.position,v2.scale(this.velocity,dt)),this.collider)

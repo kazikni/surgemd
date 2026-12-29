@@ -22,7 +22,7 @@ export class Parachute extends SimObject{
         this.obstacle=args.obstacle
         this.lifetime=args.lifetime??this.lifetime
         this.base_collider=new CircleCollider2D(v2.zero(),3)
-        this.position=v2.clone(args.position)
+        this.position=args.position
     }
     on_tick(dt:number){
         this.time+=dt

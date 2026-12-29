@@ -28,7 +28,7 @@ export class SyncedParticle extends MovingBody{
 
     on_create(args:{position:Vec2,def:SyncedParticleDef,owner?:ProjectileOwner}){
         this.owner=args.owner
-        this.position=v2.clone(args.position)
+        this.position=args.position
         this.def=args.def
         this.base_collider=this.def.collider??new CircleCollider2D(v2.zero(),1.5)
         this.rotation=random.rad()

@@ -13,13 +13,13 @@ const object_hooks:[number,string][]=[
     [gel_events.destroy,"on_destroy"],
     [gel_events.layer_set,"on_layer_set"],
     [gel_events.tick,"on_tick"],
+    [gel_events.physics_tick,"on_physics_tick"],
     [gel_events.net_encode,"on_encode_net"],
     [gel_events.net_decode,"on_decode_net"],
     [gel_events.net_update,"on_net_update"],
     [gel_events.checkpoint_encode,"on_encode_checkpoint"],
     [gel_events.checkpoint_decode,"on_decode_checkpoint"],
 ]
-
 export abstract class BaseObject2D extends BaseGEL{
     // Physical
     public collider:Collider2D
@@ -82,7 +82,6 @@ export abstract class BaseObject2D extends BaseGEL{
     instance_type:number=0
 
     allow_tick:boolean=false
-    allow_physics_update:boolean=false
     allow_render:boolean=false
     allow_net_update:boolean=false
     allow_dirty:boolean=true
@@ -96,7 +95,6 @@ export abstract class BaseObject2D extends BaseGEL{
     net_sync_creation:boolean=true
     net_sync_cache:boolean=true
 
-    physics_frozen:boolean=false
     is_new:boolean=true
 
     // deno-lint-ignore no-explicit-any
@@ -141,12 +139,30 @@ export abstract class BaseObject2D extends BaseGEL{
         if(this.allow_dirty)this.manager.full_dirty_objects[this.id]=this
     }
 }
-/*export abstract class SimpleBaseObject2D{
-    manager!:GameObjectManager2D<any>
-    
-    public destroyed:boolean=false
-}*/
 
+export interface BaseObject2D_Physics extends BaseObject2D{
+    physics_timer:number
+    physics_unfreeze():void
+}
+
+export const default_objects2d_components={
+    physical:{
+        id_string:"dc_physics",
+        events:{
+            [gel_events.bind](){
+                this.physics_timer=0
+            }
+        },
+        methods:{
+            physics_unfreeze():void{
+                const frozen=this.physics_timer<=0
+                this.physics_timer=1
+                if(!frozen||!this.registred)return
+                this.manager.layers[this.layer].physics_tick.push(this.id)
+            }
+        }
+    },
+}satisfies Record<string,GELComponent<BaseObject2D_Physics>>
 export type CellOObject={
     id:number
     layer:number
@@ -398,12 +414,13 @@ export type CheckpointContext={
     idco:Record<number,number> // Record<ObjectID, CheckpointObjectID>
     coid:Record<number,number> // Record<CheckpointObjectID, ObjectID>
 }
-export interface Layer2D{
-    orden:number[]
-    ticks:number[]
-    physics_update:number[]
-    net_update:number[]
-    render:number[]
+export class Layer2D{
+    id:number=0
+    orden:number[]=[]
+    ticks:number[]=[]
+    physics_tick:number[]=[]
+    net_update:number[]=[]
+    render:number[]=[]
 }
 
 export class GameObjectPool2D<GameObject extends BaseObject2D> {
@@ -450,7 +467,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     cells:CellsManager2D<GameObject>
 
     layers:Record<number,Layer2D>={}
-    layers_orden:number[]=[]
+    layers_orden:Layer2D[]=[]
 
     objects:Record<number,GameObject>={}
     pools:Record<number,GameObjectPool2D<GameObject>>={}
@@ -509,11 +526,11 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         }
     }
     update_layers_orden(){
-        for(const l of this.layers_orden){
-            this.layers[l].ticks=this.layers[l].orden.filter((v)=>this.objects[v].allow_tick)
-            this.layers[l].render=this.layers[l].orden.filter((v)=>this.objects[v].allow_render)
-            this.layers[l].net_update=this.layers[l].orden.filter((v)=>this.objects[v].allow_net_update)
-            this.layers[l].physics_update=this.layers[l].orden.filter((v)=>this.objects[v].allow_physics_update)
+        for(const layer of this.layers_orden){ 
+            layer.ticks=layer.orden.filter((v)=>this.objects[v].allow_tick)
+            layer.render=layer.orden.filter((v)=>this.objects[v].allow_render)
+            layer.net_update=layer.orden.filter((v)=>this.objects[v].allow_net_update)
+            layer.physics_tick=layer.orden.filter((v)=>(this.objects[v].__components.has("dc_physics")&&(this.objects[v] as unknown as BaseObject2D_Physics).physics_timer>0))
         }
     }
     set_layer(obj: GameObject, new_layer: number) {
@@ -570,14 +587,14 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         if(obj.allow_tick){
             this.layers[obj.layer].ticks.push(obj.id)
         }
-        if(obj.allow_physics_update){
-            this.layers[obj.layer].physics_update.push(obj.id)
-        }
         if(obj.allow_render){
             this.layers[obj.layer].render.push(obj.id)
         }
         if(obj.allow_net_update){
             this.layers[obj.layer].net_update.push(obj.id)
+        }
+        if((obj as unknown as BaseObject2D_Physics).physics_timer&&(obj as unknown as BaseObject2D_Physics).physics_timer>0){
+            this.layers[obj.layer].physics_tick.push(obj.id)
         }
         this.cells.update_object(obj)
     }
@@ -592,9 +609,9 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
             idx=this.layers[obj.layer].ticks.indexOf(obj.id)
             if(idx>=0)this.layers[obj.layer].ticks.splice(idx,1)
         }
-        if(obj.allow_physics_update){
-            idx=this.layers[obj.layer].physics_update.indexOf(obj.id)
-            if(idx>=0)this.layers[obj.layer].physics_update.splice(idx,1)
+        if((obj as unknown as BaseObject2D_Physics).physics_timer&&(obj as unknown as BaseObject2D_Physics).physics_timer>0){
+            idx=this.layers[obj.layer].physics_tick.indexOf(obj.id)
+            if(idx>=0)this.layers[obj.layer].physics_tick.splice(idx,1)
         }
         if(obj.allow_net_update){
             idx=this.layers[obj.layer].net_update.indexOf(obj.id)
@@ -621,16 +638,16 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     exist_object(id:number):boolean{
         return Object.hasOwn(this.objects,id)
     }
-    add_layer(layer: number) {
-        if (this.layers[layer]) return;
-        this.layers[layer] = {
-            orden: [],
-            ticks:[],
-            render:[],
-            physics_update:[],
-            net_update:[]
+    unfreeze_objects(collider:Collider2D,layer:number){
+        for(const obj of this.cells.collider_get_objects(collider,layer)){
+            ;(obj as unknown as Partial<BaseObject2D_Physics>).physics_unfreeze?.()
         }
-        this.layers_orden.push(layer)
+    }
+    add_layer(layer: number) {
+        if(this.layers[layer])return
+        this.layers[layer]=new Layer2D()
+        this.layers[layer].id=layer
+        this.layers_orden.push(this.layers[layer])
     }
     proccess_object_net(stream: Stream): GameObject | undefined {
         const size = stream.read_uint24()
@@ -873,8 +890,8 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         // Create Objects
         for(const l of this.layers_orden){
             const objects:GameObject[]=[]
-            stream.write_uint8(l)
-            for(const o of this.layers[l].orden){
+            stream.write_uint8(l.id)
+            for(const o of l.orden){
                 if(this.objects[o]?.allow_checkpoint){
                     if(this.valid_encode_object_checkpoint_cb&&!this.valid_encode_object_checkpoint_cb(this.objects[o]))continue
                     if(!blacklist.has(this.objects[o].instance_type)){
@@ -947,7 +964,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
     }
     tick(dt:number){
         for(const l of this.layers_orden){
-            for(const o of this.layers[l].ticks){
+            for(const o of l.ticks){
                 const obj=this.objects[o]
                 try{
                     obj.tick(dt)
@@ -955,12 +972,38 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
                     console.error(err)
                 }
             }
+            for(let ii=0;ii<l.physics_tick.length;ii++){
+                const id=l.physics_tick[ii]
+                const obj=this.objects[id] as unknown as BaseObject2D_Physics
+                if(obj.destroyed){
+                    obj.physics_timer=0
+                    l.physics_tick.splice(ii,1)
+                    ii--
+                    continue
+                }
+                obj.physics_timer-=dt
+                try{
+                    obj.emit_event(gel_events.physics_tick,dt)
+                }catch(err){
+                    console.error(err)
+                }
+                if(this.cells.dirty_objects.has(id)){
+                    this.cells.update_object(this.objects[id])
+                    this.cells.dirty_objects.delete(id)
+                }
+                if(l.physics_tick[ii]!==id){
+                    ii--
+                }else if(obj.physics_timer<=0){
+                    l.physics_tick.splice(ii,1)
+                    ii--
+                }
+            }
         }
         this.cells.tick()
     }
     render(dt:number){
         for(const l of this.layers_orden){
-            for(const o of this.layers[l].render){
+            for(const o of l.render){
                 const obj=this.objects[o]
                 obj.emit_event(gel_events.render,dt)
             }
@@ -982,7 +1025,7 @@ export class ObjectManager2D<GameObject extends BaseObject2D>{
         this.full_dirty_objects={}
         this.part_dirty_objects={}
         for(const l of this.layers_orden){
-            for(const o of this.layers[l].net_update){
+            for(const o of l.net_update){
                 this.objects[o].emit_event(gel_events.net_update)
             }
         }

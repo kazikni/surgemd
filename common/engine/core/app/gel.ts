@@ -170,13 +170,14 @@ export const gel_events={
     update_collider:7,
     destroy:8,
     tick:9,
-    render:10,
-    net_encode:11,
-    net_decode:12,
-    net_update:13,
-    checkpoint_encode:14,
-    checkpoint_decode:15,
-    last:16,
+    physics_tick:10,
+    render:11,
+    net_encode:12,
+    net_decode:13,
+    net_update:14,
+    checkpoint_encode:15,
+    checkpoint_decode:16,
+    last:17,
 } satisfies Record<string,number>
 // Base Game Element 2D
 export class BaseGEL{

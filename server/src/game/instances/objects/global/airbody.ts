@@ -33,7 +33,7 @@ export abstract class AirBody extends SimObject {
     }
 
     on_tick(dt: number): void {
-        v2m.add(this.position,this.position,v2.scale(this.velocity, dt))
+        this.position=v2.add(this.position,v2.scale(this.velocity, dt))
         if(v2.len(this.velocity)<=0.000001)v2m.zero(this.velocity)
         this.set_dirty_part()
     }

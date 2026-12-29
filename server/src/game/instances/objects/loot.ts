@@ -1,4 +1,4 @@
-import { CircleCollider2D, OverlapCollision2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { CircleCollider2D, default_objects2d_components, OverlapCollision2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { GameConstants, ObjectType, LootData, object_instance_type, HumanAnimationType } from "common/scripts/others/constants.ts";
 import { decode_loot_data, encode_loot_data } from "common/scripts/others/functions.ts";
 import { Floors, FloorType } from "common/scripts/others/terrain.ts";
@@ -16,25 +16,32 @@ export class Loot extends SimObject{
 
     pickup_block?:{id:number,delay:number}
 
+    declare physics_timer:number
+    declare physics_unfreeze:()=>void
+
     constructor(){
         super()
         this.object_type=ObjectType.Loot
         this.instance_type=object_instance_type.loot
-        this.allow_tick=true
+        this.add_component(default_objects2d_components.physical)
     }
 
     push(speed:number,direction:number){
         v2m.add(this.velocity,this.velocity,v2.from_RadAngle(direction,speed))
+        this.physics_unfreeze()
     }
     set_loot_data(data:LootData){
         this.loot_data=data
         this.base_collider=new CircleCollider2D(v2(0,0),GameConstants.loot.main_radius[data.item.item_type!]??0.5)
         this.collision_collider.radius=GameConstants.loot.collision_radius[data.item.item_type!]??0.5
+        this.collision_collider.position=this.position
     }
 
     on_create(args:{data?:LootData,position?:{x:number,y:number}}={}){
         if(args.position)this.position=args.position
         if(args.data)this.set_loot_data(args.data)
+        this.physics_unfreeze()
+        this.manager.unfreeze_objects(this.collider,this.layer)
     }
 
     on_collided(obj:SimObject,dt:number){
@@ -47,27 +54,34 @@ export class Loot extends SimObject{
             }
             if((obj as unknown as StaticBody).physical.no_collision)return
             const collisions:OverlapCollision2D[]=this.collision_collider.overlap_collisions(obj.collider)
-            for(const col of collisions)v2m.sub(this.position,this.position,v2.scale(col.dir,col.pen))
+            for(const col of collisions){
+                this.position=v2.sub(this.position,v2.scale(col.dir,col.pen))
+            }
         }else if(obj.object_type===ObjectType.Loot){
             const col=this.collider.overlap_collision((obj as Loot).collider)
             if(!col)return
+            (obj as Loot).physics_unfreeze()
             const pen=col.pen*dt
             const dir=col.pen<=0.00001?v2.random(-1,1):col.dir
             v2m.sub(this.velocity,this.velocity,v2.scale(dir,pen*3))
-            v2m.sub(this.position,this.position,v2.scale(dir,pen*2.5))
+            this.position=v2.sub(this.position,v2.scale(dir,pen*2.5))
         }
     }
 
-    on_tick(dt:number){
+    on_physics_tick(dt:number){
         if(this.pickup_block){
             this.pickup_block.delay-=dt
             if(this.pickup_block.delay<=0)delete this.pickup_block
+            this.physics_unfreeze()
         }
         if(this.current_floor===FloorType.Water){
             for(const river of this.scene.map.rivers){
                 if(!river.get_point_inside(this.position)?.push)continue
                 const point=river.get_closest_point(this.position)
-                if(point)v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*(this.scene.ambient?.get_river_force?.()??1)*dt))
+                if(point){
+                    v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*(this.scene.ambient?.get_river_force?.()??1)*dt))
+                    this.physics_unfreeze()
+                }
                 break
             }
         }
@@ -76,10 +90,10 @@ export class Loot extends SimObject{
         }
         const floor=Floors[this.current_floor]
         const pos=v2.add(this.position,v2.scale(this.velocity,floor.speed_mult*dt))
-        this.collision_collider.position=pos
         v2m.scale(this.velocity,this.velocity,1/(1+dt*2.5*floor.traction))
         this.position=this.scene.map.clamp_collider(pos,this.base_collider)
-        if(!v2.is(this.position,this.old_position)){
+        if(v2.distance(this.position,this.old_position)>0.001){
+            this.physics_unfreeze()
             this.old_position=v2.clone(this.position)
             this.current_floor=this.scene.map.terrain.get_floor_type(this.position,this.layer,this.scene.map.default_floor)
             this.set_dirty_part()
@@ -127,5 +141,6 @@ export class Loot extends SimObject{
         this.position=stream.read_pos2()
         this.velocity=stream.read_pos2()
         this.set_loot_data(decode_loot_data(this.app.definitions,stream))
+        this.physics_unfreeze()
     }
 }

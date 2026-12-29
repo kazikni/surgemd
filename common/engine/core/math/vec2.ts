@@ -45,7 +45,7 @@ export const v2m=Object.freeze({
     single(out:Vec2,val:number){out.x=val;out.y=val;return out},
     zero(out:Vec2){out.x=0;out.y=0},
 
-    add(out:Vec2,a:Vec2, b:Vec2){ out.x = a.x+b.x; out.y = a.y+b.y; },
+    add(out:Vec2,a:Vec2, b:Vec2){out.x = a.x+b.x; out.y = a.y+b.y; },
     sub(out:Vec2,a:Vec2, b:Vec2){ out.x = a.x-b.x; out.y = a.y-b.y; },
     mul(out:Vec2,a:Vec2, b:Vec2){ out.x = a.x*b.x; out.y = a.y*b.y; },
     div(out:Vec2,a:Vec2, b:Vec2){ out.x = a.x/b.x; out.y = a.y/b.y; },

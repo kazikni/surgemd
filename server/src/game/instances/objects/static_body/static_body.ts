@@ -34,5 +34,6 @@ export class StaticBody extends SimObject{
         super.update_collider()
         if(this.physical.spawn_collider)this.spawn_collider=this.physical.spawn_collider.transform(this.position)
         else delete this.spawn_collider
+        if(this.registred&&!this.physical.no_collision)this.manager.unfreeze_objects(this.collider,this.layer)
     }
 }

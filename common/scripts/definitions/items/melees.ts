@@ -715,7 +715,7 @@ export function Melees_Default_Init():MeleeDef[]{
             damage:37,
             resistence_damage:1,
             attack_delay:0.5,
-            switch_delay:0.5,
+            switch_delay:0.8,
             damage_delays:[0.3],
             rig_arms:{
                 left:{
@@ -738,48 +738,56 @@ export function Melees_Default_Init():MeleeDef[]{
             animation:AnimationBat(0.45),
             assets:{
                 use_sound:"medium_swing",
-                hit_sound:"axe_hit",
+                hit_sound:"knife_hit",
                 switch_sound:"medium_switch",
                 world:"katana_world",
                 load_animation:[
                     {time:0,actions:[
                         {type:"sprite",fuser:"left_arm",position:DefaultFistRig.left?.position,rotation:DefaultFistRig.left?.rotation},
                         {type:"sprite",fuser:"right_arm",position:DefaultFistRig.right?.position,rotation:DefaultFistRig.right?.rotation},
-                        {type:"sprite",visible:false,fuser:"weapon",position:v2.new(0.31,0.45),rotation:3.3},
+                        {type:"sprite",visible:false,fuser:"weapon",position:v2.new(0.31,-0.45),rotation:2.98451},
                         {type:"sprite",image:"katana",fuser:"melee_world"}
                     ]},
                     {time:0.2,actions:[
-                        {type:"tween",ease:ease.sineInOut,fuser:"right_arm",to:{position:v2(0.31,0.4),rotation:1.2}},
+                        {type:"tween",ease:ease.sineInOut,fuser:"left_arm",to:{position:v2(0.31,-0.4),rotation:-1.2}},
                     ]},
                     {time:0.05,actions:[]},
                     {time:0.2,actions:[
                         {type:"sprite",visible:true,fuser:"weapon"},
                         {type:"sprite",image:"katana_scabbard",fuser:"melee_world"},
-                        {type:"tween",ease:ease.sineInOut,to:{position:v2(0.65,0.35),rotation:3},fuser:"weapon"},
-                        {type:"tween",ease:ease.sineInOut,fuser:"right_arm",to:{position:v2(0.65,0.35),rotation:0.1}},
+                        {type:"tween",ease:ease.sineInOut,to:{position:v2(0.65,-0.35),rotation:3.2},fuser:"weapon"},
+                        {type:"tween",ease:ease.sineInOut,fuser:"left_arm",to:{position:v2(0.62,-0.35),rotation:-0.1}},
                     ]},
                     {time:0.05,actions:[]},
-                    {time:0.2,actions:[
-                        {type:"tween",ease:ease.sineInOut,to:{position:DefaultFistRig.right!.position,rotation:1.6},fuser:"weapon"},
-                        {type:"tween",ease:ease.sineInOut,fuser:"left_arm",to:{position:v2(DefaultFistRig.right!.position.x,DefaultFistRig.right!.position.y-0.15),rotation:DefaultFistRig.left!.rotation+0.5}},
-                        {type:"tween",ease:ease.sineInOut,fuser:"right_arm",to:{position:DefaultFistRig.right!.position,rotation:DefaultFistRig.right!.rotation}},
-                    ]}
+                    {time:0.15,actions:[
+                        {type:"tween",ease:ease.sineIn,to:{position:v2(0.67,-0.1),rotation:6.312395},fuser:"weapon"},
+                        {type:"tween",ease:ease.sineIn,fuser:"left_arm",to:{position:v2(0.62,-0.1),rotation:0.4}},
+                        {type:"tween",ease:ease.sineIn,fuser:"right_arm",to:{position:v2(0.66,0),rotation:-0.4}},
+                    ]},
+                    {time:0.15,actions:[
+                        {type:"tween",ease:ease.sineOut,to:{position:DefaultFistRig.right!.position,rotation:7.88319},fuser:"weapon"},
+                        {type:"tween",ease:ease.sineOut,fuser:"left_arm",to:{position:v2(DefaultFistRig.right!.position.x,DefaultFistRig.right!.position.y-0.15),rotation:DefaultFistRig.left!.rotation+0.5}},
+                        {type:"tween",ease:ease.sineOut,fuser:"right_arm",to:{position:DefaultFistRig.right!.position,rotation:DefaultFistRig.right!.rotation}},
+                    ]},
+                    {time:0,actions:[
+                        {type:"sprite",position:DefaultFistRig.right!.position,rotation:1.6,fuser:"weapon"}
+                    ]},
                 ]
             },
             character_frame:{
                 equipped_frame:{
                     image:"katana_scabbard",
-                    position:v2.new(-0.95,0.25),
+                    position:v2.new(-0.95,-0.25),
                     hotspot:v2(1,0.5),
                     scale:2,
-                    rotation:3.3
+                    rotation:2.98451
                 },
                 unequipped_frame:{
                     image:"katana",
-                    position:v2.new(-0.95,0.25),
+                    position:v2.new(-0.95,-0.25),
                     hotspot:v2(1,0.5),
                     scale:2,
-                    rotation:3.3
+                    rotation:2.98451
                 },
                 downed:{
                     image:"katana_scabbard",

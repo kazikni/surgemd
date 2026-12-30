@@ -547,14 +547,14 @@ export function Guns_Default_Init():GunDef[]{
         }),
         guns_factory.pistol("taurustx","l15",{
             name:"Taurus TX 22",
-            fire_delay:0.3,
+            fire_delay:0.4,
             fire_mode:FireMode.Burst,
             burst:{
                 delay:0.05,
                 sequence:4
             },
             spread:5,
-            idle_spread:0.4,
+            idle_spread:0.5,
             ammo_spawn:{
                 amount:60
             },
@@ -563,15 +563,15 @@ export function Guns_Default_Init():GunDef[]{
                 def:{
                     damage:9,
                     critical_mult:1.3,
-                    range:70,
-                    falloff:0.6,
-                    speed:22,
+                    range:67,
+                    falloff:0.5,
+                    speed:21,
                     tracer:tracers.tiny
                 }
             },
             recoil:{
                 duration:0.2,
-                speed:0.8
+                speed:0.75
             },
             reload:{
                 delay:2,
@@ -581,7 +581,7 @@ export function Guns_Default_Init():GunDef[]{
             dual:{
                 dual_offset:0.17,
 
-                fire_delay:0.2,
+                fire_delay:0.25,
                 spread:7,
 
                 burst:{
@@ -618,7 +618,7 @@ export function Guns_Default_Init():GunDef[]{
             },
             recoil:{
                 duration:0.1,
-                speed:0.8
+                speed:0.7
             },
             reload:{
                 delay:2,
@@ -627,7 +627,10 @@ export function Guns_Default_Init():GunDef[]{
             },
             dual:{
                 dual_offset:0.17,
-
+                recoil:{
+                    duration:0.1,
+                    speed:0.7
+                },
                 fire_delay:0.03,
                 spread:12,
                 reload:{
@@ -659,11 +662,12 @@ export function Guns_Default_Init():GunDef[]{
 
             bullet:{
                 def:{
-                    damage:21.6,
-                    critical_mult:1.25,
-                    range:130,
-                    falloff:0.8,
-                    speed:43,
+                    damage:18,
+                    critical_mult:1.7,
+                    range:100,
+                    falloff:0.5,
+                    effective_range:0.1,
+                    speed:40,
                     tracer:tracers.medium
                 }
             },
@@ -677,7 +681,7 @@ export function Guns_Default_Init():GunDef[]{
                 extended_capacity:10,
             },
             dual:{
-                spread:1,
+                spread:1.7,
                 dual_offset:0.17,
                 fire_delay:0.2,
                 reload:{
@@ -691,7 +695,20 @@ export function Guns_Default_Init():GunDef[]{
             },
             assets:{
                 world_tint:0xb7c1c3,
-                reload_animation:default_animations_factory.insert_reload(0.3,6,"casing_ammo_c22",false,undefined,WeaponsArmRig[3].left,"left_arm",undefined,v2(0.25,-0.2),-0.2),
+                reload_animation:[
+                    ...default_animations_factory.insert_reload(0.3,6,"casing_ammo_c22",false,undefined,WeaponsArmRig[3].left,"left_arm",undefined,v2(0.25,-0.2),-0.2,false),
+                    {time:0.2,actions:[]},
+                    {time:0.06,actions:[{fuser:"left_arm",to: {position: v2(0.5,-0.2),rotation: 0},type: "tween"}]},
+                    {time:0.55,actions:[]},
+                    {time:0.05,actions:[{fuser:"left_arm",to: {position: v2(0.45,-0.05),rotation: 0},type: "tween"}]},
+                    {time:0.2,actions:[]},
+                    {
+                        time: 0.2,
+                        actions: [
+                            {fuser:"left_arm",to:WeaponsArmRig[3].left,type: "tween"}
+                        ]
+                    }
+                ]
             }
         }),
         guns_factory.pistol("desert_eagle","p61",{
@@ -699,20 +716,26 @@ export function Guns_Default_Init():GunDef[]{
             fire_delay:0.25,
             fire_mode:FireMode.Single,
             rank:ItemRank.A,
-            spread:3,
+            fire_sequence:{
+                decay:0.65,
+                increse:0.15,
+                ease:ease.quarticOut,
+                spread:{begin:0.1,end:1}
+            },
+            spread:6.5,
             idle_spread:0.3,
 
             ammo_spawn:{
-                amount:47,
+                amount:56,
             },
 
             bullet:{
                 def:{
-                    damage:25.2,
-                    critical_mult:1.25,
+                    damage:25,
+                    critical_mult:1.2,
                     range:170,
                     falloff:0.8,
-                    speed:45,
+                    speed:50,
                     tracer:{
                         ...tracers.medium,
                         color:0xd8b818
@@ -732,7 +755,7 @@ export function Guns_Default_Init():GunDef[]{
                 rank:ItemRank.S,
                 dual_offset:0.17,
                 fire_delay:0.15,
-                spread:5,
+                spread:7.5,
                 reload:{
                     capacity:14,
                     extended_capacity:30,
@@ -1397,7 +1420,7 @@ export function Guns_Default_Init():GunDef[]{
                     critical_mult:1.2,
                     falloff:0.75,
                     range:165,
-                    speed:48,
+                    speed:47,
                     tracer:tracers.large,
                     effective_range:0.17,
                 }

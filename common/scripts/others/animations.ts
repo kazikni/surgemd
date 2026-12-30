@@ -163,7 +163,7 @@ export const default_animations={
     ]) as AKeyFrame[],
 }satisfies Record<string,AKeyFrame[]>
 export const default_animations_factory={
-    insert_reload(time: number,repeat_count:number=1,sprite:string="casing_ammo_p76",hover:boolean=false,hotspot=v2(0,0.5),arm=WeaponsArmRig[1].right,arm_fuser:string="right_arm",weapon=WeaponsRig[0],bag_position=v2(0.25,0.2),insert_offset:number=-0.1): AKeyFrame[] {
+    insert_reload(time: number,repeat_count:number=1,sprite:string="casing_ammo_p76",hover:boolean=false,hotspot=v2(0,0.5),arm=WeaponsArmRig[1].right,arm_fuser:string="right_arm",weapon=WeaponsRig[0],bag_position=v2(0.25,0.2),insert_offset:number=-0.1,final_keyframe:boolean=true): AKeyFrame[] {
         const ret:AKeyFrame[]=[
             {
                 time: 0,
@@ -215,7 +215,7 @@ export const default_animations_factory={
             )
         }
 
-        ret.push({
+        if(final_keyframe)ret.push({
             time: time * 0.20,
             actions: [
                 {

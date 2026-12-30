@@ -31,6 +31,7 @@ export interface LoadoutBodyDef extends Definition{
 export interface LoadoutHairDef extends Definition{
     item:LoadoutItemKind.Hair
     frame?:Record<HumanSides,FrameDef&{paint?:string}>
+    light?:boolean
     rank:ItemRank
 }
 export interface LoadoutEyesDef extends Definition{
@@ -67,7 +68,7 @@ export interface LoadoutFootDef extends Definition{
 }
 export interface LoadoutAccessoryDef extends Definition{
     item:LoadoutItemKind.Accessory
-    frame?:FrameDef
+    frame?:Partial<Record<HumanSides,FrameDef>>
     hide_helmet?:boolean
     rank:ItemRank
 }
@@ -94,21 +95,8 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
         //Hairs
         {
             item:LoadoutItemKind.Hair,
-            id_string:"hair_1",
-            rank:ItemRank.E,
-            frame:{
-                top:{
-                    position:v2(-0.1,0)
-                },
-                front:{
-                    position:v2(-0.15,0)
-                }
-            },
-        },
-        /*{
-            item:LoadoutItemKind.Hair,
-            id_string:"hair_2",
-            rank:ItemRank.E,
+            id_string:"hair_simple",
+            rank:ItemRank.Developer,
             frame:{
                 top:{
                     position:v2(-0.1,0)
@@ -119,6 +107,34 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             }
         },
         {
+            item:LoadoutItemKind.Hair,
+            id_string:"hair_1",
+            rank:ItemRank.E,
+            light:true,
+            frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
+                front:{
+                    position:v2(-0.15,0)
+                }
+            },
+        },
+        {
+            item:LoadoutItemKind.Hair,
+            id_string:"hair_2",
+            rank:ItemRank.E,
+            light:true,
+            frame:{
+                top:{
+                    position:v2(-0.2,-0.005)
+                },
+                front:{
+                    position:v2(-0.22,0)
+                }
+            }
+        },
+        /*{
             item:LoadoutItemKind.Hair,
             id_string:"hair_3",
             rank:ItemRank.E,
@@ -171,7 +187,7 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
         {
             item:LoadoutItemKind.Eyes,
             position:{
-                top:v2(0.25,0),
+                top:v2(0.255,0),
                 front:v2(0.2,0),
             },
             id_string:"eyes_2",
@@ -430,10 +446,12 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"white_hair_bow",
             rank:ItemRank.E,
             frame:{
-                image:"hair_bow",
-                position:v2(-0.1,-0.26),
-                rotation:-0.4,
-                zIndex:9 
+                top:{
+                    image:"hair_bow",
+                    position:v2(-0.1,-0.26),
+                    rotation:-0.4,
+                    zIndex:9 
+                }
             }
         },
         {
@@ -441,11 +459,13 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"white_hair_clip",
             rank:ItemRank.E,
             frame:{
-                image:"hair_clip",
-                position:v2(0,-0.2),
-                rotation:-1.1,
-                zIndex:9,
-                scale:1.7
+                top:{
+                    image:"hair_clip",
+                    position:v2(0.1,-0.2),
+                    rotation:-1.1,
+                    zIndex:9,
+                    scale:1.7
+                }
             }
         },
         {
@@ -453,11 +473,13 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"white_hair_clip_2",
             rank:ItemRank.E,
             frame:{
-                image:"hair_clip_2",
-                position:v2(0,-0.2),
-                rotation:-1.1,
-                zIndex:9,
-                scale:1.7
+                top:{
+                    image:"hair_clip_2",
+                    position:v2(0.1,-0.2),
+                    rotation:-1.1,
+                    zIndex:9,
+                    scale:1.7
+                }
             }
         },
         {
@@ -465,11 +487,13 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"white_cap",
             rank:ItemRank.E,
             frame:{
-                image:"cap",
-                position:v2(-0.11,0),
-                rotation:0,
-                zIndex:9,
-                scale:2.2
+                top:{
+                    image:"cap",
+                    position:v2(-0.11,0),
+                    rotation:0,
+                    zIndex:9,
+                    scale:2.2
+                }
             }
         },
     ]

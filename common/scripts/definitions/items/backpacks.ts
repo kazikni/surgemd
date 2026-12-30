@@ -40,7 +40,7 @@ export function Backpacks_Default_Init():BackpackDef[]{
                 "c22":80,
                 "l15":150,
 
-                "p61":40,
+                "p61":50,
                 "p85":15,
                 "explosive_ammo":5,
                 "gasoline":5,
@@ -94,7 +94,7 @@ export function Backpacks_Default_Init():BackpackDef[]{
                 "c22":160,
                 "l15":300,
 
-                "p61":80,
+                "p61":100,
                 "p85":30,
                 "explosive_ammo":10,
                 "gasoline":10,
@@ -113,8 +113,8 @@ export function Backpacks_Default_Init():BackpackDef[]{
                 "c22":240,
                 "l15":450,
 
+                "p61":150,
                 "p85":45,
-                "p61":120,
                 "explosive_ammo":15,
                 "gasoline":15,
             },
@@ -133,8 +133,8 @@ export function Backpacks_Default_Init():BackpackDef[]{
                 "c22":320,
                 "l15":600,
 
+                "p61":200,
                 "p85":60,
-                "p61":160,
                 "explosive_ammo":20,
                 "gasoline":20,
             },

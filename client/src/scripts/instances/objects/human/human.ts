@@ -230,7 +230,7 @@ export class Human extends GameObject{
         this.sprites={
             body:this.container.add_animated_sprite("body",{scale:1.5,zIndex:4,hotspot:v2.half_one}),
             eyes:this.container.add_animated_sprite("eyes",{scale:1.5,zIndex:5,hotspot:v2.half_one}),
-            hair:this.container.add_sprite("hair",{scale:1.5,zIndex:6,hotspot:v2.half_one}),
+            hair:this.container.add_sprite("hair",{scale:1.52,zIndex:6,hotspot:v2.half_one}),
 
             mounth:this.container.add_animated_sprite("mounth",{hotspot:v2(0.4,0.5),scale:1.5,zIndex:5}),
 
@@ -463,10 +463,12 @@ export class Human extends GameObject{
             this.sprites.hair.tint=ColorM.number(this.visual.hair.tint)
             this.sprites.hair.child_sprites=undefined
             if(this.visual.hair.def.frame?.[side]){
+                const image=`human_${this.visual.hair.def.id_string}_${side_index}`
                 const sub_sprites=[]
                 if(this.visual.hair.paint&&this.visual.hair.def.frame[side].paint)sub_sprites.push({image:this.visual.hair.def.frame[side].paint,tint:this.visual.hair.paint.tint})
+                if(this.visual.hair.def.light)sub_sprites.push({image:image+"_light",tint:0xffffff})
                 this.sprites.hair.set_frame(Object.assign({
-                    image:`human_${this.visual.hair.def.id_string}_${side_index}`,
+                    image,
                     sub_sprites
                 },this.visual.hair.def.frame?.[side]),this.app.resources)
             }
@@ -544,13 +546,14 @@ export class Human extends GameObject{
         this.sprites.accessorys.length=0
         for(const a of this.visual.accessorys){
             const spr=new Sprite2D()
+            const frame=a.frame?.[side]
             spr.set_frame({
-                image:a.frame?.image??a.id_string,
+                image:frame?.image??a.id_string,
                 hotspot:v2.half_one,
                 scale:2,
                 zIndex:6
             },this.app.resources)
-            if(a.frame)spr.transform_frame(a.frame)
+            if(frame)spr.transform_frame(frame)
             this.container.add_child(spr)
             this.sprites.accessorys.push(spr)
         }

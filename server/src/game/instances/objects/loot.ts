@@ -88,7 +88,7 @@ export class Loot extends SimObject{
         const floor=Floors[this.current_floor]
         const pos=v2.add(this.position,v2.scale(this.velocity,floor.speed_mult*dt))
         v2m.scale(this.velocity,this.velocity,1/(1+dt*2.5*floor.traction))
-        v2m.max_decimal(pos,4)
+        v2m.max_decimal(pos,6)
         this.position=this.scene.map.clamp_collider(pos,this.base_collider)
         if(!v2.is(this.position,this.old_position)){
             this.physics_unfreeze()

@@ -1,6 +1,7 @@
-import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type } from "common/engine/core.ts";
+import { DynamicStream, gel_events, InvalidPacket, Numeric, Packet, Replay, ReplayFrame, replay_frame_type, type StreamSignalPacket } from "common/engine/core.ts";
 import { InputEventType, InputKeyEvent, Key, ToggleElement } from "common/engine/web.ts";
 import { game_version } from "common/scripts/config/config.ts";
+import { create_loading_request, decode_loading_request, type LoadingRequest } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO } from "../gel.ts";
 import { type PlayScene } from "../../scenes/play/scene.ts";
@@ -80,7 +81,7 @@ export class ReplayWatcher extends GameGELO{
         document.body.appendChild(this.hud)
         this._f1=this.on_input.bind(this)
         this.app.input.listener.on(InputEventType.KeyDown,this._f1)
-        if(this.replay)this.load(this.replay)
+        if(this.replay)this.load(this.replay).catch((e)=>console.error(e))
         else this.ask_file()
     }
     on_unregistry(){
@@ -99,7 +100,7 @@ export class ReplayWatcher extends GameGELO{
             const file=picker.files?.[0]
             if(!file)return
             try{
-                this.load(Replay.decode(await file.arrayBuffer()))
+                await this.load(Replay.decode(await file.arrayBuffer()))
                 picker.remove()
                 this.picker=undefined
             }catch(e){
@@ -110,7 +111,23 @@ export class ReplayWatcher extends GameGELO{
         document.body.appendChild(picker)
         this.picker=picker
     }
-    load(replay:Replay){
+    get_loading_request(replay:Replay):LoadingRequest{
+        const frame=replay.frames[0]
+        if(frame?.type===replay_frame_type.packets){
+            frame.packets.index=0
+            for(let p=this.manager.decode(frame.packets);!(p instanceof InvalidPacket);p=this.manager.decode(frame.packets)){
+                if(p.Name==="loading")return decode_loading_request(this.app.definitions,(p as StreamSignalPacket).stream)
+            }
+        }
+        const request=create_loading_request()
+        request.textures.push("/assets/kspr/common")
+        return request
+    }
+    async load(replay:Replay){
+        this.replay=undefined
+        this.hud.textContent="Loading"
+        await this.app.load_request(this.get_loading_request(replay))
+        if(!this.hud.isConnected)return
         this.replay=replay
         this.scene.ntps=replay.meta.ntps
         this.restart()

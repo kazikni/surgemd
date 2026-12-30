@@ -52,8 +52,12 @@ export function fire_item(user:Human,item:InventoryItem&FireState,position:Vec2,
             if(spread)angle+=Angle.deg2rad(random.float(-spread,spread))
             const pos=v2.clone(position)
             if(def.jitter_radius){
-                const a=random.rad()
-                v2m.add(pos,pos,v2(Math.cos(a)*def.jitter_radius*0.5,Math.sin(a)*def.jitter_radius))
+                if(count===1){
+                    const a=random.rad()
+                    v2m.add(pos,pos,v2(Math.cos(a)*def.jitter_radius*0.5,Math.sin(a)*def.jitter_radius))
+                }else{
+                    v2m.add(pos,pos,v2(random.float(0,def.jitter_radius*0.5),(i-count/2)*(def.jitter_radius*2/count)))
+                }
             }
             
             const b:Bullet=user.scene.add_object(user.scene.make_object(object_instance_type.bullet),user.layer,undefined,{

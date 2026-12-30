@@ -9,9 +9,11 @@ import { type Human } from "../human/human.ts";
 export function obstacle_rad(o:Obstacle){
     return o.def.rotation_mode===RotationMode.limited?Angle.side2rad(o.rotation as Orientation):o.rotation
 }
-export function GetObstacleBaseFrame(def:ObstacleDef,variation:number):string{
+export function GetObstacleBaseFrame(def:ObstacleDef,variation:number,skin:number=0):string{
     let spr=def.assets?.frame?.base??def.id_string
     if(def.assets?.frame?.variations&&(def.assets.frame.sprite_variations===undefined?true:def.assets.frame.sprite_variations))spr+=`_${variation}`
+    const biome_skin=def.assets?.frame?.biome_skins?.[skin-1]
+    if(biome_skin)spr+=`_${biome_skin}`
     return spr
 }
 export class Obstacle extends StaticBody{
@@ -21,6 +23,7 @@ export class Obstacle extends StaticBody{
     rotation:number
 
     variation:number
+    skin:number
 
     health?:{
         dead:boolean
@@ -43,6 +46,7 @@ export class Obstacle extends StaticBody{
         this.rotation=0
         this.scale=1
         this.variation=0
+        this.skin=0
 
         this.aditional_sprite=[]
 
@@ -178,7 +182,7 @@ export class Obstacle extends StaticBody{
             if(this.def.assets?.frame?.dead_transform)this.sprite.transform_frame(this.def.assets?.frame.dead_transform)
             if(this.shadow)this.shadow.visible=false
         }else{
-            this.sprite.frame=this.app.resources.get_frame(GetObstacleBaseFrame(this.def,this.variation))
+            this.sprite.frame=this.app.resources.get_frame(GetObstacleBaseFrame(this.def,this.variation,this.skin))
             this.container.zIndex=this.def.zIndex?.base===undefined?zIndexes.Obstacles1:this.def.zIndex?.base
             for(const spr of this.aditional_sprite){
                 spr.visible=true
@@ -196,7 +200,6 @@ export class Obstacle extends StaticBody{
         this.container.visible=true
     }
 
-
     on_decode_net(stream:Stream,full:boolean){
         const [dead,physical_dirty_part,physical_dirty]=stream.read_boolean_group()
 
@@ -213,6 +216,7 @@ export class Obstacle extends StaticBody{
         }
         if(physical_dirty||full){
             this.variation=stream.read_uint8()
+            this.skin=stream.read_uint8()
             this.rotation=stream.read_float32()
             this.position=stream.read_pos2()
             this.container.position=this.position

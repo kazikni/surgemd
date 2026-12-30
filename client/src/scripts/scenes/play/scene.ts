@@ -1,6 +1,6 @@
 import { BasicSocket, bridge_channel, Client, connect_p2p, DefaultSignals, GELODecoder, Numeric, P2PHost, P2PSignaling, Packet, Replay, SignalManager, type StreamSignalPacket, WorkerSocket } from "common/engine/core.ts";
 import { disableContextMenuPrevent, enableContextMenuPrevent, HideElement, InputActionEvent, InputEventType, ReverbSend, ShowElement } from "common/engine/web.ts";
-import { type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
+import { create_loading_request, decode_loading_request, type JoinData, JoinPacket } from "common/scripts/net/main_packet.ts";
 import { make_packet_manager } from "common/scripts/net/packet_manager.ts";
 import { GameGELO, GameObject, GameScene } from "../../instances/gel.ts";
 import { type CC_GameMap } from "../../instances/gelo/map.ts";
@@ -246,7 +246,12 @@ export class PlayScene extends GameScene {
             if(this.client===client)this.events.emit(play_events.disconnected)
         })
 
-        const started=client.wait("state")
+        let request=create_loading_request()
+        client.on("loading",(p:StreamSignalPacket)=>{
+            request=decode_loading_request(this.app.definitions,p.stream)
+            p.stream.index=0
+        })
+        const loaded=client.wait("state").then(()=>this.app.load_request(request))
         let on_disconnect=()=>{}
         const disconnected=new Promise<never>((_resolve,reject)=>{
             on_disconnect=()=>reject(new Error("Disconnected"))
@@ -254,7 +259,7 @@ export class PlayScene extends GameScene {
         })
         after_create?.()
         try{
-            await Promise.race([started,disconnected])
+            await Promise.race([loaded,disconnected])
         }finally{
             client.signals.off(DefaultSignals.DISCONNECT,on_disconnect)
         }

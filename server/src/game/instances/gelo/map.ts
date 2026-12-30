@@ -3,12 +3,13 @@ import { MapDef, MapObjectFixedGeneration, MapObjectGeneration, MapStructureDef 
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { Layers, MinimapObject, MinimapObjectType, object_instance_type,  ObjectType,  Spawn, SpawnMode, SpawnModeType } from "common/scripts/others/constants.ts";
-import { FloorType, generate_terrain_shape, type MapBiomeDef, River, TerrainManager } from "common/scripts/others/terrain.ts";
+import { Floors, FloorType, generate_terrain_shape, type MapBiomeDef, River, TerrainManager } from "common/scripts/others/terrain.ts";
 import { GELONet, SimulatedGELO, SimulatedObject, SimulatedScene } from "../../main/base.ts";
 import { type Obstacle } from "../objects/static_body/obstacle.ts";
 import { type StaticBody } from "../objects/static_body/static_body.ts";
 import { type Building } from "../objects/static_body/building.ts";
 import { BuildingDef } from "common/scripts/definitions/objects/buildings_base.ts";
+import { join_gameadefinitions } from "common/scripts/definitions/game_defs.ts";
 
 export type map_gen_position=(collider:Collider2D,map:SI_GameMap)=>Vec2
 export type map_gen_valid=(collider:Collider2D,id:number,layer:number,mode:SpawnMode,map:SI_GameMap)=>boolean
@@ -113,6 +114,7 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                             stream.write_float32(v.rotation)
                             stream.write_float32(v.scale)
                             stream.write_uint8(v.variation)
+                            stream.write_uint8(v.skin)
                             break
                         }
                         case MinimapObjectType.Building:{
@@ -233,6 +235,13 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 max:v2(this.size.x+40,this.size.y+40)
             }
             this.biome=definition.biome
+
+            const loading=this.scene.loading_request
+            loading.textures=[...new Set([...loading.textures,...definition.biome.textures,...definition.assets?.textures??[]])]
+            if(definition.definitions){
+                this.scene.app.definitions.add_definitions(definition.definitions)
+                join_gameadefinitions(loading.definitions,definition.definitions)
+            }
             //Terrain
             this.terrain.add_floor({
                 type:definition.generation.base,
@@ -277,8 +286,6 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 this.generate_objects(spawn)
             }
 
-            this.scene.loading_request.textures.push(...definition.assets?.textures??[])
-
             this.net_dirty=true
         },
 
@@ -290,7 +297,9 @@ export const si_gamemap:ComponentDef<SI_GameMap>={
                 o.destroy()
                 return undefined
             }
-            o.set_position(p)
+            o.set_position(p,true)
+            const skin=Floors[this.terrain.get_floor_type(p,o.layer,this.default_floor) as FloorType]?.skin_apply
+            if(skin&&def.assets?.frame?.biome_skins?.includes(skin))o.set_skin(skin)
             o.manager.cells.update_object(o)
             return o
         },

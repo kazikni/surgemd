@@ -2,7 +2,7 @@ import { Client, ColorM, DefaultSignals, DynamicStream, GELOEncoder, RectCollide
 import { GELONet, type SimObject } from "../main/base.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { InputActionType, type InputPacket } from "common/scripts/net/input_packet.ts";
-import { JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
+import { encode_loading_request, JoinData, type JoinPacket } from "common/scripts/net/main_packet.ts";
 import { finish_action_signal, type GameOver, GameoverPacket } from "common/scripts/net/gameover_packet.ts";
 import { type Game } from "../main/game.ts";
 import { type ServerGELO, type ServerObject } from "../main/scene.ts";
@@ -237,9 +237,9 @@ export class NetPlayerManager{
             client.disconnect()
             return
         }
-        this.conns.set(client.ID,conn)
 
         client.on("join",(p:JoinPacket)=>{
+            this.conns.set(client.ID,conn)
             conn.join=p.data
             try{
                 if(conn.human&&!conn.human.dead)return
@@ -276,7 +276,12 @@ export class NetPlayerManager{
     start_encode(){
         if(this.start_stream)this.start_stream.clear()
         else this.start_stream=new DynamicStream(512)
-        const id=this.game.clients.start_emit_stream("state",this.start_stream)
+
+        let id=this.game.clients.start_emit_stream("loading",this.start_stream)
+        encode_loading_request(this.game.sim.loading_request,this.game.definitions,this.start_stream)
+        this.game.clients.finish_emit_stream(id,this.start_stream)
+
+        id=this.game.clients.start_emit_stream("state",this.start_stream)
         this.geloc.encode(this.start_stream,[{type:GELONet.Start,full:true}])
         this.game.clients.finish_emit_stream(id,this.start_stream)
     }

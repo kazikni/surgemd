@@ -18,11 +18,6 @@ export default defineConfig(() => {
                 chunkSizeWarningLimit: 2000,
                 input: {
                     main: path.resolve(__dirname, "./index.html"),
-                    //books: resolve(__dirname, "./pages/books/index.html"),
-                    //forum: resolve(__dirname, "../pages/forum/index.html"),
-                    //user: resolve(__dirname, "../pages/user/index.html"),
-                    //news: resolve(__dirname, "../pages/news/index.html"),
-                    //wiki_viewer: resolve(__dirname, "../pages/wiki/viewer/index.html"),
                 },
                 output: {
                     assetFileNames(assetInfo) {

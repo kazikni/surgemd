@@ -10,7 +10,7 @@ import { CutsceneScene } from "../scenes/cutscene/scene.ts";
 import { OnlineGameOptions, P2PGameOptions, PlayScene, ReplayGameOptions, type PlaySceneKind } from "../scenes/play/scene.ts";
 import { EditorScene } from "../scenes/editor/scene.ts";
 import { InitialScreenScene } from "../scenes/initial_screen/scene.ts";
-import { JoinData } from "common/scripts/net/main_packet.ts";
+import { JoinData, type LoadingRequest } from "common/scripts/net/main_packet.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { type WorkerGameOptions } from "../scenes/play/worker.ts";
 import { RoomClient } from "./room.ts";
@@ -114,8 +114,7 @@ export class Application extends ClientApplication{
         this.translation.load_default_language(await(await fetch("/scripts/languages/en.json")).json() as Language,"main")
         this.translation.load_language(await(await fetch(`/scripts/languages/${this.save.settings.get_var("ui_translation")}.json`)).json() as Language,"main")
 
-        this.definitions.reset()
-        this.definitions.add_definitions({main:{components}})
+        this.reset_definitions()
         
         await this.resources.font_atlas("Russo-One","Russo-One")
         await this.load_resources(["/assets/kspr/common"])
@@ -203,7 +202,16 @@ export class Application extends ClientApplication{
         return this.initialize()
     }
 
-    async load_resources(agro:string[]=[],assets:Record<string,string>={},languages_path:string="",definitions:string[]=[]){
+    reset_definitions(){
+        this.definitions.reset()
+        this.definitions.add_definitions({main:{components}})
+    }
+    async load_request(request:LoadingRequest){
+        this.reset_definitions()
+        this.definitions.add_definitions(request.definitions)
+        await this.load_resources(request.textures,request.assets_map,request.language_paths)
+    }
+    async load_resources(agro:string[]=[],assets:Record<string,string>={},language_paths:string[]=[],definitions:string[]=[]){
         agro=["/assets/kspr/main",...agro]
         for(const p in this.resources.imported){
             if(agro.includes(p))continue
@@ -225,7 +233,8 @@ export class Application extends ClientApplication{
                 }
             }
         }
-        if(languages_path!=""){
+        this.translation.clear("ingame")
+        for(const languages_path of language_paths){
             try{
                 this.translation.load_default_language(await this.resources.load_json(`${languages_path}/en.json`),"ingame")
                 this.translation.load_language(await this.resources.load_json(`${languages_path}/${this.save.settings.get_var("ui_translation")}.json`),"ingame")

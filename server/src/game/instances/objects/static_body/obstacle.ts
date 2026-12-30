@@ -23,6 +23,7 @@ export class Obstacle extends StaticBody{
     rotation:number
 
     variation:number
+    skin:number
 
     health?:{
         dead:boolean
@@ -47,6 +48,7 @@ export class Obstacle extends StaticBody{
         this.rotation=0
         this.scale=1
         this.variation=0
+        this.skin=0
         this.loot=[]
         this.allow_net_update=true
     }
@@ -117,7 +119,7 @@ export class Obstacle extends StaticBody{
         }
         this.emit_event(obstacle_events.interact,user)
     }
-    init(rotation?:number,scale?:number,variation?:number,parent_side?:number):void{
+    init(rotation?:number,scale?:number,variation?:number,parent_side?:number,skin?:number):void{
         if(this.def.rotation_mode===RotationMode.limited){
             this.rotation=rotation===undefined?random.int(0,3):Angle.add_orientation(rotation as Orientation,(parent_side??0) as Orientation)
             if(this.def.collider)this.physical.collider=this.def.collider.transform(undefined,undefined,undefined,this.rotation)
@@ -131,6 +133,8 @@ export class Obstacle extends StaticBody{
         }else if(this.def.assets?.frame?.variations){
             this.variation=Numeric.clamp(random.int(1,this.def.assets.frame.variations+1),1,this.def.assets.frame.variations)
         }
+
+        if(skin)this.skin=skin
 
         this.max_scale=scale??(this.def.scale?.min&&this.def.scale.max?random.float(this.def.scale.min,this.def.scale.max):1)
 
@@ -154,6 +158,7 @@ export class Obstacle extends StaticBody{
                 rotation:this.def.rotation_mode===RotationMode.limited?Angle.side2rad(this.rotation as Orientation):this.def.rotation_mode===RotationMode.full?this.rotation:0,
                 scale:this.scale,
                 variation:this.variation,
+                skin:this.skin,
             }
         }
     }
@@ -161,7 +166,13 @@ export class Obstacle extends StaticBody{
     on_destroy(){
         if(this.scene.map.minimap?.id?.[this.id])delete this.scene.map.minimap.id[this.id]
     }
-    set_position(position:Vec2):void{
+    set_skin(skin:string):void{
+        this.skin=(this.def.assets?.frame?.biome_skins?.indexOf(skin)??-1)+1
+        const minimap=this.scene.map.minimap?.id[this.id]
+        if(minimap?.type===MinimapObjectType.Obstacle)minimap.skin=this.skin
+        this.physical.dirty=true
+    }
+    set_position(position:Vec2,allow_biome_skin:boolean=false):void{
         this.position=position
         this.reset_scale()
         this.physical.dirty=true
@@ -173,6 +184,13 @@ export class Obstacle extends StaticBody{
                 tint:this.def.decal.tint,
                 scale:this.def.decal.scale
             })
+        }
+        if(allow_biome_skin&&this.def.assets?.frame?.biome_skins){
+            const biome=this.scene.map.biome
+            if(biome.skin_chance===undefined||biome.skin_chance<=Math.random()){
+                const replace=biome.skins_replace?.[this.def.id_string]
+                this.set_skin((Array.isArray(replace)?random.choose(replace):replace)??biome.skin??"")
+            }
         }
     }
     reset_scale(){
@@ -204,6 +222,7 @@ export class Obstacle extends StaticBody{
         }
         if(full||this.physical.dirty){
             stream.write_uint8(this.variation)
+            stream.write_uint8(this.skin)
             stream.write_float32(this.rotation)
             stream.write_pos2(this.position)
         }
@@ -218,6 +237,7 @@ export class Obstacle extends StaticBody{
     on_encode_checkpoint(stream:Stream){
         stream.write_string(this.def.id_string,1)
         stream.write_uint8(this.variation)
+        stream.write_uint8(this.skin)
         stream.write_float32(this.rotation)
         stream.write_float32(this.max_scale)
         stream.write_pos2(this.position)
@@ -227,12 +247,13 @@ export class Obstacle extends StaticBody{
     on_decode_checkpoint(stream:Stream){
         this.set_definition(this.app.definitions.obstacles.getFromString(stream.read_string(1)))
         const variation=stream.read_uint8()
+        const skin=stream.read_uint8()
         const rotation=stream.read_float32()
         const max_scale=stream.read_float32()
         const position=stream.read_pos2()
         const [has_health,dead]=stream.read_boolean_group()
         const health=has_health?stream.read_float32():undefined
-        this.init(rotation,max_scale,variation)
+        this.init(rotation,max_scale,variation,undefined,skin)
         if(this.health&&health!==undefined){
             this.health.value=health
             this.health.dead=dead

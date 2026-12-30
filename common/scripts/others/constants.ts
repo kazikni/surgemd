@@ -309,6 +309,7 @@ export type MinimapObject={
     rotation:number
     scale:number
     variation:number
+    skin:number
 }|{
     type:MinimapObjectType.Building
 }|{

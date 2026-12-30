@@ -85,11 +85,6 @@ export interface ObstacleDef extends Definition{
         max?:number
         destroy?:number
     }
-    world_shadow?:{
-        disabled?:boolean
-        model?:Model2D
-        collider?:Collider2D
-    }
 
     assets?:{
         aditional_sprites?:FrameDef[]
@@ -123,7 +118,6 @@ export interface ObstacleDef extends Definition{
     spawnMode?:SpawnMode
 
     height?:0|1|2 // 0 = Invisible | 1 = Mayble | 2 = All
-    parallax?:number
 
     expanded_behavior?:(ObstacleBehaviorDoor|ObstacleBehaviorPlaySound|ObstacleBehaviorScalable|ObstacleBehaviorTransformInto|ObstacleBehaviorPress|ObstacleBehaviorPickup)
 
@@ -131,6 +125,7 @@ export interface ObstacleDef extends Definition{
         collider:Collider2D
     }[]
 }
+export const ObstacleDefBlocked:Set<string>=new Set(["loot_table","spawnMode","spawnCollider","decal","stair_data"])
 export const obstacles_factory={
     gun_mount(weapon?:GunDef,settings:{
         o?:DeepPartial<ObstacleDef>
@@ -221,7 +216,6 @@ export const obstacles_factory={
             rotation_mode:RotationMode.full,
             spawnMode:Spawn.grass,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },settings.o??{})
     },
     bush(id:string,settings:{
@@ -254,7 +248,6 @@ export const obstacles_factory={
             below:{
                 alpha:30
             },
-            parallax:PerspetiveSizes.medium,
             height:2
         },settings.o??{})
     },
@@ -280,7 +273,6 @@ export const obstacles_factory={
                 sounds:hit_sounds.tissue
             },
             height:1,
-            parallax:PerspetiveSizes.tiny,
         },settings.o??{})
     },
     crate(id:string,settings:{
@@ -303,7 +295,6 @@ export const obstacles_factory={
                     }
                 }
             },
-            parallax:PerspetiveSizes.medium,
             height:1,
         },settings.o??{})
     },
@@ -319,7 +310,6 @@ export const obstacles_factory={
             rotation_mode:RotationMode.limited,
             loot_table:id,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },settings.o??{})
     },
     button(id:string,settings:{
@@ -357,7 +347,6 @@ export const obstacles_factory={
             },
             rotation_mode:RotationMode.limited,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },settings.o??{})
     },
     walls:{
@@ -395,7 +384,6 @@ export const obstacles_factory={
                     open_sound:sounds+"_open",
                     close_sound:sounds+"_close"
                 },
-                parallax:PerspetiveSizes.large,
             },settings.o??{})
         },
         wall(id:string,frame:string,tint:number|(number[]),health:number=200,width:number=0.2466,height:number=0.1233,particle:string="plank_particle",o:DeepPartial<ObstacleDef>={}):ObstacleDef{
@@ -423,7 +411,6 @@ export const obstacles_factory={
                 },
                 rotation_mode:RotationMode.limited,
                 spawnMode:Spawn.grass,
-                parallax:PerspetiveSizes.large,
             },o)
         },
         column_1(id:string,tint:number|(number[]),particle:string="plank_particle",o:DeepPartial<ObstacleDef>={}):ObstacleDef{
@@ -449,7 +436,6 @@ export const obstacles_factory={
                 },
                 rotation_mode:RotationMode.null,
                 spawnMode:Spawn.grass,
-                parallax:PerspetiveSizes.large,
             },o)
         },
         group(id:string,tint:number|(number[]),settings:{
@@ -532,7 +518,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             reflect_bullets:true,
             spawnMode:Spawn.grass,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
         obstacles_factory.rock("rock",{tint:0x4e4f50}),
         obstacles_factory.rock("river_rock",{
@@ -573,7 +558,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             },
             rotation_mode:RotationMode.full,
             reflect_bullets:true,
-            parallax:PerspetiveSizes.xl,
             spawnMode:Spawn.grass,
         },
         {
@@ -585,9 +569,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 min:1,
                 max:1.2,
                 destroy:0.75,
-            },
-            world_shadow:{
-                collider:new CircleCollider2D(v2(0,0),2),
             },
             assets:{
                 particles:{},
@@ -604,7 +585,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 collider:new CircleCollider2D(v2(0,0),2),
                 alpha:30
             },
-            parallax:PerspetiveSizes.large,
             spawnMode:Spawn.grass,
         },
         {
@@ -616,9 +596,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 min:1,
                 max:1.2,
                 destroy:0.75,
-            },
-            world_shadow:{
-                collider:new CircleCollider2D(v2(0,0),2.8),
             },
             assets:{
                 particles:{
@@ -638,7 +615,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 collider:new CircleCollider2D(v2(0,0),2.8),
                 alpha:30
             },
-            parallax:PerspetiveSizes.giant,
             spawnMode:Spawn.grass,
         },
         obstacles_factory.bush("bush",{
@@ -894,7 +870,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 ]
             },
             health:1,
-            parallax:PerspetiveSizes.large,
         },
         obstacles_factory.chest("military_chest",{
             o:{
@@ -998,7 +973,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 base:zIndexes.Obstacles1
             },
             rotation_mode:RotationMode.limited,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"iron_ladder_bottom",
@@ -1026,7 +1000,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 }],
                 floor_walk:1,
             },
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"iron_ladder_top",
@@ -1056,7 +1029,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 }],
                 floor_walk:-1,
             },
-            parallax:PerspetiveSizes.medium,
         },
         /*
         obstacles_factory.crate("platinum_crate",0x468edb,{
@@ -1097,7 +1069,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             zIndex:{
                 base:zIndexes.Obstacles4
             },
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"computer",
@@ -1127,7 +1098,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             zIndex:{
                 base:zIndexes.Obstacles4
             },
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"couch_3x1",
@@ -1145,7 +1115,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             },
             rotation_mode:RotationMode.limited,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"large_drawer",
@@ -1173,7 +1142,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             rotation_mode:RotationMode.limited,
             loot_table:"drawer_loot",
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"small_stove",
@@ -1206,7 +1174,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             onDestroyExplosion:"barrel_explosion",
             reflect_bullets:true,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"sink",
@@ -1232,7 +1199,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             rotation_mode:RotationMode.limited,
             reflect_bullets:true,
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"large_kitchen_drawer",
@@ -1261,7 +1227,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             rotation_mode:RotationMode.limited,
             loot_table:"wood_crate",
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
 
         {
@@ -1290,7 +1255,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 base:zIndexes.Obstacles3
             },
             rotation_mode:RotationMode.limited,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"wood_table_bonesaw",
@@ -1327,7 +1291,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
                 base:zIndexes.Obstacles3
             },
             rotation_mode:RotationMode.limited,
-            parallax:PerspetiveSizes.medium,
         },
         {
             id_string:"wood_chair",
@@ -1351,7 +1314,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             },
             rotation_mode:RotationMode.limited,
             height:1,
-            parallax:PerspetiveSizes.small,
         },
         {
             id_string:"small_bed",
@@ -1378,7 +1340,6 @@ export function Obstacles_Default_Init():ObstacleDef[]{
             rotation_mode:RotationMode.limited,
             loot_table:"wood_crate",
             height:1,
-            parallax:PerspetiveSizes.medium,
         },
 
         obstacles_factory.gun_mount(undefined,{

@@ -1,5 +1,5 @@
 // deno-lint-ignore-file ban-types
-import { Definitions, DefinitionsMerge, mergeDeep } from "../../engine/core.ts";
+import { Definitions, DefinitionsMerge, mergeDeep, type Stream } from "../../engine/core.ts";
 import { DefaultDefinitions } from "./default.ts";
 import { AccessoryDef } from "./items/accessorys.ts";
 import { AmmoDef } from "./items/ammo.ts";
@@ -15,12 +15,12 @@ import { EmoteDef } from "./loadout/emotes.ts";
 import { PingDef } from "./loadout/pings.ts";
 import { LoadoutItemDef } from "./loadout/skins.ts";
 import { WrappingDef } from "./loadout/wrapping.ts";
-import { BuildingDef } from "./objects/buildings_base.ts";
+import { BuildingDef, BuildingDefBlocked } from "./objects/buildings_base.ts";
 import { CreatureDef } from "./objects/creatures.ts";
 import { DecalDef } from "./objects/decals.ts";
 import { ExplosionDef} from "./objects/explosions.ts";
 import { ComponentDef, InstanceDef } from "./main/instances.ts";
-import { ObstacleDef } from "./objects/obstacles.ts";
+import { ObstacleDef, ObstacleDefBlocked } from "./objects/obstacles.ts";
 import { SyncedParticleDef } from "./objects/synced_particles.ts";
 import { VehicleDef} from "./objects/vehicles.ts";
 import { BoostDef } from "./player/boosts.ts";
@@ -85,7 +85,35 @@ export interface GameADefinitions{
         effects?:EffectDef[]
     }
 }
+function clean_definition(value:any,blocked?:Set<string>):any{
+    if(Array.isArray(value))return value.map((v)=>clean_definition(v))
+    if(value===null||typeof value!=="object"||Object.getPrototypeOf(value)!==Object.prototype)return value
+    const ret:Record<string,any>={}
+    for(const k in value){
+        const v=value[k]
+        if(v===undefined||typeof v==="function"||blocked?.has(k))continue
+        ret[k]=clean_definition(v)
+    }
+    return ret
+}
+export function join_gameadefinitions(target:GameADefinitions,...defs:GameADefinitions[]):GameADefinitions{
+    const ret=target as Record<string,Record<string,any[]>>
+    for(const def of defs as Record<string,Record<string,any[]>>[]){
+        for(const group in def){
+            ret[group]??={}
+            for(const category in def[group]){
+                ret[group][category]=[...(ret[group][category]??[]),...def[group][category]]
+            }
+        }
+    }
+    return target
+}
 export class GameDefinition{
+    stream_blocks:Record<string,Set<string>>={
+        "buildings":BuildingDefBlocked,
+        "obstacles":ObstacleDefBlocked,
+    }
+
     //Items
     ammos=new Definitions<AmmoDef,{}>((i)=>{
         i.def_type=GameObjectDefinitionType.item
@@ -222,8 +250,23 @@ export class GameDefinition{
         this.synced_particles.parents=[this.game_objects]
     }
 
+    encode_gameadefinitons(def:GameADefinitions,stream:Stream){
+        const ret:Record<string,Record<string,any[]>>={}
+        for(const [group,categories] of Object.entries(def as Record<string,Record<string,any[]>>)){
+            ret[group]={}
+            for(const category in categories){
+                if(category==="components")continue
+                ret[group][category]=categories[category].map((d)=>clean_definition(d,this.stream_blocks[category]))
+            }
+        }
+        stream.write_any(ret,2,2)
+    }
+    decode_gameadefinitions(stream:Stream):GameADefinitions{
+        return stream.read_any(2,2) as GameADefinitions
+    }
+
     clear(){
-        for(const c of [...DefinitionItemCategoryList,...DefinitionLoadoutCategoryList,...DefinitionObjectsCategoryList,...DefinitionOthersCategoryList]){
+        for(const c of [...DefinitionMainCategoryList,...DefinitionItemCategoryList,...DefinitionLoadoutCategoryList,...DefinitionObjectsCategoryList,...DefinitionOthersCategoryList]){
             this[c].clear()
         }
         this.game_items.clear()

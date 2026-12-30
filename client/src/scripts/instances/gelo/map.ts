@@ -190,7 +190,8 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
                                 position:stream.read_pos2(),
                                 rotation:stream.read_float32(),
                                 scale:stream.read_float32(),
-                                variation:stream.read_uint8()
+                                variation:stream.read_uint8(),
+                                skin:stream.read_uint8()
                             }
                         }
                         case MinimapObjectType.Building:{
@@ -314,7 +315,7 @@ export const cc_gamemap:ComponentDef<CC_GameMap>={
                 if(o.type!==MinimapObjectType.Obstacle||o.layer!==this.default_layer)continue
                 const def=defs.getFromNumberSafe(o.def)
                 if(!def)continue
-                const frame=this.app.resources.get_frame(GetObstacleBaseFrame(def,o.variation))
+                const frame=this.app.resources.get_frame(GetObstacleBaseFrame(def,o.variation,o.skin))
                 if(!frame)continue
 
                 const container=new Container2D()

@@ -179,3 +179,4 @@ export interface BuildingDef extends Definition{
         particles?:HitParticlesDef
     }
 }
+export const BuildingDefBlocked:Set<string>=new Set(["generate","spawnMode","spawnCollider"])

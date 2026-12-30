@@ -10,6 +10,7 @@ import { Explosion } from "../instances/objects/projectile/explosion.ts";
 import { Grenade } from "../instances/objects/projectile/grenade.ts";
 import { Decal } from "../instances/objects/decal.ts";
 import { SyncedParticle } from "../instances/objects/synced_particle.ts";
+import { create_loading_request, type LoadingRequest } from "common/scripts/net/main_packet.ts";
 import { object_instance_type } from "common/scripts/others/constants.ts";
 import { DamageSplash } from "../instances/objects/damage_splash.ts";
 import { Plane } from "../instances/objects/global/plane.ts";
@@ -61,11 +62,7 @@ export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements
     global_objects: Record<number, SimObject>={}
     damage_splashes: Record<number, DamageSplash[]>={}
 
-    loading_request={
-        language_paths:[],
-        textures:[],
-        definitions:[]
-    }
+    loading_request:LoadingRequest=create_loading_request()
 
     constructor(defs:SimulationDefs=simulation_defs){
         super()

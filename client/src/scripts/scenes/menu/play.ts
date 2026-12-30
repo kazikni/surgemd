@@ -797,7 +797,7 @@ export class MenuPlayScene extends MenuSubScene{
         for(const id in this.modes){
             if(this.modes[id].def.regenerate)this.generate(id)
         }
-        ShowElement(this.app.menu.app.renderer.canvas)
+        //ShowElement(this.app.menu.app.renderer.canvas)
         this.select_mode(this.mode)
         this.root.animate([{transform:"translate(-20%,0%)"},{transform:"none"},],{duration:3000,easing:"ease-out"})
         this.header.querySelector(".span-text-base")!.animate([{transform:"translate(-30%,0%)"},{transform:"none"},],{duration:4000,easing:"ease-out"})

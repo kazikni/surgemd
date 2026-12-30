@@ -366,8 +366,8 @@ export class Building extends StaticBody{
             if(def.rotation_mode===RotationMode.full)rotation+=srotation
             const obj=this.scene.add_object(this.scene.make_object(object_instance_type.obstacle)!,this.layer+(o.layer??0),undefined,{def}) as PuzzleObstacle
             if(o.id!==undefined)this.objects_ids[o.id]=obj
-            obj.init(rotation,o.scale,o.variation,side)
-            obj.set_position(v2.add_with_orientation(this.position,o.position,side))
+            obj.init(rotation,o.scale,o.variation,side,o.skin)
+            obj.set_position(v2.add_with_orientation(this.position,o.position,side),o.allow_biome_skin)
             obj.manager.cells.update_object(obj)
 
             if(o.press_data&&obj.press){

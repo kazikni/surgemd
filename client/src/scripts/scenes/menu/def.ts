@@ -3,7 +3,7 @@ import { Numeric, parseJSONC, TranslationManager } from "common/engine/core.ts";
 import { formatToHtml, Frame, SaveManager, ResourcesManager, SettingOption, SettingDef, build_setting_input, ShowElement, HideElement, SettingsSaveManager } from "common/engine/web.ts";
 import { type MenuScene } from "./scene.ts";
 import { type mtctx, type PopupFunction, type CTabs, type MenuSubTabDef, type SubMenuOption } from "./components.ts";
-import { LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
+import { LoadoutHairDef, LoadoutItemKind } from "common/scripts/definitions/loadout/skins.ts";
 import { is_mobile, socials } from "../../main/config.ts";
 import { FinalCredits, GamePlayOption } from "common/scripts/config/config.ts";
 import { make_credits_markdown } from "common/scripts/others/functions.ts";
@@ -584,7 +584,7 @@ export function make_clothes_settings(save:SaveManager,resources:ResourcesManage
 
                 let frame_src="loadout_icon_"+def.id_string
                 if(cat.kind===LoadoutItemKind.Hair){
-                    frame_src="human_"+def.id_string+"_front"
+                    frame_src=(def as LoadoutHairDef).frame?.front?.image??("human_"+def.id_string+"_2")
                 }
                 const frame=resources.frames[frame_src]
                 if(frame){

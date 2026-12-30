@@ -453,20 +453,22 @@ export class Human extends GameObject{
         }
     }
     update_visual(){
+        const side="top"
+        const side_index=1
         const body_t=ColorM.number(this.visual.body.tint)
 
-        const body_f=this.visual.body.def.frame?.base??"human_"+this.visual.body.def.id_string
+        const body_f=this.visual.body.def.frame?.base?.[side]??`human_${this.visual.body.def.id_string}_${side_index}`
 
         if(this.visual.hair){
             this.sprites.hair.tint=ColorM.number(this.visual.hair.tint)
             this.sprites.hair.child_sprites=undefined
-            if(this.visual.hair.def.frame?.front){
+            if(this.visual.hair.def.frame?.[side]){
                 const sub_sprites=[]
-                if(this.visual.hair.paint&&this.visual.hair.def.frame.front.paint)sub_sprites.push({image:this.visual.hair.def.frame.front.paint,tint:this.visual.hair.paint.tint})
+                if(this.visual.hair.paint&&this.visual.hair.def.frame[side].paint)sub_sprites.push({image:this.visual.hair.def.frame[side].paint,tint:this.visual.hair.paint.tint})
                 this.sprites.hair.set_frame(Object.assign({
-                    image:"human_"+this.visual.hair.def.id_string+"_front",
+                    image:`human_${this.visual.hair.def.id_string}_${side_index}`,
                     sub_sprites
-                },this.visual.hair.def.frame?.front),this.app.resources)
+                },this.visual.hair.def.frame?.[side]),this.app.resources)
             }
         }
         if(this.visual.eyes){
@@ -474,7 +476,7 @@ export class Human extends GameObject{
                 this.app.resources.get_frame(this.visual.eyes.frame?.base??"human_"+this.visual.eyes.id_string+"_1"),
                 this.app.resources.get_frame(this.visual.eyes.frame?.blink??"human_"+this.visual.eyes.id_string+"_2")
             ]
-            this.sprites.eyes.position=this.visual.eyes.position
+            this.sprites.eyes.position=this.visual.eyes.position[side]
         }else{
             delete this.assets.eyes
         }
@@ -521,7 +523,7 @@ export class Human extends GameObject{
             this.sprites.mounth.visible=true
             this.sprites.mounth.tint=body_t
             this.sprites.mounth.scale.x=1.4
-            this.sprites.mounth.position=this.visual.body.def.mounth.position
+            this.sprites.mounth.position=this.visual.body.def.mounth.position[side]
             this.sprites.mounth.frame=this.app.resources.get_frame(this.visual.body.def.mounth.normal)
             this.assets.mounth=[
                 this.app.resources.get_frame(this.visual.body.def.mounth.normal),

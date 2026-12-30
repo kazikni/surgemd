@@ -1,7 +1,7 @@
 import { BaseGEL, parseJSONC, random } from "common/engine/core.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
-import { HideElement, ShowElement, Sound } from "common/engine/web.ts";
+import { ShowElement, Sound } from "common/engine/web.ts";
 import { RoomClient, RoomSnapshot } from "../../main/room.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
 import { input_popup, warning_popup, yes_no_popup } from "./def.ts";

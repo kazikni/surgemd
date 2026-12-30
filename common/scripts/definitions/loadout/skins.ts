@@ -1,6 +1,7 @@
 import { Definition, FrameDef, v2, Vec2 } from "../../../engine/core.ts";
 import { ItemRank } from "../../others/item.ts";
 
+export type HumanSides="top"|"front"
 export enum LoadoutItemKind{
     Body,
     Hair,
@@ -13,12 +14,15 @@ export enum LoadoutItemKind{
 export interface LoadoutBodyDef extends Definition{
     item:LoadoutItemKind.Body
     frame:{
-        base?:string
+        base?:Record<HumanSides,string>
         arm1:string
         arm2:string
     }
     mounth?:{
-        position:Vec2
+        position:{
+            top:Vec2
+            front:Vec2
+        }
         normal:string
         open:string
     }
@@ -26,15 +30,15 @@ export interface LoadoutBodyDef extends Definition{
 }
 export interface LoadoutHairDef extends Definition{
     item:LoadoutItemKind.Hair
-    frame?:{
-        front?:FrameDef&{paint?:string}
-        back?:FrameDef&{paint?:string}
-    }
+    frame?:Record<HumanSides,FrameDef&{paint?:string}>
     rank:ItemRank
 }
 export interface LoadoutEyesDef extends Definition{
     item:LoadoutItemKind.Eyes
-    position:Vec2
+    position:{
+        top:Vec2
+        front:Vec2
+    }
     frame?:{
         base?:string
         blink?:string
@@ -79,7 +83,10 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
                 arm2:"human_hand_1_2",
             },
             mounth:{
-                position:v2(0.33,0), //v2(0.35,0)
+                position:{
+                    top:v2(0.35,0),
+                    front:v2(0.33,0)
+                },
                 normal:"human_mounth_1_1",
                 open:"human_mounth_1_2"
             }
@@ -90,16 +97,22 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"hair_1",
             rank:ItemRank.E,
             frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
                 front:{
                     position:v2(-0.15,0)
                 }
             },
         },
-        {
+        /*{
             item:LoadoutItemKind.Hair,
             id_string:"hair_2",
             rank:ItemRank.E,
             frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
                 front:{
                     position:v2(-0.22,0)
                 }
@@ -110,6 +123,9 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"hair_3",
             rank:ItemRank.E,
             frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
                 front:{
                     position:v2(-0.12,0)
                 }
@@ -120,6 +136,9 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"hair_4",
             rank:ItemRank.E,
             frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
                 front:{
                     position:v2(-0.2,0)
                 }
@@ -130,22 +149,31 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             id_string:"hair_5",
             rank:ItemRank.E,
             frame:{
+                top:{
+                    position:v2(-0.1,0)
+                },
                 front:{
                     position:v2(-0.1,0),
-                    paint:"human_hair_5_front_paint"
+                    paint:"human_hair_5_1_paint"
                 },
             }
-        },
+        },*/
         //Eyes
         {
             item:LoadoutItemKind.Eyes,
-            position:v2(0.2,0), // v2(0.25,0)
+            position:{
+                top:v2(0.25,0),
+                front:v2(0.2,0),
+            },
             id_string:"eyes_1",
             rank:ItemRank.E,
         },
         {
             item:LoadoutItemKind.Eyes,
-            position:v2(0.2,0), // v2(0.25,0)
+            position:{
+                top:v2(0.25,0),
+                front:v2(0.2,0),
+            },
             id_string:"eyes_2",
             rank:ItemRank.E,
         },

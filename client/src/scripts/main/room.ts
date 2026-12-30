@@ -11,7 +11,8 @@ export interface RoomPlayerInfo{
 export interface RoomSnapshot{
     type:"snapshot"
     code:string
-    locked:boolean
+    locked?:boolean
+    request?:boolean
     p2p?:boolean
     happening?:boolean
     leader:number
@@ -93,6 +94,12 @@ export class RoomClient implements P2PSignaling{
     }
     set_p2p(value:boolean){
         this.send({type:"set_p2p",value})
+    }
+    set_locked(locked:boolean){
+        this.send({type:"set_locked",locked})
+    }
+    set_request(request:boolean){
+        this.send({type:"set_request",request})
     }
     close(){
         this.unbind()

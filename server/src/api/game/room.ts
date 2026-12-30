@@ -18,13 +18,15 @@ export class RoomPlayer {
     send(data:any){
         this.socket.send(JSON.stringify(data))
     }
-    send_snapshot(){
+    send_snapshot(leader:boolean){
         this.send({
             type:"snapshot",
             code:this.room.code,
-            locked:this.room.locked,
             p2p:this.room.p2p,
             happening:this.room.happening,
+            locked:leader?this.room.locked:undefined,
+            request:leader?this.room.request:undefined,
+            requests:leader?this.room.requests:undefined,
             host:this.room.host?this.room.players_ids.indexOf(this.room.host.id):this.room.players_ids.indexOf(this.room.leader.id),
             leader:this.room.players_ids.indexOf(this.room.leader.id),
             self:this.room.players_ids.indexOf(this.id),
@@ -47,7 +49,9 @@ export class Room {
         address: string
         token: string
     }
-    locked = false
+    locked=false
+    request=false
+    requests:undefined[]=[]
     p2p = true
 
     happening=false
@@ -89,7 +93,7 @@ export class Room {
     }
     send_snapshot(){
         for(const p of this.players){
-            p.send_snapshot()
+            p.send_snapshot(p===this.leader)
         }
     }
     send(msg:any){
@@ -139,6 +143,21 @@ export class Room {
                 if(player!==this.leader)return
                 this.p2p=!!msg.value
                 this.send_snapshot()
+                break
+            }
+            case "set_locked":{
+                if(player!==this.leader)return
+                this.locked=!!msg.locked
+                player.send_snapshot(player===this.leader)
+                break
+            }
+            case "set_request":{
+                if(player!==this.leader)return
+                this.request=!!msg.request
+                if(!this.request){
+                    this.requests.length=0
+                }
+                player.send_snapshot(player===this.leader)
                 break
             }
             case "play":{
@@ -204,14 +223,14 @@ export class RoomsManager {
                     status:400
                 })
             }
-            const group=this.rooms.get(code)
-            if(!group){
-                return new Response("group not found",{
+            const room=this.rooms.get(code)
+            if(!room){
+                return new Response("room not found",{
                     status:404
                 })
             }
-            if(group.locked){
-                return new Response("group locked",{
+            if(room.locked){
+                return new Response("room locked",{
                     status:403
                 })
             }
@@ -220,8 +239,8 @@ export class RoomsManager {
                 return ws.response
             }
             ws.socket.onopen=()=>{
-                const player = new RoomPlayer(group,ws.socket!)
-                group.add_player(player)
+                const player = new RoomPlayer(room,ws.socket!)
+                room.add_player(player)
             }
             return ws.response
         })

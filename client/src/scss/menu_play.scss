@@ -403,8 +403,12 @@
                 font-size: 1.3vw;
                 padding: 0.3vw 1vw;
             }
-            .p2p {
+            .toggles {
                 margin-left: auto;
+                display: flex;
+                gap: 1vw;
+            }
+            .toggles label {
                 display: flex;
                 align-items: center;
                 gap: 0.4vw;
@@ -423,7 +427,7 @@
         }
         &.no-owner{
             .mp-play-btn,
-            .p2p,
+            .toggles,
             .advanced {
                 display: none;
             }

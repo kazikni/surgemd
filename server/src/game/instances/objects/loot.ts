@@ -78,10 +78,7 @@ export class Loot extends SimObject{
             for(const river of this.scene.map.rivers){
                 if(!river.get_point_inside(this.position)?.push)continue
                 const point=river.get_closest_point(this.position)
-                if(point){
-                    v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*(this.scene.ambient?.get_river_force?.()??1)*dt))
-                    this.physics_unfreeze()
-                }
+                if(point)v2m.add(this.velocity,this.velocity,v2.scale(point.direction,point.push_force*(this.scene.ambient?.get_river_force?.()??1)*dt))
                 break
             }
         }
@@ -91,8 +88,9 @@ export class Loot extends SimObject{
         const floor=Floors[this.current_floor]
         const pos=v2.add(this.position,v2.scale(this.velocity,floor.speed_mult*dt))
         v2m.scale(this.velocity,this.velocity,1/(1+dt*2.5*floor.traction))
+        v2m.max_decimal(pos,4)
         this.position=this.scene.map.clamp_collider(pos,this.base_collider)
-        if(v2.distance(this.position,this.old_position)>0.001){
+        if(!v2.is(this.position,this.old_position)){
             this.physics_unfreeze()
             this.old_position=v2.clone(this.position)
             this.current_floor=this.scene.map.terrain.get_floor_type(this.position,this.layer,this.scene.map.default_floor)

@@ -1,7 +1,7 @@
 import { BaseGEL, parseJSONC, random } from "common/engine/core.ts";
 import { type MenuScene } from "./scene.ts";
 import { MenuSubScene } from "./subscenes.ts";
-import { ShowElement, Sound } from "common/engine/web.ts";
+import { HideElement, ShowElement, Sound } from "common/engine/web.ts";
 import { RoomClient, RoomSnapshot } from "../../main/room.ts";
 import { GameConstants } from "common/scripts/others/constants.ts";
 import { input_popup, warning_popup, yes_no_popup } from "./def.ts";
@@ -421,7 +421,11 @@ export const play_modes:PlayModeDef[]=[
     <div class="mp-row room-info">
         <span class="mp-muted">${esc(app.translation.get("menu.play.room-code"))}</span>
         <button class="btn-blue code"></button>
-        <label class="p2p"><input type="checkbox"><span>${esc(app.translation.get("menu.play.p2p"))}</span></label>
+        <div class="toggles">
+            <label class="locked"><input type="checkbox"><span>${esc(app.translation.get("menu.play.locked"))}</span></label>
+            <!--<label class="request"><input type="checkbox"><span>${esc(app.translation.get("menu.play.request"))}</span></label>-->
+            <label class="p2p"><input type="checkbox"><span>${esc(app.translation.get("menu.play.p2p"))}</span></label>
+        </div>
     </div>
     <div class="players mp-card">
         <h3 class="span-text-base">${esc(app.translation.get("menu.play.players"))}</h3>
@@ -438,6 +442,8 @@ export const play_modes:PlayModeDef[]=[
             const title=popup.querySelector(".title") as HTMLHeadingElement
             const btn_code=popup.querySelector(".code") as HTMLButtonElement
             const p2p=popup.querySelector(".p2p input") as HTMLInputElement
+            const locked=popup.querySelector(".locked input") as HTMLInputElement
+            //const request=popup.querySelector(".request input") as HTMLInputElement
             const list=popup.querySelector(".players .mp-list") as HTMLDivElement
             const textarea=popup.querySelector("textarea") as HTMLTextAreaElement
             const error=popup.querySelector(".advanced .error") as HTMLSpanElement
@@ -493,6 +499,10 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
                     btn_code.textContent=snapshot?.code??""
                     p2p.checked=!!snapshot?.p2p
                     p2p.disabled=!is_leader
+                    locked.checked=!!snapshot?.locked
+                    locked.disabled=!is_leader
+                    //request.checked=!!snapshot?.request
+                    //request.disabled=!is_leader
                     textarea.readOnly=!is_leader
                 }else{
                     textarea.readOnly=false
@@ -593,6 +603,8 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
                 app.sounds.play(scene.app.menu.sounds.click)
             }
             p2p.onchange=()=>app.room?.set_p2p?.(p2p.checked)
+            locked.onchange=()=>app.room?.set_locked?.(locked.checked)
+            //request.onchange=()=>app.room?.set_request?.(request.checked)
             ;(popup.querySelector(".close") as HTMLButtonElement).onclick=()=>{
                 app.sounds.play(scene.app.menu.sounds.click)
                 close()

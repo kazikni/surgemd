@@ -1,11 +1,13 @@
 import { BRMapDef, type MapDef } from "./base.ts";
 import { NormalMap } from "./normal.ts";
 import { TundraMap } from "./tundra.ts";
+import { WarMap } from "./war.ts";
 import { DebugMap, SingleBuildMap } from "./debug.ts";
 
 export const Maps:Record<string,BRMapDef>={
     normal:NormalMap,
     tundra:TundraMap,
+    war:WarMap,
     debug:DebugMap,
     single_building:SingleBuildMap,
 }

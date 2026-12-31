@@ -88,6 +88,15 @@ export function HumanInventoryLayout():InventoryGroupDef[]{
                 return false
             }
         },
+        //Extra Accessorys
+        {
+            id:"accessorys",
+            type:"include",
+            display:InventoryDisplay.None,
+            accept:[GameItemType.accessory],
+            manual:true,
+            droppable:false,
+        }
     ]
 }
 

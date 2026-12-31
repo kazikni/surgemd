@@ -68,7 +68,7 @@ export const active_human:GELComponent<ActiveHuman>={
             this.update_interaction()
             const input=this.read_input()
 
-            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client||this.scene.ui?.game_over?.current!==undefined
+            this._rotation_set=!this.app.save.settings.get_var("game_client_rot")||this.controlled||this.downed||!this.scene.client||this.scene.ui?.game_over?.current!==undefined||this.momentary!==undefined
             if(!this._rotation_set){
                 this.rotation=input.rotation
                 this.container.rotation=input.rotation

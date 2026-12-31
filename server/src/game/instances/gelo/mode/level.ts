@@ -7,7 +7,6 @@ import { mode_events, type ModeManager } from "../../../modes/mode_manager.ts";
 import { GameOverType, type GameOver } from "common/scripts/net/gameover_packet.ts";
 import { type Player } from "../../../players/players.ts";
 import { type Human } from "../../objects/human/human.ts";
-import { apply_modifiers } from "common/scripts/others/functions.ts";
 
 export const level_events={
     begin:"level_begin",
@@ -171,10 +170,7 @@ export const si_level:ComponentDef<SI_Level>={
             return this.emit_event_arg_sequence(level_events.load_character,ret) as LevelCharacter
         },
         apply_character(human:Human,character:LevelCharacter){
-            if(character.name!==undefined)human.name=character.name
-            human.set_loadout_preset(character.loadout)
-            if(character.modifiers)apply_modifiers(human.temp_modifiers,character.modifiers)
-            human.set_dirty_full()
+            human.set_preset(character)
         },
     },
 }

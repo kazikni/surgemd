@@ -167,7 +167,7 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     }
 
     get_spawn_position(h:Human):Vec2|undefined{
-        return this.scene.map.get_random_position(h.collider,h.id,h.layer,this.spawn_mode)
+        return this.scene.map.get_random_position(h.base_collider,h.id,h.layer,this.spawn_mode)
     }
 
     connect(conn:PlayerConn):Player<S>|undefined{
@@ -244,10 +244,10 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
             p.conn.send_gameover(g)
         })
         this.on_player_spawn(p,h)
-        this.signals.emit(mode_events.player_spawn,p,h)
 
         const pos=this.get_spawn_position(h)
         if(pos)h.position=pos
+        this.signals.emit(mode_events.player_spawn,p,h)
         return h
     }
     respawn_player(p:Player<S>,delay:number=0){

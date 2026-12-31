@@ -143,7 +143,6 @@ export const DefaultHumanModes={
         else if(last)sound=h.weapon_assets.fire_last??h.weapon_assets.fire
         else sound=h.weapon_assets.fire
         if(sound){
-            const opts=
             //h.app.sounds.play(sound,opts)
             h.app.sounds.play(sound,{
                 position:h.position,
@@ -308,7 +307,7 @@ export const DefaultHumanModes={
         const shield=h.particles.find((p)=>p.sprite instanceof Sprite2D&&p.sprite.frame?.id==="human_shield")
         if(shield)shield.lifetime=0
     },
-    hitted(h:Human,position:Vec2,critical:boolean=false,sound?:string,reflected:boolean=false,weight:number=0){
+    hitted(h:Human,position?:Vec2,critical:boolean=false,sound?:string,reflected:boolean=false,weight:number=0){
         if(reflected){
             h.app.sounds.play(h.app.resources.get_sound(sound??"human_metal_hit"),{
                 position:h.position,
@@ -354,7 +353,7 @@ export const DefaultHumanModes={
                     },
                     direction:random.rad(),
                     life_time:random.float(0.7,0.8),
-                    position,
+                    position:position??h.position,
                     speed:random.float(0.1,0.4),
                     angle:random.rad(),
                     tint,
@@ -430,6 +429,17 @@ export const DefaultHumanModes={
             scale:random.float(2,3),
             rotation:random.rad(),
             position:v2.clone(h.position),
+        })
+    },
+    play_sound(h:Human,sound:string,volume:number=1,max_distance:number=15){
+        const asset=h.app.resources.get_sound(sound)
+        if(!asset)return
+        h.app.sounds.play(asset,{
+            position:h.position,
+            max_distance,
+            volume,
+            bus:"objects",
+            reverbs:h.scene.get_reverb(h.layer)
         })
     },
 

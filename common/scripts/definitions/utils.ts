@@ -1,4 +1,5 @@
 import { Definition, Stream, Vec2, WeightDefinition, TDObjectProperty, tdm, DefinitionTD, Random1, MinMax1, EaseFunction } from "../../engine/core.ts"
+import { type LootData } from "../others/constants.ts";
 import { FireMode, ItemRank } from "../others/item.ts"
 export enum BulletReflection{
     All=0,
@@ -147,6 +148,12 @@ export type HumanAIDef={
     action?:string
     params?:Record<string,any>
 }
+export type HumanGiveItem=Omit<LootData,"item"|"count"|"aditional">&{
+    item:string
+    count?:number
+    no_droppable?:boolean
+    slot?:string
+}
 export type HumanDefinition={
     name?:string
     position?:Vec2
@@ -160,6 +167,11 @@ export type HumanDefinition={
         value:number
         def:string
     })[]
+    inventory?:{
+        give?:(HumanGiveItem|(HumanGiveItem&WeightDefinition)[])[]
+        hand?:number
+        infinity_ammo?:boolean
+    }
     team?:number
     group?:number
     group_color?:number

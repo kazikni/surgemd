@@ -11,6 +11,7 @@ export type DamageParams={
     critical?:boolean
     penetration?:number
     resistence?:number
+    on_die?(obj:ProjectileOwner,params:DamageParams):Promise<void|boolean>
 }
 export type ProjectileOwner={
     dead?:boolean

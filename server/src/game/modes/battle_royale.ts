@@ -160,7 +160,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         }
         if(this.started&&this.deadzone&&this.deadzone.stage_index>2){
             const dz=this.deadzone
-            return this.scene.map.get_random_position(h.collider,h.id,h.layer,this.spawn_mode,(_c,map)=>v2.add(map.random.random_in_circle(dz.radius*0.8),dz.position))
+            return this.scene.map.get_random_position(h.base_collider,h.id,h.layer,this.spawn_mode,(_c,map)=>v2.add(map.random.random_in_circle(dz.radius*0.8),dz.position))
         }
         return super.get_spawn_position(h)
     }

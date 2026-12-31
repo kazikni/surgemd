@@ -23,13 +23,9 @@
         "mode":"normal",
         "settings":{
             "teams":2,
-            "players":{
-                "group_spawn":false
-            },
             "map": {
                 "def": "war"
-            },
-            "events":[]
+            }
         }
     }
 }

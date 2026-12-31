@@ -1,7 +1,10 @@
-import { CircleCollider2D, gel_events, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
-import { DeadzoneState, Layers, Spawn } from "common/scripts/others/constants.ts";
+import { CircleCollider2D, gel_events, NullCollider2D, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { DeadzoneState, Spawn } from "common/scripts/others/constants.ts";
 import { GELONet, SimulatedGELO } from "../../main/base.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
+import { type DamageParams, type ProjectileOwner } from "../objects/projectile/projectile.ts";
+import { Human } from "../objects/human/human.ts";
+import { HumanAnimations } from "common/scripts/definitions/player/human_animations.ts";
 
 export function MakeDeadzoneStages(settings: MakeDeadzoneSettings): DeadzoneStage[] {
     const stages: DeadzoneStage[] = []
@@ -108,9 +111,9 @@ export const DefaultDeadzone: DeadzoneConfig = {
             min: 30,
         },
     }),
-    timeSpeed: 1,
+    timeSpeed: 10,
     damage: 1,
-    randomPosAttempts: 100,
+    randomPosAttempts: 300,
 }
 
 export type SI_Deadzone=SimulatedGELO&{
@@ -149,6 +152,7 @@ export type SI_Deadzone=SimulatedGELO&{
 
     is_on_deadzone(position: Vec2): boolean
     damage_at(position: Vec2): number
+    damage_on_die(h:ProjectileOwner,params:DamageParams):Promise<boolean>
 }
 export const si_deadzone: ComponentDef<SI_Deadzone> = {
     id_string:"si_deadzone",
@@ -186,7 +190,6 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
             stream.write_float32(this.new_radius)
             stream.write_float32(this.timer)
             stream.write_float32(this.duration)
-            stream.write_float32(this.config.timeSpeed??1)
         },
         [gel_events.tick]: function (dt: number) {
             if(this.state===DeadzoneState.Deenabled)return
@@ -215,7 +218,7 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
                 for(const p of this.scene.players.living()){
                     const h=p.human!
                     const dmg=this.damage_at(h.position)
-                    if(dmg>0)h.piercing_damage({amount:dmg})
+                    if(dmg>0)h.piercing_damage({amount:dmg,on_die:this.damage_on_die.bind(this)})
                 }
             }
         }
@@ -308,17 +311,17 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
             if(radius===undefined)radius=this.new_radius
 
             const map=this.scene.map
-            const collider=new CircleCollider2D(v2.zero(),radius)
+            const collider=new NullCollider2D(v2.zero)
 
             const position=map.get_random_position(
                 collider,
                 -1,
-                Layers.Normal,
+                map.default_layer,
                 Spawn.ground,
                 (_collider,map)=>{
                     if(this.stage_index===0){
                         const hr=Math.min(this.new_radius,this.aspect*50)
-                        return v2.random2_s(v2(map.bounds.min.x+hr,map.bounds.min.x+hr),v2(map.bounds.max.x-hr,map.bounds.max.x-hr),map.random)
+                        return v2.random2_s(v2(map.bounds.min.x+hr,map.bounds.min.y+hr),v2(map.bounds.max.x-hr,map.bounds.max.y-hr),map.random)
                     }
 
                     const angle=map.random.rad()
@@ -330,7 +333,7 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
                     return pos
                 },
                 undefined,
-                this.config.randomPosAttempts??30
+                this.config.randomPosAttempts??300
             )
 
             return position??v2.clone(this.position)
@@ -344,6 +347,18 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
         damage_at(position:Vec2):number{
             if(!this.is_on_deadzone(position))return 0
             return this.damage*(this.config.damage??1)
+        },
+        damage_on_die(h:ProjectileOwner,params:DamageParams):Promise<boolean>{
+            return new Promise<boolean>((resolve, reject) => {
+                if(h instanceof Human){
+                    h.play_momentary(HumanAnimations.getFromString("suicide_melee"),{
+                        force:true,
+                        on_end:()=>resolve(false)
+                    })
+                }else{
+                    resolve(false)
+                }
+            })
         }
     }
 }

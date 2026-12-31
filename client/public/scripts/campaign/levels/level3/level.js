@@ -1,5 +1,10 @@
-return (class extends LevelPlayerScript{
-    on_start(){
+return {
+    events:{
+        async [level_events.begin](){
+            this.character=await this.load_character({path:"../../characters/mark.jsonc"})
+        },
+        [level_events.start](){
+            /*
         this.game.modeManager.add_enemies([
             {
                 "def": {
@@ -214,46 +219,22 @@ return (class extends LevelPlayerScript{
                 count: 39
             }
         ])
-    }
-    on_spawn_player(player){
-        player.set_preset(this.preset)
-        for(const a of this.allies??[]){
-            const bot = this.game.modeManager.make_enemy()
-            if(!bot) continue
-            bot.set_preset(a)
+            */
+        },
+        async [level_events.spawn_player](player,human,first){
+            if(this.character)this.apply_character(human,this.character)
+            if(!first)return
+
+            const cutscene=[]
+            if(this.config.start_question){
+                cutscene.push(
+                    {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/tundra.png"},
+                    {type:CutsceneCommandType.WaitInput},
+                    {type:CutsceneCommandType.SetFrame}
+                )
+            }
+            cutscene.push(...this.make_level_intro())
+            await this.show_cutscene(cutscene)
         }
     }
-    
-    on_game_finish(e){
-        //if(e.winners.length<2)e.win=false
-        super.on_game_finish(e)
-    }
-    async on_begin(){
-        this.cutscene=await this.load_json("cutscenes/begin.jsonc")
-        await this.send_message_event({type:OnlineMessageType.Load,assets:{"history_music":"/assets/sounds/musics/history_music_2.mp3"}})
-    }
-    async on_before(start_with_intro){
-        const cutscene=[
-        ]
-        if(start_with_intro){
-            cutscene.push(
-                {type:CutsceneCommandType.SetSoundController,controller:"music",source:"history_music"},
-                ...this.cutscene,
-                {type:CutsceneCommandType.SetSoundController,controller:"music",source:null},
-                {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/tundra.png"},
-                {type:CutsceneCommandType.WaitInput},
-                {type:CutsceneCommandType.SetFrame}
-            )
-        }
-        cutscene.push(...this.make_level_intro())
-        await this.show_cutscene(cutscene)
-        const characters=[
-            await this.level.load_character({"path": "../../characters/mark.jsonc"}),
-            await this.level.load_character({"path": "../../characters/maria.jsonc"})
-        ]
-        const idx=await (this.character_selection(characters))
-        this.preset=mergeDeep(this.level.player_preset??{},characters[idx])
-        characters.splice(idx,1)
-        this.allies=characters
-    }
-})
+}

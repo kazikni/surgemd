@@ -14,7 +14,6 @@ export type CC_Deadzone = GameGELO & {
     new_radius: number
     timer: number
     duration: number
-    time_speed: number
     aspect: number
 
     set_current(state:DeadzoneState,position:Vec2,radius:number):void
@@ -54,7 +53,6 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.new_radius=100
             this.timer=0
             this.duration=0
-            this.time_speed=1
             this.collider=new CircleCollider2D(this.position,this.radius)
 
             this.sprite = new Graphics2D()
@@ -136,13 +134,12 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
             this.new_radius=stream.read_float32()
             this.timer=stream.read_float32()
             this.duration=stream.read_float32()
-            this.time_speed=stream.read_float32()
             this.set_current(state,position,radius)
             this.update_info()
         },
         [gel_events.tick]: function (dt: number) {
             if(this.state===DeadzoneState.Waiting||this.state===DeadzoneState.Advancing){
-                this.timer=Math.min(this.timer+dt*this.time_speed,this.duration)
+                this.timer=Math.min(this.timer+dt,this.duration)
             }
             this.update_info()
 
@@ -229,7 +226,7 @@ export const cc_deadzone: ComponentDef<CC_Deadzone> = {
                 info.state=this.state
                 info.icon.src=`/assets/img/menu/gui/deadzone/deadzone_state_${this.state}.svg`
             }
-            const remaining=Math.max(0,(this.duration-this.timer)/Math.max(this.time_speed,0.0001))
+            const remaining=Math.max(0,this.duration-this.timer)
             const text=format_time(Math.ceil(remaining))
             if(text!==info.text){
                 info.text=text

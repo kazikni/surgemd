@@ -54,6 +54,7 @@ export interface InventoryGroupDef{
     replace?:"hand"|"first"|"none"
     default?:string
     droppable?:boolean
+    manual?:boolean
     get_count?(inventory:Inventory<any>):number
     get_limit?(inventory:Inventory<any>,def:GameItem):number
     can_change?(ctx:InventoryChangeContext):boolean
@@ -64,6 +65,8 @@ export interface InventoryGroupDef{
 export interface ItemGiveExtra{
     ammo?:number|boolean
     skin?:number
+    slot?:string
+    no_droppable?:boolean
 }
 
 export abstract class InventoryItem<Owner extends InventoryOwner=InventoryOwner>{
@@ -169,13 +172,24 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
     }
     recoil?:{time:number,speed:number}
 
-    emit_event(name:string,e:unknown){
+    get active_defs():GameItem[]{
+        const ret:GameItem[]=[]
         for(const s of this.slots){
-            (s.item?.def as ItemEvents|undefined)?.events?.[name]?.(e)
+            if(s.item)ret.push(s.item.def)
         }
+        for(const g of this.groups){
+            if(g.def.manual)ret.push(...g.includes)
+        }
+        return ret
+    }
+    has_accessory(id:string):boolean{
+        return this.active_defs.some((d)=>d.item_type===GameItemType.accessory&&d.id_string===id)
+    }
+    emit_event(name:string,e:unknown){
+        for(const d of this.active_defs)(d as ItemEvents).events?.[name]?.(e)
     }
     has_property(property:string):boolean{
-        return this.slots.some((s)=>(s.item?.def as {property?:string[]}|undefined)?.property?.includes(property))
+        return this.active_defs.some((d)=>(d as {property?:string[]}).property?.includes(property))
     }
 
     initialize(defs:InventoryGroupDef[]){
@@ -236,7 +250,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         while(g.slots.length>count){
             const s=g.slots.pop()!
             if(s.item&&!s.empty){
-                if(!s.is_default)this.drop_loot(s.item.drop(s.count))
+                if(!s.is_default&&s.item.droppable)this.drop_loot(s.item.drop(s.count))
                 s.item.on_remove()
             }
             if(this.slots[this.hand_index]===s)this.hand_index=-1
@@ -256,7 +270,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
             if(s.item&&g.def.type==="normal"){
                 const limit=this.item_limit(s.item.def,g)
                 if(s.count>limit){
-                    this.drop_loot(s.item.drop(s.count-limit))
+                    if(s.item.droppable)this.drop_loot(s.item.drop(s.count-limit))
                     s.count=limit
                     this.dirty.slots.add(s.index)
                 }
@@ -280,8 +294,9 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
     get_group(id:string):InventoryGroup|undefined{
         return this.groups.find((g)=>g.def.id===id)
     }
-    groups_for(def:GameItem):InventoryGroup[]{
-        return this.groups.filter((g)=>g.accepts(def))
+    groups_for(def:GameItem,slot?:string):InventoryGroup[]{
+        if(def.item_type===GameItemType.accessory&&this.has_accessory(def.id_string))return []
+        return this.groups.filter((g)=>(slot===undefined?!g.def.manual:g.def.id===slot)&&g.accepts(def))
     }
     get_equipment<T extends GameItem=GameItem>(type:GameItemType):T|undefined{
         for(const g of this.groups){
@@ -330,6 +345,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         }
         item.slot=slot
         item.skin=extra?.skin
+        if(extra?.no_droppable)item.droppable=false
         slot.item=item
         slot.count=count
         slot.is_default=is_default
@@ -372,13 +388,13 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         if(remaining<=0)return 0
         for(const s of this.slots){
             if(remaining<=0)break
-            if(s.item&&!s.empty&&s.group.accepts(def)&&s.item.merge(def,extra)){
+            if(s.item&&!s.empty&&s.group.accepts(def)&&(extra?.slot===undefined||s.group.def.id===extra.slot)&&s.item.merge(def,extra)){
                 remaining--
                 this.dirty.slots.add(s.index)
                 if(this.slots[this.hand_index]===s)this.dirty.hand=true
             }
         }
-        for(const g of this.groups_for(def)){
+        for(const g of this.groups_for(def,extra?.slot)){
             if(remaining<=0)break
             switch(g.def.type){
                 case "amount":
@@ -426,6 +442,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         g.includes.push(def)
         g.includes.sort((a,b)=>(a.id_number??0)-(b.id_number??0))
         if(!g.selected||(def.id_number??0)>(g.selected.id_number??0))g.selected=def
+        if(g.def.manual)(def as ItemEvents).events?.pickup?.({def,user:this.owner})
         this.dirty.groups.add(g.index)
         this.owner.emit_event(inventory_events.changed,g)
         return count-1
@@ -436,7 +453,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         let remaining=infinite?limit:count
         for(const s of g.slots){
             if(remaining<=0)break
-            if(s.empty||s.is_default||s.item!.def!==def||!s.item!.allow_merge)continue
+            if(s.empty||s.is_default||s.item!.def!==def||!s.item!.allow_merge||s.item!.droppable===(extra?.no_droppable===true))continue
             const add=Math.min(remaining,limit-s.count)
             if(add<=0)continue
             s.count+=add
@@ -468,7 +485,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         }else if(replace==="first"){
             target=g.slots[0]
         }
-        if(!target)return count
+        if(!target||(!target.empty&&!target.item!.droppable))return count
         const ctx:InventoryChangeContext={inventory:this,group:g,slot:target,def,old:target.item}
         if(!(g.def.can_change?g.def.can_change(ctx):default_can_change(ctx)))return count
         return this.place(target,def,1,extra,true)?count-1:count
@@ -484,7 +501,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
                     break
                 case "change":{
                     if(g.slots.some((s)=>s.free))return true
-                    if(!g.def.hand&&g.slots[0]){
+                    if(!g.def.hand&&g.slots[0]?.item?.droppable){
                         const ctx:InventoryChangeContext={inventory:this,group:g,slot:g.slots[0],def,old:g.slots[0].item}
                         if(g.def.can_change?g.def.can_change(ctx):default_can_change(ctx))return g.def.can_auto_change?.(ctx)??true
                     }
@@ -624,9 +641,17 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         this.dirty.groups.add(group.index)
         return this.drop_loot([{item:def,count:1}])
     }
+    clear_includes(g:InventoryGroup){
+        const old=g.includes
+        g.includes=[]
+        g.selected=undefined
+        for(const def of old)(def as ItemEvents).events?.drop?.({def,user:this.owner})
+        this.dirty.groups.add(g.index)
+    }
     drop_all(){
         const ret:Loot[]=[]
         for(const g of this.groups){
+            if(g.def.manual)this.clear_includes(g)
             if(g.def.droppable===false)continue
             if(g.def.type==="amount"){
                 for(const id in g.amounts){
@@ -637,7 +662,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
                 for(const def of [...g.includes])ret.push(...this.drop_include(g,def))
             }
         }
-        for(const s of this.slots){
+        for(const s of [...this.slots]){
             if(!s.item||s.empty||s.is_default)continue
             if(s.item.droppable&&s.group.def.droppable!==false)ret.push(...this.drop_loot(s.item.drop(s.count),this.owner.collider.random_point()))
             this.remove_slot(s,s.count)
@@ -699,7 +724,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
 
     protected encode_slot(stream:Stream,s:InventorySlot,full:boolean,checkpoint:boolean){
         stream.write_uint16(s.index)
-        stream.write_boolean_group(!s.empty,s.is_default,s.item?.skin!==undefined)
+        stream.write_boolean_group(!s.empty,s.is_default,s.item?.skin!==undefined,s.item?.droppable===false)
         if(s.empty)return
         stream.write_uint16(this.owner.app.definitions.game_items.keysString[s.item!.def.id_string])
         stream.write_float32(s.count)
@@ -709,7 +734,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
     }
     protected decode_slot(stream:Stream,full:boolean,checkpoint:boolean){
         const s=this.slots[stream.read_uint16()]
-        const [has_item,is_default,has_skin]=stream.read_boolean_group()
+        const [has_item,is_default,has_skin,no_droppable]=stream.read_boolean_group()
         if(!has_item){
             if(s&&!s.empty)this.remove_slot(s,s.count)
             return
@@ -723,6 +748,7 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
         s.is_default=is_default
         if(s.item){
             s.item.skin=skin
+            s.item.droppable=!no_droppable
             if(checkpoint)s.item.decode_checkpoint(stream)
             else s.item.decode_net(stream,full)
         }
@@ -753,6 +779,9 @@ export class Inventory<Owner extends InventoryOwner=InventoryOwner>{
             g.includes=stream.read_array(()=>this.owner.app.definitions.game_items.valueNumber[stream.read_uint16()],1)
             const sel=stream.read_int16()
             g.selected=sel>=0?this.owner.app.definitions.game_items.valueNumber[sel]:undefined
+            if(g.def.manual){
+                for(const def of g.includes)(def as ItemEvents).events?.pickup?.({def,user:this.owner})
+            }
         }else{
             const count=stream.read_uint8()
             while(g.slots.length>count)g.slots.pop()

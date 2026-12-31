@@ -54,5 +54,57 @@ HumanAnimations.insert(
                 ],
             }
         ],
+    },
+    {
+        id_string:"suicide_melee",
+        priority:3,
+        lock_movement:true,
+        lock_rotation:true,
+        lock_hand:true,
+        hide_hand:true,
+        duration:1.4,
+        keyframes:[
+            {
+                time:0,
+                actions:[
+                    {type:"sprite",fuser:"weapon",visible:false},
+                    {type:"sprite",fuser:"weapon2",visible:false},
+                    {type:"sprite",fuser:"item3",visible:false}
+                ]
+            },
+            {
+                time:0.5,
+                actions:[
+                    {type:"tween",fuser:"left_arm",to:{position:v2(0.5,-0.1),rotation:0.2},ease:ease.quadraticInOut},
+                    {type:"tween",fuser:"right_arm",to:{position:v2(0.5,0.1),rotation:-0.2},ease:ease.quadraticInOut},
+                ],
+            },
+            {
+                time:0.1,
+                actions:[]
+            },
+            {
+                time:0.5,
+                actions:[
+                    {type:"tween",fuser:"left_arm",to:{position:v2(0.6,-0.1),rotation:0.15},ease:ease.quadraticInOut},
+                    {type:"tween",fuser:"right_arm",to:{position:v2(0.6,0.1),rotation:-0.15},ease:ease.quadraticInOut},
+                ],
+            },
+            {
+                time:0.1,
+                actions:[]
+            },
+            {
+                time:0.1,
+                actions:[
+                    {type:"tween",fuser:"left_arm",to:{position:v2(0.35,-0.1),rotation:0.3},ease:ease.quadraticInOut},
+                    {type:"tween",fuser:"right_arm",to:{position:v2(0.35,0.1),rotation:-0.3},ease:ease.quadraticInOut},
+                ],
+            },
+            {
+                time:0,
+                actions:[{type:"callmode",mode:"play_sound",args:["human_suicide"]}]
+            },
+        ],
     }
 )

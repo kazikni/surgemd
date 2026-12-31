@@ -504,7 +504,7 @@ export function cloneDeep<T>(object: T): T {
 
         switch (true) {
             case target instanceof Array: {
-                const root = Object.create(prototype) as T & unknown[]
+                const root = [] as T & unknown[]
                 clonedNodes.set(target, root)
 
                 for (let i = 0, l = target.length; i < l; i++) {

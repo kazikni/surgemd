@@ -9,7 +9,7 @@ import { type LoadoutAccessoryDef, type LoadoutBodyDef, type LoadoutEyesDef, typ
 import { HumanAnimations, type HumanoidMomentaryDef, type MomentaryPlayOptions } from "common/scripts/definitions/player/human_animations.ts";
 import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { type EffectInstance, type SideEffect, SideEffectType } from "common/scripts/definitions/player/effects.ts";
-import { GameItemType, GameObjectDefinitionType, ScopeChange, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
+import { GameItemType, GameObjectDefinitionType, ScopeChange, type HumanDefinition, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { InputActionType, type InputData } from "common/scripts/net/input_packet.ts";
 import { GameConstants, type HumanAnimation, HumanAnimationType, object_instance_type, ObjectType } from "common/scripts/others/constants.ts";
 import { apply_modifiers } from "common/scripts/others/functions.ts";
@@ -73,7 +73,7 @@ export class Human extends MovingBody implements InventoryOwner{
     controlled:boolean=false
     self_revive:boolean=false
 
-    health={value:100,max:100,invencibility:0}
+    health={value:100,max:100,invencibility:0,imortal:false}
     boost!:{value:number,max:number,def:BoostDef}
     killed_by?:SimObject
     knocked_by?:ProjectileOwner
@@ -147,6 +147,8 @@ export class Human extends MovingBody implements InventoryOwner{
         this.inventory=new Inventory(this,DefaultItemFactories)
         this.inventory.initialize(args.inventory_loadout??HumanInventoryLayout())
         this.inventory.hold_ammo=this.scene.mode.rules.humans.hold_ammo
+
+        this.momentary_dirty=true
     }
 
     get_modifier(name:string):number{
@@ -201,24 +203,7 @@ export class Human extends MovingBody implements InventoryOwner{
         if(this.knocked)this.downed=true
         if(this.emote_time>0)this.emote_time-=dt
 
-        this.modifiers={}
-        apply_modifiers(this.modifiers,this.temp_modifiers)
-        if(this.boost.def.se?.update_modifiers)apply_modifiers(this.modifiers,this.boost.def.se.update_modifiers(this))
-        for(const e of this.effects.values()){
-            for(const sf of e.effect.side_effects){
-                if(sf.type===SideEffectType.Modify)apply_modifiers(this.modifiers,sf.modify)
-            }
-        }
-        for(const slot of this.inventory.slots){
-            const def=slot.item?.def as {modifiers?:Record<string,number>,events?:Record<string,(e:unknown)=>Record<string,number>|void>}|undefined
-            if(def?.modifiers)apply_modifiers(this.modifiers,def.modifiers)
-            const mods=def?.events?.apply_modifiers?.(this)
-            if(mods)apply_modifiers(this.modifiers,mods)
-        }
-        this.health.max=100*this.get_modifier("health")
-        this.boost.max=100*this.get_modifier("boost")
-        this.health.value=Math.min(this.health.value,this.health.max)
-        this.scale=this.get_modifier("size")
+        this.update_modifiers()
         if(this.health.invencibility>0)this.health.invencibility=Math.max(this.health.invencibility-dt,0)
 
         if(this.knocked){
@@ -461,7 +446,7 @@ export class Human extends MovingBody implements InventoryOwner{
     }
 
     damage(params:DamageParams){
-        if(this.dead||this.health.invencibility>0)return
+        if(this.dead||this.health.invencibility>0||this.health.imortal)return
         if(params.owner&&params.owner.id!==this.id){
             const owner=this.scene.objects.get_object(params.owner.id) as Human|undefined
             if(owner?.object_type===ObjectType.Human&&!this.scene.mode.rules.humans.friendly_fire&&this.scene.mode.is_ally(this,owner))return
@@ -470,7 +455,7 @@ export class Human extends MovingBody implements InventoryOwner{
         this.piercing_damage(params)
     }
     piercing_damage(params:DamageParams):[number,number]{
-        if(this.dead)return [0,0]
+        if(this.dead||this.health.imortal)return [0,0]
         let shield_damage=0
         let health_damage=0
         const shield=this.boost.def.shield
@@ -502,14 +487,27 @@ export class Human extends MovingBody implements InventoryOwner{
         this.inventory.emit_event("damage",{params,player:this})
 
         if(this.health.value<=0){
-            if((!params.owner||params.owner.id===this.id)&&this.last_damage_by)params.owner=this.last_damage_by
-            if(!this.knocked&&(this.scene.mode.can_knock(this)||this.self_revive))this.knock_out(params)
-            else this.die(params)
+            if(params.on_die){
+                const old_controlled=this.controlled
+                this.health.imortal=true
+                this.controlled=true
+                params.on_die(this,params).then((v)=>{
+                    this.health.imortal=false
+                    this.controlled=old_controlled
+                    if(v)return
+                    if(!this.knocked&&(this.scene.mode.can_knock(this)||this.self_revive))this.knock_out(params)
+                    else this.die(params)
+                })
+            }else{
+                if(!this.knocked&&(this.scene.mode.can_knock(this)||this.self_revive))this.knock_out(params)
+                else this.die(params)
+            }
         }
         return [health_damage,shield_damage]
     }
     knock_out(params:DamageParams){
         if(this.knocked||this.dead)return
+        if((!params.owner||params.owner.id===this.id)&&this.last_damage_by&&!this.last_damage_by.dead)params.owner=this.last_damage_by
         this.knocked_by=params.owner
         this.knocked=true
         this.health.value=this.health.max
@@ -661,6 +659,56 @@ export class Human extends MovingBody implements InventoryOwner{
         this.momentary_dirty=true
     }
 
+    update_modifiers(){
+        this.modifiers={}
+        apply_modifiers(this.modifiers,this.temp_modifiers)
+        if(this.boost.def.se?.update_modifiers)apply_modifiers(this.modifiers,this.boost.def.se.update_modifiers(this))
+        for(const e of this.effects.values()){
+            for(const sf of e.effect.side_effects){
+                if(sf.type===SideEffectType.Modify)apply_modifiers(this.modifiers,sf.modify)
+            }
+        }
+        for(const d of this.inventory.active_defs){
+            const def=d as {modifiers?:Record<string,number>,events?:Record<string,(e:unknown)=>Record<string,number>|void>}
+            if(def.modifiers)apply_modifiers(this.modifiers,def.modifiers)
+            const mods=def.events?.apply_modifiers?.(this)
+            if(mods)apply_modifiers(this.modifiers,mods)
+        }
+        this.health.max=100*this.get_modifier("health")
+        this.boost.max=100*this.get_modifier("boost")
+        this.health.value=Math.min(this.health.value,this.health.max)
+        this.scale=this.get_modifier("size")
+    }
+    set_preset(preset?:HumanDefinition){
+        if(!preset)return
+        if(preset.name!==undefined)this.name=preset.name
+        if(preset.position)this.position=v2.clone(preset.position)
+        if(preset.layer!==undefined)this.manager.set_layer(this,preset.layer)
+        if(preset.human?.pacific_enabled!==undefined)this.pacific_enabled=preset.human.pacific_enabled
+        if(preset.modifiers)this.temp_modifiers={...preset.modifiers}
+        if(preset.inventory){
+            const inventory=preset.inventory
+            if(inventory.infinity_ammo!==undefined)this.inventory.infinity_ammo=inventory.infinity_ammo
+            for(const g of inventory.give??[]){
+                const l=Array.isArray(g)?random.weight2(g):g
+                const item=this.app.definitions.game_items.valueString[l?.item??""]
+                if(l&&item)this.inventory.give_item(item,l.count??1,false,l)
+            }
+            const slot=this.inventory.hand_slots[inventory.hand??-1]
+            if(slot)this.inventory.set_hand(slot.index)
+        }
+        this.set_loadout_preset(preset.loadout)
+        this.update_modifiers()
+        const boost=preset.boosts?random.weight2(preset.boosts):undefined
+        const boost_def=this.app.definitions.boosts.getFromStringSafe(boost?.def??"")
+        if(boost&&boost_def){
+            this.boost.def=boost_def
+            this.update_modifiers()
+            this.boost.value=this.boost.max*boost.value
+        }
+        this.health.value=this.health.max
+        this.set_dirty_full()
+    }
     set_loadout_preset(preset?:LoadoutPreset){
         if(!preset)return
         const loadout=this.app.definitions.loadout

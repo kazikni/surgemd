@@ -1,98 +1,64 @@
-return (class extends LevelPlayerScript{
-    on_spawn_player(player){
-        const pos=this.game.modeManager.get_human_spawn_position(player)
-        if(pos)player.position=pos
-        player.set_preset(this.preset)
-        player.status.kills=6
-        player.status.damage=865
-        player.status.damage_taken=453
-        this.game.modeManager.leader=player
-    }
-    async on_begin(){
-        await this.send_message_event({type:OnlineMessageType.Load,assets:{"gameplay_music":"/assets/sounds/musics/online/game_fall_music_1.mp3"}})
-        this.background=await this.load_json("../../backgrounds/city_river_bloodmoon.json")
-        this.preset=await this.level.load_character({
-            "path": "../../characters/vinii.jsonc",
-            "boosts": [
-                {"weight": 1, "def": "green_bless", "value": 1}
-            ],
-            "inventory": {
-                "hand": 1,
-                "team": 0,
-                "backpack": [{"item": "tactical_pack","weight": 1}],
-                "vest": [{"item": "elite_vest","weight": 1,"droppable": false}],
-                "helmet": [{"item": "lastman_helmet","weight": 1,"droppable": false}],
-                "melee": [
-                    {"item": "bonesaw","weight": 1},
-                    {"item": "pan","weight": 1}
+return {
+    events:{
+        async [level_events.begin](){
+            this.character=await this.load_character({
+                path:"../../characters/vinii.jsonc",
+                boosts:[
+                    {def:"green_bless",value:1,weight:1}
                 ],
-                "gun1": [
-                    {"item": "spas12","weight": 1},
-                    {"item": "m870","weight": 1},
-                    {"item": "awm","weight": 0.5},
-                    {"item": "awp","weight": 0.5}
-                ],
-                "gun2": [
-                    {"item": "pkp","weight": 30},
-                    {"item": "m249","weight": 27},
-                    {"item": "xm556","weight": 25}
-                ],
-                "items": [
-                    [{"item": "bandage", "count": 15, "weight": 1}],
-                    [{"item": "medikit", "count": 4, "weight": 1}],
-                    [{"item": "frag_grenade", "count": 12, "weight": 1}],
-                    [{"item": "mirv_grenade", "count": 10, "weight": 1}],
-                    [{"item": "molotov", "count": 5, "weight": 1}],
-                    [{"item": "yellow_flare","count": 6,"weight": 1}],
-                    [{"item": "red_flare","count": 1,"weight": 1}]
-                ],
-                "aitems":{
-                    "p76":80,
-                    "c45":320,
-                    "c51":320,
-                    "l19":400,
-                    "l15":400,
-                    "c22":320,
-                    "p85":40
-                },
-                "iitems": [
-                    "scope_2",
-                    "scope_3",
-                    "scope_4"
-                ],
-                "accessorys": [
-                    [
-                        {"item": "rip_ammo", "weight": 1, "droppable": false},
-                        {"item": "hp_bullets", "weight": 1,"droppable": false}
+                inventory:{
+                    hand:1,
+                    give:[
+                        {item:"tactical_pack"},
+                        {item:"elite_vest",no_droppable:true},
+                        {item:"lastman_helmet",no_droppable:true},
+                        [
+                            {item:"bonesaw",weight:1},
+                            {item:"pan",weight:1}
+                        ],
+                        [
+                            {item:"spas12",ammo:true,weight:1},
+                            {item:"m870",ammo:true,weight:1},
+                            {item:"awm",ammo:true,weight:0.5},
+                            {item:"awp",ammo:true,weight:0.5}
+                        ],
+                        [
+                            {item:"pkp",ammo:true,weight:30},
+                            {item:"m249",ammo:true,weight:27},
+                            {item:"xm556",ammo:true,weight:25}
+                        ],
+                        [
+                            {item:"rip_ammo",slot:"accessorys",weight:1},
+                            {item:"hp_bullets",slot:"accessorys",weight:1}
+                        ],
+                        {item:"bandage",count:15},
+                        {item:"medikit",count:4},
+                        {item:"frag_grenade",count:12},
+                        {item:"mirv_grenade",count:10},
+                        {item:"molotov",count:5},
+                        {item:"yellow_flare",count:6},
+                        {item:"red_flare",count:1},
+                        {item:"p76",count:80},
+                        {item:"c45",count:320},
+                        {item:"c51",count:320},
+                        {item:"l19",count:400},
+                        {item:"l15",count:400},
+                        {item:"c22",count:320},
+                        {item:"p85",count:40},
+                        {item:"scope_2"},
+                        {item:"scope_3"},
+                        {item:"scope_4"}
                     ]
-                ]
+                }
+            })
+        },
+        [level_events.start](){
+            this.mode.deadzone.jump_stages(5)
+            for(const p of this.scene.players.living()){
+                const position=this.mode.get_spawn_position(p.human)
+                if(position)p.human.position=position
             }
-        })
-        this.game.set_rain(1)
-    }
-    async on_before(start_with_intro){
-        const cutscene=[]
-        if(start_with_intro){
-            cutscene.push(
-                {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/paper.png"},
-                {type:CutsceneCommandType.WaitInput},
-                {type:CutsceneCommandType.SetFrame}
-            )
-        }
-        cutscene.push({
-            type:CutsceneCommandType.SetSoundController,
-            controller:"music",
-            source:"gameplay_music",
-        },{
-            type:CutsceneCommandType.SetBackground,
-            background:this.background,
-            timescale:70
-        })
-        cutscene.push(...this.make_level_intro())
-        await this.show_cutscene(cutscene)
-    }
-    on_start(){
-        this.scene.deadzone.jump_stages(5)
+            /*
         this.game.modeManager.add_enemies([
              {
                 "def": {
@@ -376,7 +342,7 @@ return (class extends LevelPlayerScript{
                     "team":1
                 },
                 "count": 14
-            },//*/
+            },
             {
                 "def": {
                     "name": "Gigi",
@@ -432,37 +398,25 @@ return (class extends LevelPlayerScript{
                 "count": 1
             }
         ])
+            */
+        },
+        async [level_events.spawn_player](player,human,first){
+            if(this.character)this.apply_character(human,this.character)
+            if(!first)return
+            this.scene.players.add_status(player,"kills",6)
+            this.scene.players.add_status(player,"damage",865)
+            this.scene.players.add_status(player,"damage_taken",453)
+
+            const cutscene=[]
+            if(this.config.start_question){
+                cutscene.push(
+                    {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/paper.png"},
+                    {type:CutsceneCommandType.WaitInput},
+                    {type:CutsceneCommandType.SetFrame}
+                )
+            }
+            cutscene.push(...this.make_level_intro())
+            await this.show_cutscene(cutscene)
+        }
     }
-    async on_game_finish(e){
-        if(e.win)await this.show_cutscene([
-            {type:CutsceneCommandType.SetSoundController,controller:"music",source:"credits_music",path:"/assets/sounds/musics/credits_music_1.ogg"},
-            {type:CutsceneCommandType.Wait,time:2},
-
-            {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/background/tundra_title.png"},
-            {type:CutsceneCommandType.Wait,time:4},
-            {type:CutsceneCommandType.SetFrame},
-
-            {type:CutsceneCommandType.Wait, time:1},
-            {type:CutsceneCommandType.SetBackground, background:backgrounds.smoke_2,transition:{type:BackgroundTransitionType.Fade,duration:3}},
-            {type:CutsceneCommandType.Wait,time:1},
-
-            {type:CutsceneCommandType.Wait, time:1},
-            ...make_credits_cutscene(FinalCredits),
-            {type:CutsceneCommandType.Wait, time:1},
-
-            {type:CutsceneCommandType.SetBackground, background:undefined,transition:{type:BackgroundTransitionType.Fade,duration:3}},
-            {type:CutsceneCommandType.Wait, time:1},
-            {
-                type: CutsceneCommandType.SetContentText,
-                content: [
-                    {value: "Thanks For Playing!",style: "credits"},
-                    {value: "This is just a early access version",style: "credits"},
-                ]
-            },
-            {type:CutsceneCommandType.Wait, time:3},
-            {type: CutsceneCommandType.SetContentText,content:[]},
-            {type:CutsceneCommandType.Wait, time:4},
-            
-        ])
-    }
-})
+}

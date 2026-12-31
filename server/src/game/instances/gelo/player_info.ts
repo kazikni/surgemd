@@ -79,34 +79,35 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
     },
     methods:{
         ping_visible(ping:PingInstance,player:PlayerConn){
-            return ping.id===0||ping.id===player.id
+            return ping.id===0||ping.id===player.human?.id
         },
         get_visible_players(player:PlayerConn):VisiblePlayer[]{
             const list:VisiblePlayer[]=[]
             if(player.human){
                 list.push({
-                    id:player.id,
+                    id:player.human.id,
                     position:player.human.position,
                     color:0xffff00,
                     dead:player.human.dead,
                     knocked:player.human.knocked,
                 })
-                list.push(...this.scene.mode.get_visible_players(player.player!))
+                list.push(...this.scene.mode.get_visible_players(player.human))
+                list.push(...(this.visible_player_addition.get(player.human.id)??[]))
             }
-            list.push(...(this.visible_player_addition.get(player.id)??[]))
             return list
         },
 
         add_ping(def:PingDef,color:number,position:Vec2,owner?:PlayerConn){
+            const id=owner?.human?.id??0
             const ping={
                 def,
                 position:v2.clone(position),
-                id:owner?.id??0,
+                id,
                 color:color
             }
-            if(owner){
+            if(id!==0){
                 for(let i=0;i<this.pings.length;i++){
-                    if(this.pings[i].id===owner.id){
+                    if(this.pings[i].id===id){
                         this.pings.splice(i,1)
                         break
                     }

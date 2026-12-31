@@ -634,7 +634,7 @@ ${kind==="room"&&snapshot?.p2p&&i===host?`<span class="tag host">${esc(app.trans
             }
         }
     },
-    {
+    /*{
         id:"editor",
         size:"small",
         color:"blue",
@@ -762,7 +762,7 @@ ${is_binary_computer?`
             const name=section.querySelector(".file-name") as HTMLElement
             input.onchange=()=>name.textContent=input.files?.[0]?.name??""
         }
-    },
+    },*/
 ]
 
 export class MenuPlayScene extends MenuSubScene{

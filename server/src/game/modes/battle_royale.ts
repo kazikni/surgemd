@@ -8,7 +8,8 @@ import { type Human } from "../instances/objects/human/human.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { ModeManager } from "./mode_manager.ts";
-import { DefaultPlayerStatus, Player, PlayerStatus } from "../players/players.ts";
+import { LivingPlayersManager } from "../players/living_players.ts";
+import { DefaultHumanStatus, type HumanStatus } from "../instances/objects/human/status.ts";
 
 export interface BattleRoyaleSettings{
     join_time?:number
@@ -24,31 +25,18 @@ export interface BattleRoyaleSettings{
         seed?:number
     }
 }
-export interface BattleRoyaleStatus extends PlayerStatus{
+export interface BattleRoyaleStatus extends HumanStatus{
     rank:number
 }
-
-export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSettings>{
+export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
     deadzone?:SI_Deadzone
-    bots_added:boolean=false
 
-    teams?:TeamsManager
-    groups?:GroupsManager
-
-    create_status():BattleRoyaleStatus{
-        return {...DefaultPlayerStatus(),rank:0}
-    }
+    living!:LivingPlayersManager<BattleRoyaleStatus>
 
     override on_init(){
         this.settings.players??={}
         this.settings.players.limit??=100
-        const teams=this.settings.teams??0
-        if(teams>1){
-            this.teams=new TeamsManager()
-            for(let i=0;i<teams;i++)this.teams.add_team()
-        }
-        const group_size=this.settings.group_size??1
-        if(group_size>1)this.groups=new GroupsManager(group_size)
+        this.living=new LivingPlayersManager(this,()=>({...DefaultHumanStatus(),rank:0}))
     }
     override on_initialized(){
         const config=this.settings.deadzone
@@ -59,24 +47,27 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         this.scene.gelo.registry(this.deadzone)
     }
 
+    override get_living_humans():Human[]{
+        return this.living.living
+    }
     override can_join():boolean{
         if(!super.can_join())return false
         const limit=this.settings.players?.limit
-        return limit===undefined||this.scene.players.living().length<limit
+        return limit===undefined||this.living.count<limit
     }
     override can_start():boolean{
         return this.get_living_sides().size>1
     }
-    override on_player_disconnect(p:Player<BattleRoyaleStatus>){
-        if(!this.started)super.on_player_disconnect(p)
-        else if(p.human){
-            p.human.input.movement.scale=0
-            p.human.input.use_weapon=false
-            p.human.input.alt_use_weapon=false
+    override on_human_leave(h:Human){
+        if(this.started){
+            h.die({amount:h.health.value,position:h.position})
+            return
         }
+        this.living.remove(h)
+        super.on_human_leave(h)
     }
-    override on_player_spawn(p:Player<BattleRoyaleStatus>){
-        if(p.human&&!this.groups?.of?.(p.human))this.put_on_side(p.human)
+    override on_human_spawn(h:Human){
+        this.living.add(h)
         if(!this.can_join())this.close()
     }
     override on_start(){
@@ -85,64 +76,35 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
             if(!this.destroyed)this.close()
         },this.settings.join_time??90)
     }
-    override on_tick(dt:number){
-        this.teams?.tick(dt)
-        this.groups?.tick(dt)
-        if(!this.started||this.finished)return
-    }
     override net_update(){
         super.net_update()
-        this.teams?.net_update()
-        this.groups?.net_update()
+        this.living.net_update()
     }
     override destroy(){
         super.destroy()
-        this.teams?.reset()
-        this.groups?.reset()
+        this.living.clear()
     }
     override encode_checkpoint(stream:Stream){
         super.encode_checkpoint(stream)
-        const membership=(m?:TeamsManager<any>)=>{
-            stream.write_array(m?.teams??[],(t:Team)=>{
-                stream.write_uint16(t.id)
-                stream.write_uint16((t as Group).team??0)
-                stream.write_array(t.humans,(h:Human)=>stream.write_id(h.id),2)
-            },2)
-        }
-        membership(this.teams)
-        membership(this.groups)
+        this.living.encode_checkpoint(stream)
     }
     override decode_checkpoint(stream:Stream){
         super.decode_checkpoint(stream)
-        const membership=(m?:TeamsManager<any>)=>{
-            m?.reset()
-            stream.read_array(()=>{
-                const id=stream.read_uint16()
-                const team=stream.read_uint16()
-                let t=m?.get(id)
-                if(m&&!t){
-                    t=m.add_team()
-                    t.id=id
-                }
-                if(t instanceof Group)t.team=team
-                stream.read_array(()=>{
-                    const h=this.scene.objects.get_object(stream.read_id()) as Human|undefined
-                    if(h&&t)t.add_human(h)
-                },2)
-            },2)
-        }
-        membership(this.teams)
-        membership(this.groups)
+        this.living.decode_checkpoint(stream,(id)=>this.scene.objects.get_object(id) as Human|undefined)
     }
     override on_human_die(h:Human,params:DamageParams){
-        const p=this.scene.players.of(h)
-        if(p)p.status.rank=this.scene.players.living().length+1
+        const p=this.living.of(h)
+        if(p)p.status.rank=this.living.count+1
         super.on_human_die(h,params)
-        this.groups?.of(h)?.clear_knocked()
-        this.teams?.of(h)?.clear_knocked()
+        this.living.on_die(h,params)
     }
-    override on_finish(winners:Player<BattleRoyaleStatus>[]){
-        for(const w of winners)w.status.rank=1
+    override on_finish(winners:Human[]){
+        for(const w of winners){
+            const h=this.living.of(w)
+            if(!h)continue
+            h.status.rank=1
+            h.add_status("score",this.rules.score.win)
+        }
         super.on_finish(winners)
     }
     override check_finish(){
@@ -153,7 +115,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
         }
     }
     override get_spawn_position(h:Human):Vec2|undefined{
-        const g=this.groups?.of(h)
+        const g=this.living.groups?.of(h)
         if(g&&(this.settings.group_spawn??true)){
             const ally=g.choose_human(h)
             if(ally)return ally.position
@@ -167,42 +129,26 @@ export class BattleRoyale extends ModeManager<BattleRoyaleStatus,BattleRoyaleSet
 
     override can_knock(h:Human):boolean{
         if(this.rules.humans.knock_enabled)return true
-        if(this.groups?.of(h)?.can_knock(h))return true
-        if(this.teams?.of(h)?.can_knock(h))return true
+        if(this.living.groups?.of(h)?.can_knock(h))return true
+        if(this.living.teams?.of(h)?.can_knock(h))return true
         return false
     }
     override is_ally(a:Human,b:Human):boolean{
-        const ga=this.groups?.of(a)
-        if(ga&&ga===this.groups?.of(b))return true
-        const ta=this.teams?.of(a)
-        if(ta&&ta===this.teams?.of(b))return true
+        const ga=this.living.groups?.of(a)
+        if(ga&&ga===this.living.groups?.of(b))return true
+        const ta=this.living.teams?.of(a)
+        if(ta&&ta===this.living.teams?.of(b))return true
         return false
     }
-    override leave(p: Player<BattleRoyaleStatus>): void {
-        const h=p.human
-        if(h){
-            this.teams?.of(h)?.remove_human(h)
-            this.groups?.of(h)?.remove_human(h)
-        }
-        super.leave(p)
-    }
-
-    put_on_side(h:Human,team?:Team){
-        if(this.teams){
-            team??=this.teams.of(h)??this.teams.smallest()
-            team?.add_human(h)
-        }
-        this.groups?.put(h,team?.id??0)
-    }
     get_side(h:Human):object|undefined{
-        return this.teams?.of(h)??this.groups?.of(h)
+        return this.living.teams?.of(h)??this.living.groups?.of(h)
     }
-    get_living_sides():Map<object,Player<BattleRoyaleStatus>[]>{
-        const sides=new Map<object,Player<BattleRoyaleStatus>[]>()
-        for(const p of this.scene.players.living()){
-            const side:object=this.get_side(p.human!)??p
+    get_living_sides():Map<object,Human[]>{
+        const sides=new Map<object,Human[]>()
+        for(const h of this.living.living){
+            const side:object=this.get_side(h)??h
             if(!sides.has(side))sides.set(side,[])
-            sides.get(side)!.push(p)
+            sides.get(side)!.push(h)
         }
         return sides
     }

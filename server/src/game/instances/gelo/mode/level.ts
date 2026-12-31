@@ -5,7 +5,6 @@ import { GameLevelConfig, type GameConfig } from "common/scripts/config/config.t
 import { type LevelCharacter, type LevelDefinition } from "../../../maps/level_definition.ts";
 import { mode_events, type ModeManager } from "../../../modes/mode_manager.ts";
 import { GameOverType, type GameOver } from "common/scripts/net/gameover_packet.ts";
-import { type Player } from "../../../players/players.ts";
 import { type Human } from "../../objects/human/human.ts";
 
 export const level_events={
@@ -18,7 +17,7 @@ export const level_events={
 } as const
 
 export interface LevelFinishEvent{
-    winners:Player<any>[]
+    winners:Human[]
     win:boolean
 }
 
@@ -27,7 +26,7 @@ export type SI_Level=SimulatedGELO&{
     path:string
     config:GameLevelConfig
     def:LevelDefinition
-    mode?:ModeManager<any,any>
+    mode?:ModeManager<any>
     spawned:Set<number>
 
     _cutscene?:{
@@ -40,7 +39,7 @@ export type SI_Level=SimulatedGELO&{
 
     load(fs:FileManager,config:GameLevelConfig):Promise<void>
     get_config(config:GameConfig):Promise<GameConfig>
-    init(mode:ModeManager<any,any>):void
+    init(mode:ModeManager<any>):void
     begin():Promise<void>
 
     show_cutscene(cutscene:CutsceneCommand[]):Promise<void>
@@ -92,28 +91,31 @@ export const si_level:ComponentDef<SI_Level>={
                 settings:{...config.settings,...mode.settings},
             }
         },
-        init(mode:ModeManager<any,any>){
+        init(mode:ModeManager<any>){
             this.mode=mode
-            mode.signals.on(mode_events.player_make_gameover,(e:GameOver)=>{
+            mode.signals.on(mode_events.make_gameover,(e:GameOver)=>{
                 e.type=GameOverType.Restart
                 return e
             })
-            mode.signals.on(mode_events.player_join,()=>{
+            this.app.players.signals.on("join",()=>{
                 if(!mode.started)mode.start(true)
             })
-            mode.signals.on(mode_events.player_spawn,(p:Player<any>,h:Human)=>{
-                const first=!this.spawned.has(p.id)
-                this.spawned.add(p.id)
-                this.emit_event(level_events.spawn_player,p,h,first)
+            mode.signals.on(mode_events.human_spawn,(h:Human)=>{
+                const first=!this.spawned.has(h.id)
+                this.spawned.add(h.id)
+                this.emit_event(level_events.spawn_player,h,first)
             })
-            mode.signals.on(mode_events.player_respawn,(p:Player<any>)=>{
-                if(p.human)this.emit_event(level_events.spawn_player,p,p.human,false)
+            mode.signals.on(mode_events.human_respawn,(h:Human)=>{
+                this.emit_event(level_events.spawn_player,h,false)
             })
             mode.signals.on(mode_events.start,()=>{
                 this.emit_event(level_events.start)
             })
-            mode.signals.on(mode_events.finish,(winners:Player<any>[])=>{
-                const win=winners.some((w)=>w.connected&&!w.is_bot&&w.alive)
+            mode.signals.on(mode_events.finish,(winners:Human[])=>{
+                const win=winners.some((w)=>{
+                    const conn=this.app.players.of(w)
+                    return !w.dead&&conn!==undefined&&conn.connected&&!conn.is_bot
+                })
                 this.emit_event(level_events.game_finish,{winners,win} satisfies LevelFinishEvent)
             })
             

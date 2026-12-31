@@ -3,7 +3,7 @@ import { type GameDefinition } from "common/scripts/definitions/game_defs.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { ModeManager } from "../modes/mode_manager.ts";
 import { type DamageSplash } from "../instances/objects/damage_splash.ts";
-import { type PlayersManager } from "../players/players.ts";
+import { type PlayerManager } from "../players/conn.ts";
 import { LoadingRequest } from "common/scripts/net/main_packet.ts";
 
 export interface AmbientManager{
@@ -17,13 +17,13 @@ export type SimApplication={
     definitions:GameDefinition
     fs:FileManager
     globals:Record<string,any>
+    players:PlayerManager
 }&AbstractApplication
 
 export type SimulatedScene={
     app:SimApplication
     map:SI_GameMap
-    mode:ModeManager<any,any>
-    players:PlayersManager<any>
+    mode:ModeManager<any>
     ambient?:AmbientManager
     damage_splashes:Record<number,DamageSplash[]>
     global_objects:Record<number,SimObject>

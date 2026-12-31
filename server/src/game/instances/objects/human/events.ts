@@ -6,5 +6,6 @@ export const human_events={
     revive:"human_revive",
     side_effect:"human_side_effect",
     preset:"human_preset",
-    loadout_preset:"human_loadout_preset"
+    loadout_preset:"human_loadout_preset",
+    gameover:"human_gameover",
 }

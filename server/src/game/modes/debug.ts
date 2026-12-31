@@ -7,7 +7,6 @@ import { type Human } from "../instances/objects/human/human.ts";
 import { ModeManager } from "./mode_manager.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
-import { DefaultPlayerStatus, Player, PlayerStatus } from "../players/players.ts";
 
 export interface DebugModeSettings{
     respawn_time?:number
@@ -19,33 +18,29 @@ export interface DebugModeSettings{
     }
 }
 
-export class DebugMode extends ModeManager<PlayerStatus,DebugModeSettings>{
-    create_status():PlayerStatus{
-        return DefaultPlayerStatus()
-    }
+export class DebugMode extends ModeManager<DebugModeSettings>{
     override on_init(){
         this.rules.humans.knock_enabled=this.settings.knock_enabled??false
     }
     override on_start(){
     }
     override can_start():boolean{
-        return this.scene.players.count>0
+        return this.app.players.living.length>0
     }
-    override on_player_spawn(_p:unknown,h:Human){
+    override on_human_spawn(_h:Human){
         //h.play_momentary(HumanAnimations.getFromString("sit"),{force:true,duration:2})
         //h.app.clock.add_timeout(()=>h.play_momentary(HumanAnimations.getFromString("suicide"),{force:true}),5)
     }
-    override on_finish_action(p: Player<PlayerStatus>, _g: GameOver): void {
-        this.respawn_player(p)
+    override on_finish_action(h:Human,_g:GameOver){
+        this.respawn_human(h)
     }
-    override player_make_gameover(p:Player<PlayerStatus>,win:boolean,params?:DamageParams):GameOver|undefined{
-        const g=super.player_make_gameover(p,win,params)
+    override make_gameover(h:Human,win:boolean,params?:DamageParams):GameOver|undefined{
+        const g=super.make_gameover(h,win,params)
         return g&&{...g,type:GameOverType.Restart}
     }
     override on_human_die(h:Human,params:DamageParams){
         super.on_human_die(h,params)
-        const p=this.scene.players.of(h)
-        if(p&&(p.is_bot||this.settings.respawn_time!==undefined))this.respawn_player(p,this.settings.respawn_time??2)
+        if(this.settings.respawn_time!==undefined)this.respawn_human(h,this.settings.respawn_time)
     }
     override get_spawn_position(_h:Human):Vec2|undefined{
         return v2.add(v2.dscale(this.scene.map.size,2),v2(random.float(-2,2),random.float(-2,2)))

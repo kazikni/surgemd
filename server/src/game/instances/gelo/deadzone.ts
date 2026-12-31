@@ -111,7 +111,7 @@ export const DefaultDeadzone: DeadzoneConfig = {
             min: 30,
         },
     }),
-    timeSpeed: 10,
+    timeSpeed: 1,
     damage: 1,
     randomPosAttempts: 300,
 }
@@ -215,8 +215,7 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
             }else{
                 this.do_damage_timer=1
                 this.do_damage=true
-                for(const p of this.scene.players.living()){
-                    const h=p.human!
+                for(const h of this.scene.mode.get_living_humans()){
                     const dmg=this.damage_at(h.position)
                     if(dmg>0)h.piercing_damage({amount:dmg,on_die:this.damage_on_die.bind(this)})
                 }

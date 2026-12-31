@@ -8,26 +8,19 @@ import { human_events } from "../instances/objects/human/events.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
-import { type PlayerConn } from "../players/conn.ts";
-import { DefaultHumanLoadout, Player, PlayerStatus } from "../players/players.ts";
+import { DefaultHumanLoadout } from "../players/players.ts";
 import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
 import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
-
-export type ModeGameover<S>={
-    player:Player<S>
-}&GameOver
 
 export const mode_events={
     map_generated:"map_generated",
     initialized:"initialized",
-    player_connect:"player_connect",
-    player_disconnect:"player_disconnect",
-    player_join:"player_join",
-    player_leave:"player_leave",
-    player_spawn:"player_spawn",
-    player_respawn:"player_respawn",
-    player_make_gameover:"player_make_gameover",
-    player_finish_action:"player_finish_action",
+    human_join:"human_join",
+    human_leave:"human_leave",
+    human_spawn:"human_spawn",
+    human_respawn:"human_respawn",
+    make_gameover:"make_gameover",
+    finish_action:"finish_action",
     human_knocked:"human_knocked",
     human_die:"human_die",
     start:"start",
@@ -61,7 +54,7 @@ export interface GameRules{
     stop_delay:number
 }
 
-export abstract class ModeManager<S=PlayerStatus,Settings={}>{
+export abstract class ModeManager<Settings={}>{
     scene!:SimulatedScene
     app!:SimApplication
 
@@ -78,7 +71,6 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
     finished:boolean=false
     closed:boolean=false
     destroyed:boolean=false
-    time:number=0
 
     signals:SignalManager=new SignalManager()
 
@@ -111,8 +103,6 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
             stop_delay:2
         }
     }
-
-    abstract create_status():S
 
     async init(scene:SimulatedScene){
         this.scene=scene
@@ -153,7 +143,7 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         return this.open
     }
     can_start():boolean{
-        return this.scene.players.connected().length>0
+        return false
     }
 
     can_knock(h:Human):boolean{
@@ -163,139 +153,80 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         return false
     }
     is_player(h:Human):boolean{
-        return this.scene.players.of(h)!==undefined
+        return true
     }
 
     get_spawn_position(h:Human):Vec2|undefined{
         return this.scene.map.get_random_position(h.base_collider,h.id,h.layer,this.spawn_mode)
     }
 
-    connect(conn:PlayerConn):Player<S>|undefined{
-        const old=this.scene.players.get(conn.id)
-        if(old)return old
-        if(!this.can_connect())return undefined
-        const p=new Player<S>(conn,this.create_status())
-        this.scene.players.add(p)
-        this.on_player_connect(p)
-        this.signals.emit(mode_events.player_connect,p)
-        return p
+    get_living_humans():Human[]{
+        return this.app.players.living
     }
-    disconnect(conn:PlayerConn){
-        const p=this.scene.players.get(conn.id)
-        if(!p||!p.connected)return
-        p.connected=false
-        conn.connected=false
-        this.on_player_disconnect(p)
-        this.signals.emit(mode_events.player_disconnect,p)
-        this.check_finish()
-    }
-    join(conn:PlayerConn,data:JoinData):Human|undefined{
-        const p=this.connect(conn)
-        if(!p||p.alive||!this.can_join())return undefined
-        p.join=data
-        p.name=data.name.length>0?data.name:`${GameConstants.player.defaultName}#${this.scene.players.count}`
-        this.on_player_join(p)
-        const h=this.spawn_player(p)
-        this.signals.emit(mode_events.player_join,p)
+
+    make_human(data:JoinData):Human|undefined{
+        if(!this.can_join())return undefined
+        const h=this.scene.add_object(this.scene.make_object(object_instance_type.human),this.spawn_layer,undefined,{
+            name:data.name.length>0?data.name:`${GameConstants.player.defaultName}#${this.app.players.count+1}`,
+            loadout:data.loadout??DefaultHumanLoadout,
+        }) as Human
+        h.on(human_events.die,(params:DamageParams)=>this.send_gameover(h,false,params))
         return h
     }
-    leave(p:Player<S>){ 
-        const h=p.human
-        this.scene.players.set_human(p,undefined)
-        this.scene.players.remove(p)
-        if(h){
-            if(!h.destroyed)h.destroy()
-        }
-        this.signals.emit(mode_events.player_leave,p)
-    }
-
-    player_make_gameover(p:Player<S>,win:boolean,_params?:DamageParams):GameOver|undefined{
-        const ret:GameOver={
-            type:GameOverType.Classic,
-            win,
-            dead:p.human?.dead??false,
-            killerID:p.human?.killed_by?.id,
-        }
-        return ret
-    }
-    finish_action(p:Player<S>){
-        const g=p.gameover
-        if(!g)return
-        p.gameover=undefined
-        this.on_finish_action(p,g)
-        this.signals.emit(mode_events.player_finish_action,p,g)
-    }
-    on_finish_action(_p:Player<S>,_g:GameOver){}
-
-    spawn_player(p:Player<S>):Human{
-        const h=this.scene.add_object(this.scene.make_object(object_instance_type.human),this.spawn_layer,undefined,{
-            name:p.name,
-            loadout:p.join?.loadout??DefaultHumanLoadout,
-        }) as Human
-        this.scene.players.set_human(p,h)
-        h.on(human_events.damaged,(params:DamageParams,health_damage:number)=>{
-            this.scene.players.add_status(p,"damage_taken",health_damage)
-            if(params.owner&&params.owner.id!==h.id)this.scene.players.add_status(this.scene.players.of(params.owner.id),"damage",health_damage)
-        })
-        h.on(human_events.die,(params:DamageParams)=>{
-            const g=this.signals.emit_arg_sequence(mode_events.player_make_gameover,this.player_make_gameover(p,false,params),p,params)
-            if(!g)return
-            p.gameover=g
-            p.conn.send_gameover(g)
-        })
-        this.on_player_spawn(p,h)
-
+    join(h:Human){
+        this.on_human_spawn(h)
         const pos=this.get_spawn_position(h)
         if(pos)h.position=pos
-        this.signals.emit(mode_events.player_spawn,p,h)
-        return h
+        this.signals.emit(mode_events.human_spawn,h)
+        this.on_human_join(h)
+        this.signals.emit(mode_events.human_join,h)
     }
-    respawn_player(p:Player<S>,delay:number=0){
-        const run=()=>{
-            if(this.destroyed)return
-            if(!this.scene.players.get(p.id)||this.finished)return
-            const h=p.human
-            if(h&&h.dead){
-                h.revive()
-                const pos=this.get_spawn_position(h)
-                if(pos)h.position=pos
-                this.scene.players.set_human(p,h)
-            }else if(!h){
-                this.spawn_player(p)
-            }
-            p.gameover=undefined
-            this.on_player_respawn(p)
-            this.signals.emit(mode_events.player_respawn,p)
-        }
-        this.app.clock.add_timeout(run,Math.max(delay,0.001))
+    leave(h:Human){
+        this.on_human_leave(h)
+        this.signals.emit(mode_events.human_leave,h)
+        this.check_finish()
+    }
+    respawn_human(h:Human,delay:number=0){
+        this.app.clock.add_timeout(()=>{
+            if(this.destroyed||this.finished||!h.dead||!this.app.players.of(h))return
+            h.revive()
+            const pos=this.get_spawn_position(h)
+            if(pos)h.position=pos
+            this.on_human_respawn(h)
+            this.signals.emit(mode_events.human_respawn,h)
+        },Math.max(delay,0.001))
     }
 
-    get_visible_players(p:Player<S>):VisiblePlayer[]{
+    make_gameover(h:Human,win:boolean,_params?:DamageParams):GameOver|undefined{
+        return {
+            type:GameOverType.Classic,
+            win,
+            dead:h.dead,
+            killerID:h.killed_by?.id,
+        }
+    }
+    send_gameover(h:Human,win:boolean,params?:DamageParams){
+        const g=this.signals.emit_arg_sequence(mode_events.make_gameover,this.make_gameover(h,win,params),h,params)
+        if(g)h.emit_event(human_events.gameover,g)
+    }
+
+    get_visible_players(_h:Human):VisiblePlayer[]{
         return []
     }
 
-    on_player_connect(_p:Player<S>){}
-    on_player_disconnect(p:Player<S>){
-        this.leave(p)
+    on_human_join(_h:Human){}
+    on_human_spawn(_h:Human){}
+    on_human_respawn(_h:Human){}
+    on_human_leave(h:Human){
+        if(!h.destroyed)h.destroy()
     }
-    on_player_join(_p:Player<S>){}
-    on_player_spawn(_p:Player<S>,_h:Human){}
-    on_player_respawn(_p:Player<S>){}
+    on_finish_action(_h:Human,_g:GameOver){}
 
     on_human_knocked(h:Human,params:DamageParams){
         this.signals.emit(mode_events.human_knocked,h,params)
     }
     on_human_die(h:Human,params:DamageParams){
         if(this.rules.humans.drop_inventory&&h.drop_on_death_enabled)h.inventory?.drop_all()
-        const p=this.scene.players.of(h)
-        const killer=params.owner&&params.owner.id!==h.id?this.scene.players.of(params.owner.id):undefined
-        if(killer&&killer.human&&!this.is_ally(h,killer.human)){
-            this.scene.players.add_status(killer,"kills",1)
-            this.scene.players.add_status(killer,"score",this.rules.score.kill)
-        }
-        if(p){
-            this.scene.players.add_status(p,"deaths",1)
-        }
         this.signals.emit(mode_events.human_die,h,params)
         this.check_finish()
     }
@@ -305,7 +236,6 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         if(this.started)return
         if(!force&&!this.can_start())return
         this.started=true
-        this.time=0
         this.on_start()
         this.signals.emit(mode_events.start)
     }
@@ -317,41 +247,26 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
         this.signals.emit(mode_events.closed)
     }
     on_close(){}
-    finish(winners:Player<S>[]=[]){
+    finish(winners:Human[]=[]){
         if(this.finished)return
         this.finished=true
         this.close()
         this.on_finish(winners)
         this.signals.emit(mode_events.finish,winners)
         this.app.clock.add_timeout(()=>{
-            for(const w of winners){
-                const g=this.signals.emit_arg_sequence(mode_events.player_make_gameover,this.player_make_gameover(w,true),w)
-                if(!g)return
-                w.conn.send_gameover(g)
-            }
+            for(const w of winners)this.send_gameover(w,true)
             this.app.stop()
         },this.rules.stop_delay)
     }
-    on_finish(winners:Player<S>[]){
-        for(const w of winners)this.scene.players.add_status(w,"score",this.rules.score.win)
-    }
+    on_finish(_winners:Human[]){}
     on_stop(){}
 
     tick(dt:number){
-        if(this.started&&!this.finished){
-            this.time+=dt
-            for(const p of this.scene.players.living())this.scene.players.add_status(p,"time_alive",dt)
-        }
-        this.on_tick(dt)
         if(!this.started&&this.rules.auto_start&&this.can_start())this.start()
     }
-    on_tick(_dt:number){}
-
     net_update(){}
-
     destroy(){
         this.destroyed=true
-        this.scene.players.clear()
     }
 
     spawn_airdrop(position:Vec2,obstacle?:ObstacleDef){
@@ -377,31 +292,11 @@ export abstract class ModeManager<S=PlayerStatus,Settings={}>{
 
     encode_checkpoint(stream:Stream){
         stream.write_boolean_group(this.started,this.finished,this.closed)
-        stream.write_float32(this.time)
-        stream.write_array(this.scene.players.list(),(p)=>{
-            stream.write_id(p.id)
-            stream.write_id(p.human?.id??0)
-            stream.write_string(p.name,1)
-            stream.write_any(p.status,2,2)
-        },2)
     }
     decode_checkpoint(stream:Stream){
         const [started,finished,closed]=stream.read_boolean_group()
         this.started=started
         this.finished=finished
         this.closed=closed
-        this.time=stream.read_float32()
-        stream.read_array(()=>{
-            const id=stream.read_id()
-            const human_id=stream.read_id()
-            const name=stream.read_string(1)
-            const status=stream.read_any(2,2) as S
-            const p=this.scene.players.get(id)
-            if(!p)return
-            p.name=name
-            p.status=status
-            const h=this.scene.objects.get_object(human_id) as Human|undefined
-            this.scene.players.set_human(p,h)
-        },2)
     }
 }

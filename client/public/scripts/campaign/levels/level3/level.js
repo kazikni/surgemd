@@ -221,7 +221,7 @@ return {
         ])
             */
         },
-        async [level_events.spawn_player](player,human,first){
+        async [level_events.spawn_player](human,first){
             if(this.character)this.apply_character(human,this.character)
             if(!first)return
 

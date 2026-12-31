@@ -1,4 +1,4 @@
-import { AbstractApplication, ClientsManager, FetchFileManager, type FileManager, SignalManager } from "common/engine/core.ts";
+import { AbstractApplication, Client, ClientsManager, FetchFileManager, type FileManager, SignalManager } from "common/engine/core.ts";
 import { type GameDataBase, type ServerGameApplication } from "common/engine/server/server.ts";
 import { type GameConfig } from "common/scripts/config/config.ts";
 import { GameDefinition } from "common/scripts/definitions/game_defs.ts";
@@ -6,10 +6,11 @@ import { GELONet, type SimApplication } from "./base.ts";
 import { mode_events } from "../modes/mode_manager.ts";
 import { setup_game_scene } from "../modes/modes.ts";
 import { simulation_defs, SimulationDefs, SimulationScene } from "./scene.ts";
-import { NetPlayerManager } from "../players/conn.ts";
+import { PlayerManager } from "../players/conn.ts";
 import { components } from "./components.ts";
 import {globals} from "common/scripts/scripts.ts"
 import { level_events } from "../instances/gelo/mode/level.ts";
+import { BasicHumanAI } from "../instances/objects/human/ai/basic_ai.ts";
 
 export interface GameData extends GameDataBase{
     initialized:boolean
@@ -51,12 +52,14 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
     globals:Record<string,any>={
         ...globals,
         level_events,
+        mode_events,
+        BasicHumanAI,
         GELONet
     }
 
-    players:NetPlayerManager=new NetPlayerManager(this)
-    handle_connection=this.players.connect.bind(this.players)
+    players:PlayerManager
 
+    handle_connection:(client: Client, username: string) => void
     constructor(config:GameAppConfig,clients:ClientsManager,fs:FileManager=new FetchFileManager(),defs:SimulationDefs=simulation_defs){
         super(config.tps)
         this.config=config
@@ -65,6 +68,8 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
         this.fs=fs
         this.sim=new SimulationScene(defs)
         this.scene=this.sim
+        this.players=new PlayerManager(this)
+        this.handle_connection=this.players.connect.bind(this.players)
     }
 
     async init(game_config:GameConfig){
@@ -74,7 +79,6 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
         this.definitions.add_definitions({main:{components}})
 
         const mode=await setup_game_scene(this.sim,game_config)
-        this.players.bind_mode(mode)
 
         mode.signals.on(mode_events.closed,()=>{
             console.log(`[GAME-${this.id}] Closed`)
@@ -99,7 +103,7 @@ export class Game extends AbstractApplication implements ServerGameApplication,S
             finished:!!mode&&mode.finished,
             closed:!mode||mode.closed,
             can_join:initialized&&this.running&&mode.can_connect(),
-            living_count:this.sim.players.living().length,
+            living_count:initialized?mode.get_living_humans().length:0,
         }
     }
     update_data(force:boolean=false){

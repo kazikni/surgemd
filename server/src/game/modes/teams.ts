@@ -60,7 +60,6 @@ export class Team{
     clear(){
         for(const h of [...this.humans])this.remove_human(h)
     }
-    tick(_dt:number){}
     net_update(){
         this.dirty=false
     }
@@ -102,9 +101,6 @@ export class TeamsManager<T extends Team=Team>{
             if(!ret||t.humans.length<ret.humans.length)ret=t
         }
         return ret
-    }
-    tick(dt:number){
-        for(const t of this.teams)t.tick(dt)
     }
     net_update(){
         for(const t of this.teams)t.net_update()

@@ -5,7 +5,7 @@ import { DebugMode } from "./debug.ts";
 import { ModeManager } from "./mode_manager.ts";
 import { type SI_Level } from "../instances/gelo/mode/level.ts";
 
-export type ModeFactory=new(settings:any)=>ModeManager<any,any>
+export type ModeFactory=new(settings:any)=>ModeManager<any>
 
 export const GameModes:Record<string,ModeFactory>={
     normal:BattleRoyale,
@@ -16,7 +16,7 @@ export function get_game_mode(name?:string):ModeFactory{
     return GameModes[name??"normal"]??GameModes.normal
 }
 
-export async function setup_game_scene(scene:SimulatedScene,config:GameConfig):Promise<ModeManager<any,any>>{
+export async function setup_game_scene(scene:SimulatedScene,config:GameConfig):Promise<ModeManager<any>>{
     let level:SI_Level|undefined
     if(config.level){
         level=scene.make_gelo("level") as SI_Level

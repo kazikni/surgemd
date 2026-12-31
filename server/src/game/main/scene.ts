@@ -2,7 +2,6 @@ import { BaseGELO, CheckpointSettings, gel_events, Scene2D, Stream } from "commo
 import { type SimApplication, GELONet, SimObject, type SimulatedScene } from "./base.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
-import { PlayersManager } from "../players/players.ts";
 import { Loot } from "../instances/objects/loot.ts";
 import { Human } from "../instances/objects/human/human.ts";
 import { Bullet } from "../instances/objects/projectile/bullet.ts";
@@ -54,8 +53,7 @@ export const simulation_defs:SimulationDefs={
 export class SimulationScene extends Scene2D<ServerObject,ServerGELO> implements SimulatedScene{
     declare app:SimApplication
     map!:SI_GameMap&ServerGELO
-    mode!:ModeManager<any,any>
-    players:PlayersManager<any>=new PlayersManager()
+    mode!:ModeManager<any>
 
     defs:SimulationDefs
 

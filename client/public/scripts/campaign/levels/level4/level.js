@@ -54,9 +54,9 @@ return {
         },
         [level_events.start](){
             this.mode.deadzone.jump_stages(5)
-            for(const p of this.scene.players.living()){
-                const position=this.mode.get_spawn_position(p.human)
-                if(position)p.human.position=position
+            for(const human of this.mode.get_living_humans()){
+                const position=this.mode.get_spawn_position(human)
+                if(position)human.position=position
             }
             /*
         this.game.modeManager.add_enemies([
@@ -400,12 +400,12 @@ return {
         ])
             */
         },
-        async [level_events.spawn_player](player,human,first){
+        async [level_events.spawn_player](human,first){
             if(this.character)this.apply_character(human,this.character)
             if(!first)return
-            this.scene.players.add_status(player,"kills",6)
-            this.scene.players.add_status(player,"damage",865)
-            this.scene.players.add_status(player,"damage_taken",453)
+            human.add_status("kills",6)
+            human.add_status("damage",865)
+            human.add_status("damage_taken",453)
 
             const cutscene=[]
             if(this.config.start_question){

@@ -244,6 +244,10 @@ export class PlayScene extends GameScene {
         client.on("ss",(p:Packet)=>this.packets_queue.push(p))
         client.on(DefaultSignals.DISCONNECT,()=>{
             if(this.client===client)this.events.emit(play_events.disconnected)
+            if(!this.ui.game_over.current){
+                this.close()
+                this.app.scene=this.app.menu_scene
+            }
         })
 
         let request=create_loading_request()

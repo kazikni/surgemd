@@ -1,5 +1,5 @@
 import { type DamageParams, type ProjectileOwner } from "../projectile/projectile.ts";
-import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, ColorM, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
+import { ActionsManager, CheckpointContext, CircleCollider2D, Collider2D, Numeric, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type GameItem } from "common/scripts/definitions/game_defs.ts";
 import { ConsumibleCondition } from "common/scripts/definitions/items/consumibles.ts";
 import { type MeleeDef } from "common/scripts/definitions/items/melees.ts";

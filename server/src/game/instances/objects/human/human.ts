@@ -320,6 +320,7 @@ export class Human extends MovingBody implements InventoryOwner{
         const inv=this.inventory
         if(this.input.reload)inv.reload()
         if(this.input.swap_guns)inv.swap_hand_group()
+        if(this.input.cancel)this.actions.cancel()
         const executed=new Set<InputActionType>()
         for(const a of this.input.actions){
             if(executed.has(a.type))continue

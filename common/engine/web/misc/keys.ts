@@ -280,6 +280,11 @@ export class InputManager {
     
     resolve_input_wait?:()=>void
 
+
+    static key_name(key:Key):string{
+        return Key[key]?.replace(/^Number_/,"").replaceAll("_"," ")??""
+    }
+
     constructor(camera?:Camera2D) {
         this.camera=camera
     }

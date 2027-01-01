@@ -40,6 +40,8 @@ export class BottomLeftModule extends HumanUIModule{
 
     inventory?:ClientInventory
 
+    override id_string="h_bottomleftcontainer"
+
     override on_signal(signal: string, content: SelfStateUpdate): void {
         if(signal!=="self_state"||content.human!==this.human)return
         const knocked=content.human.knocked

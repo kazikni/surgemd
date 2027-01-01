@@ -1,20 +1,17 @@
-import { HideElement, Key, ShowElement, type Sound, UIModule } from "common/engine/web.ts";
+import { HideElement, InputManager, Key, ShowElement, type Sound, UIModule } from "common/engine/web.ts";
 import { type Application } from "../main/app.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
 import { type GameObject } from "../instances/gel.ts";
 import { is_mobile } from "../main/config.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
+import { type BottomLeftModule } from "./player/bottom_left_container.ts";
 
 export interface InformationMessage{
     msg:string
     id?:number
     sound?:Sound
     time?:number
-}
-
-function key_name(key:Key):string{
-    return Key[key]?.replace(/^Number_/,"").replaceAll("_"," ")??""
 }
 
 export interface HelpHint{
@@ -31,7 +28,9 @@ function holding(scene:PlayScene,type:GameItemType):boolean{
 }
 
 export const HelpHints:HelpHint[]=[
+    {action:"interact",text:"keybinds.interact",condition:(s)=>s.ui.information_box.target!==undefined},
     {action:"reload",text:"keybinds.reload",condition:(s)=>holding(s,GameItemType.gun)},
+    {action:"cancel",text:"keybinds.cancel",condition:(s)=>(s.ui.modules_id["h_bottomleftcontainer"] as BottomLeftModule|undefined)?.current_action!==undefined},
 ]
 
 export class InformationBoxUI extends UIModule<Application>{
@@ -52,7 +51,7 @@ export class InformationBoxUI extends UIModule<Application>{
         super()
     }
     on_init(){
-        this.container=document.querySelector("#information-box-container") as HTMLDivElement
+        this.container=document.body.querySelector("#information-box-container") as HTMLDivElement
         this.killbox=this.container.querySelector("#information-killbox") as HTMLDivElement
         this.interaction=this.container.querySelector("#information-interaction") as HTMLDivElement
         this.help=document.querySelector("#help-gui") as HTMLDivElement
@@ -68,10 +67,7 @@ export class InformationBoxUI extends UIModule<Application>{
     action_key(action:string):string{
         if(is_mobile)return ""
         const key=this.app.input.actions[action]?.keys[0]
-        return key===undefined?"":key_name(key)
-    }
-    interact_key():string{
-        return this.action_key("interact")
+        return key===undefined?"":InputManager.key_name(key)
     }
     render_help(){
         if(is_mobile)return
@@ -94,7 +90,7 @@ export class InformationBoxUI extends UIModule<Application>{
     }
     render_interaction(){
         const msg=this.target&&!this.target.destroyed?this.target.interaction_message():""
-        const key=msg?this.interact_key():""
+        const key=msg?this.action_key("interact"):""
         if(msg===this.target_msg&&key===this.target_key)return
         this.target_msg=msg
         this.target_key=key

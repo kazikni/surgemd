@@ -26,6 +26,8 @@ export abstract class HTMLManager<Application> {
 export abstract class UIModule<Application> {
     app!:Application
     root!:UIRoot<Application>
+
+    id_string?:string
     constructor(){
 
     }
@@ -52,6 +54,7 @@ export abstract class UIModule<Application> {
 }
 export class UIRoot<Application> extends HTMLManager<Application> {
     private modules: UIModule<Application>[] = []
+    modules_id:Record<string,UIModule<Application>>={}
 
     initialized:boolean=false
 
@@ -63,8 +66,12 @@ export class UIRoot<Application> extends HTMLManager<Application> {
     add(module: UIModule<Application>) {
         this.modules.push(module)
         if(this.initialized)module.init(this.app,this)
+        if(module.id_string){
+            this.modules_id[module.id_string]=module
+        }
     }
     remove(module: UIModule<Application>) {
+        if(module.id_string&&this.modules_id[module.id_string]) delete this.modules_id[module.id_string]
         const idx=this.modules.indexOf(module)
         if(idx===-1)return
         this.modules.splice(idx,1)

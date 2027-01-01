@@ -37,6 +37,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
         this.settings.players??={}
         this.settings.players.limit??=100
         this.living=new LivingPlayersManager(this,()=>({...DefaultHumanStatus(),rank:0}))
+        this.living.init(this.settings.group_size,this.settings.teams)
     }
     override on_initialized(){
         const config=this.settings.deadzone
@@ -139,6 +140,12 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
         const ta=this.living.teams?.of(a)
         if(ta&&ta===this.living.teams?.of(b))return true
         return false
+    }
+    override get_allies(h:Human):Human[]{
+        return this.living.groups?.of(h)?.humans.filter((a)=>a!==h)??[]
+    }
+    override get_color(h:Human):number|undefined{
+        return this.living.groups?.color_of(h)
     }
     get_side(h:Human):object|undefined{
         return this.living.teams?.of(h)??this.living.groups?.of(h)

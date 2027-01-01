@@ -4,7 +4,8 @@
     "icon": "/assets/img/menu/gui/character/maria_character_selector.png",
     "description": "Extremely Skillful",
     "ai": {
-        "skill_level":9
+        "skill_level":10,
+        "team_work":1
     },
     "loadout": {
         "hair": "hair_5",

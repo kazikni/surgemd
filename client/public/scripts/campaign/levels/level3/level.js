@@ -2,9 +2,9 @@ return {
     methods:{
         initialize_mode(){
             return {
-                //group_size: 2,
                 mode:"normal",
                 settings:{
+                    group_size:2,
                     map: {
                         def: "tundra"
                     }
@@ -39,7 +39,7 @@ return {
         [level_events.start](){
             for(let i=0;i<98;i++){
                 const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(1,7)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
-                this.app.players.join(bot,{name:"Bot-1"})
+                this.app.players.join(bot,{name:"Bot-"+(i+1).toString()})
             }
         },
         [level_events.spawn_player](human){

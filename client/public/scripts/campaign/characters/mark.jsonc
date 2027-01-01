@@ -4,7 +4,8 @@
     "icon": "/assets/img/menu/gui/character/mark_character_selector.png",
     "description": "Shy And Without Much Combat Experience - Recomended",
     "ai": {
-        "skill_level":5
+        "skill_level":6,
+        "team_work":1
     },
     "loadout": {
         "hair": "hair_1",

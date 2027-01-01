@@ -112,7 +112,7 @@ export class TeamsManager<T extends Team=Team>{
 }
 
 export class GroupsManager extends TeamsManager<Group>{
-    colors:number[]=[0x11aa55,0xd61cab,0x146aba,0xffcc00,0xd6601c,0xe06d69]
+    colors:number[]=[0xffcc00,0x11aa55,0xd61cab,0x146aba,0xd6601c,0xe06d69]
     constructor(public group_size:number=4){
         super(()=>new Group())
     }

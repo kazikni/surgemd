@@ -131,6 +131,7 @@
         "leader-wait":"Esperando um lider",
         "interact":{
             "loot":"Pegar ${source}${count}",
+            "help_up":"Levantar",
             "obstacles":{
                 "break":"Quebrar ${obstacle}",
                 "door":{

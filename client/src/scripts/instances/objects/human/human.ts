@@ -18,6 +18,7 @@ import { GameObject } from "../../gel.ts";
 import { DefaultHumanModes } from "./animation.ts";
 import { ClientDecal } from "../client_decal.ts";
 import { active_human } from "./active_human.ts";
+import { type CC_PlayerInfo } from "../../gelo/player_info.ts";
 import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
 
 export interface HumanWalk{
@@ -444,7 +445,9 @@ export class Human extends GameObject{
                 this.sprites.right_leg_foot.set_frame(this.visual.foot!.downed_frame!,this.app.resources)
             }
             this.sprites.left_leg.position=v2(-0.8,-0.22)
+            this.sprites.left_leg.rotation=0.1
             this.sprites.right_leg.position=v2(-0.8,0.22)
+            this.sprites.right_leg.rotation=-0.1
             const normal=this.arms_rig
             this.set_arms_rig(DefaultDownedWalkFistRig)
             this.arms_rig=normal
@@ -1081,6 +1084,13 @@ export class Human extends GameObject{
         if(mounth?.[0]&&mounth[1])this.sprites.mounth.frames=[{delay:0.15,image:mounth[0].id},{delay:0.15,image:mounth[1].id}]
     }
 
+    override can_interact(user:Human):boolean{
+        if(this.dead||!this.knocked||!(this.scene.gelo.name_id["player_info"] as CC_PlayerInfo|undefined)?.players.has(this.id))return false
+        return new CircleCollider2D(user.position,user.interaction_radius).colliding_with(this.collider)
+    }
+    override interaction_message():string{
+        return this.app.translation.get("interact.help_up")
+    }
     update_effects(effects:EffectDef[]){
         const old=new Map(this.effects.map((e)=>[e.def.id_number,e]))
         const next=new Set(effects.map((e)=>e.id_number))

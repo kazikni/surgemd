@@ -250,6 +250,7 @@
         "leader-wait": "Waiting for a Leader",
         "interact": {
             "loot": "Take ${source}${count}",
+            "help_up": "Help up",
             "obstacles": {
                 "break": "Break ${obstacle}",
                 "door": {

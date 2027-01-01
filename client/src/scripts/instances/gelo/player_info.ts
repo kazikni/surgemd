@@ -20,6 +20,7 @@ export interface PingInstance{
 }
 
 export interface VisiblePlayerInstance{
+    ally:boolean
     id:number
     position:Vec2
     visual_position:Vec2
@@ -147,7 +148,7 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                         Object.assign(old,{position,color,icon,icon_scale,dead,knocked})
                         return
                     }
-                    this.players.set(id,{id,position,visual_position:v2.clone(position),color,icon,icon_scale,dead,knocked})
+                    this.players.set(id,{id,position,visual_position:v2.clone(position),color,icon,icon_scale,dead,knocked,ally:true})
                 },2)
             }
             for(const id of this.players.keys())if(!alive.has(id))this.players.delete(id)

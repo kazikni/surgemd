@@ -41,6 +41,10 @@ export abstract class PlayerConn{
         return this.join?.name??""
     }
 
+    get color():number{
+        return this.group_color??(this.human&&this.manager.scene.mode.get_color(this.human))??0xffcc00
+    }
+
     set_human(human?:Human){
         if(this.human){
             this.manager.humans_conn.delete(this.human.id)
@@ -101,7 +105,7 @@ export abstract class PlayerConn{
             if(a.type===InputActionType.ping){
                 const def=this.human.app.definitions.pings.getFromNumberSafe(a.ping)
                 if(def&&def.allow_player&&this.ping_delay<=0){
-                    info?.add_ping(def,this.group_color??0xffff00,a.position,this)
+                    info?.add_ping(def,this.color,a.position,this)
                     this.ping_delay=0.5
                 }
                 p.data.actions.splice(i,1)

@@ -152,6 +152,12 @@ export abstract class ModeManager<Settings={}>{
     is_ally(a:Human,b:Human):boolean{
         return false
     }
+    get_allies(_h:Human):Human[]{
+        return []
+    }
+    get_color(_h:Human):number|undefined{
+        return undefined
+    }
     is_player(h:Human):boolean{
         return true
     }

@@ -79,7 +79,8 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
     },
     methods:{
         ping_visible(ping:PingInstance,player:PlayerConn){
-            return ping.id===0||ping.id===player.human?.id
+            if(ping.id===0||ping.id===player.human?.id)return true
+            return player.human!==undefined&&this.scene.mode.get_allies(player.human).some((h)=>h.id===ping.id)
         },
         get_visible_players(player:PlayerConn):VisiblePlayer[]{
             const list:VisiblePlayer[]=[]
@@ -87,10 +88,19 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
                 list.push({
                     id:player.human.id,
                     position:player.human.position,
-                    color:player.group_color??0xffff00,
+                    color:player.color,
                     dead:player.human.dead,
                     knocked:player.human.knocked,
                 })
+                for(const h of this.scene.mode.get_allies(player.human)){
+                    list.push({
+                        id:h.id,
+                        position:h.position,
+                        color:this.app.players.humans_conn.get(h.id)?.color??0xffcc00,
+                        dead:h.dead,
+                        knocked:h.knocked,
+                    })
+                }
                 list.push(...this.scene.mode.get_visible_players(player.human))
                 list.push(...(this.visible_player_addition.get(player.human.id)??[]))
             }

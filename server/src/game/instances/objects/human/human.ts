@@ -23,6 +23,7 @@ import { type SyncedParticle } from "../synced_particle.ts";
 import { HumanInventoryLayout } from "./inventory/layouts.ts";
 import { Inventory, InventoryAction, type InventoryGroupDef, type InventoryOwner } from "./inventory/inventory.ts";
 import { DefaultItemFactories, EquipmentItem, GrenadeItem } from "./inventory/items.ts";
+import { BeingHelpupAction, HelpupAction } from "./actions.ts";
 import { type Building } from "../static_body/building.ts";
 
 export interface HumanCreateArgs{
@@ -206,7 +207,7 @@ export class Human extends MovingBody implements InventoryOwner{
         this.update_modifiers()
         if(this.health.invencibility>0)this.health.invencibility=Math.max(this.health.invencibility-dt,0)
 
-        if(this.knocked){
+        if(this.knocked&&!this.being_helped){
             this.bleed_timer+=dt
             if(this.bleed_timer>=1){
                 this.bleed_timer=0
@@ -429,10 +430,17 @@ export class Human extends MovingBody implements InventoryOwner{
         this.input.actions.length=0
     }
 
-    can_interact(_user:Human):boolean{
-        return !this.dead
+    get being_helped():boolean{
+        return this.actions.current_action instanceof BeingHelpupAction
     }
-    on_interact(_user:Human){
+    can_interact(user:Human):boolean{
+        if(this.dead||!this.knocked||this.being_helped||!this.scene.mode.is_ally(user,this))return false
+        return new CircleCollider2D(user.position,user.interaction.radius).colliding_with(this.collider)
+    }
+    on_interact(user:Human){
+        if(user.actions.current_action instanceof HelpupAction)return
+        user.actions.cancel()
+        user.actions.play(new HelpupAction(this))
     }
 
     get_reflect_collider():Collider2D|undefined{
@@ -524,6 +532,7 @@ export class Human extends MovingBody implements InventoryOwner{
     }
     help_up(){
         if(!this.knocked||this.dead)return
+        this.actions.cancel()
         this.knocked_by=undefined
         this.last_damage_by=undefined
         this.knocked=false

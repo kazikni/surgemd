@@ -3,6 +3,7 @@ import { type Application } from "../main/app.ts";
 import { AdditionalInfoUI } from "../ui/additional_info.ts"
 import { FeedUI } from "./feed.ts";
 import { GameOverUI } from "./game_over.ts";
+import { GroupUI } from "./group.ts";
 import { type GameScene } from "../instances/gel.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
 import { HumanUIModule } from "./player/human_ui.ts";
@@ -35,6 +36,7 @@ export class PlaySceneUI extends GameSceneUI{
     mobile_ui?:MobileUI
     emote_wheel!:EmoteWheelUI
     information_box!:InformationBoxUI
+    group!:GroupUI
 
     constructor(scene:PlayScene){
         super(scene as GameScene)
@@ -47,6 +49,8 @@ export class PlaySceneUI extends GameSceneUI{
         this.add(this.game_over)
         this.information_box=new InformationBoxUI(this.scene)
         this.add(this.information_box)
+        this.group=new GroupUI(this.scene)
+        this.add(this.group)
 
 
         this.human_ui=[new InventoryUI(),new BottomLeftModule(),this.emote_wheel]

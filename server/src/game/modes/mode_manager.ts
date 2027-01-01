@@ -11,6 +11,7 @@ import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { DefaultHumanLoadout } from "../players/players.ts";
 import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
 import { type SI_GeneralInfo } from "../instances/gelo/general_info.ts";
+import { type Group } from "./teams.ts";
 import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
 
 export const mode_events={
@@ -157,6 +158,9 @@ export abstract class ModeManager<Settings={}>{
     }
     get_allies(_h:Human):Human[]{
         return []
+    }
+    get_group(_h:Human):Group|undefined{
+        return undefined
     }
     get_color(_h:Human):number|undefined{
         return undefined

@@ -7,6 +7,7 @@ import { SI_GameMap } from "../instances/gelo/map.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { ModeManager } from "./mode_manager.ts";
+import { type Group } from "./teams.ts";
 import { LivingPlayersManager } from "../players/living_players.ts";
 import { DefaultHumanStatus, type HumanStatus } from "../instances/objects/human/status.ts";
 import { DamageReason } from "common/scripts/definitions/utils.ts";
@@ -152,6 +153,9 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
     }
     override get_allies(h:Human):Human[]{
         return this.living.groups?.of(h)?.humans.filter((a)=>a!==h)??[]
+    }
+    override get_group(h:Human):Group|undefined{
+        return this.living.groups?.of(h)
     }
     override get_color(h:Human):number|undefined{
         return this.living.groups?.color_of(h)

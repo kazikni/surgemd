@@ -1,10 +1,11 @@
-import { type Stream } from "common/engine/core.ts";
+import { gel_events, type Stream } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { type HumanStatus, status_human, type StatusHuman } from "../instances/objects/human/status.ts";
 import { Group, GroupsManager, Team, TeamsManager } from "../modes/teams.ts";
 import { type ModeManager } from "../modes/mode_manager.ts";
 import { DamageParams } from "../instances/objects/projectile/projectile.ts";
+import { human_events } from "../instances/objects/human/events.ts";
 
 export class LivingPlayersManager<S extends HumanStatus=HumanStatus>{
     humans:StatusHuman<S>[]=[]
@@ -38,8 +39,29 @@ export class LivingPlayersManager<S extends HumanStatus=HumanStatus>{
         if(!this.groups?.of(h))this.put_on_side(h)
         if(this.humans.includes(h))return h
         h.add_component(this.component)
+
+        h.on(human_events.damaged,()=>this.group_dirty(h))
+        h.on(human_events.side_effect,()=>this.group_dirty(h))
+        h.on(human_events.help_up,()=>this.group_dirty(h))
+        h.on(human_events.knocked,()=>this.group_dirty(h))
+        h.on(human_events.die,()=>this.group_dirty(h))
+        h.on(human_events.revive,()=>this.group_dirty(h))
+
+        let health=h.health.value
+        let boost=h.boost.value
+        h.on(gel_events.tick,()=>{
+            if(h.health.value===health&&h.boost.value===boost)return
+            health=h.health.value
+            boost=h.boost.value
+            this.group_dirty(h)
+        })
+
         this.humans.push(h)
         return h
+    }
+    group_dirty(h:Human){
+        const group=this.groups?.of(h)
+        if(group)group.dirty=true
     }
     remove(human:Human){
         const idx=this.humans.indexOf(human as StatusHuman<S>)

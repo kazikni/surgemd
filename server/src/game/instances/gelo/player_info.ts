@@ -1,8 +1,9 @@
-import { gel_events, Stream, v2, type Vec2 } from "common/engine/core.ts";
+import { gel_events, Numeric, Stream, v2, type Vec2 } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { PingDef } from "common/scripts/definitions/loadout/pings.ts";
 import { GELONet, type SimulatedGELO } from "../../main/base.ts";
 import { type PlayerConn } from "../../players/conn.ts";
+import { type Human } from "../objects/human/human.ts";
 
 export interface PingInstance{
     def:PingDef
@@ -26,13 +27,9 @@ export interface VisiblePlayer{
 
 export type SI_PlayerInfo=SimulatedGELO&{
     pings:PingInstance[]
-
     visible_player_addition:Map<number,VisiblePlayer[]>
-
     ping_visible(ping:PingInstance,player:PlayerConn):boolean
-    
     get_visible_players(player:PlayerConn):VisiblePlayer[]
-
     add_ping(def:PingDef,color:number,position:Vec2,owner?:PlayerConn):void
 }
 
@@ -52,11 +49,13 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
             this.pings.length=0
             this.visible_player_addition.clear()
         },
-        [gel_events.net_encode](stream:Stream,_full:boolean,args?:{player:PlayerConn}){
+        [gel_events.net_encode](stream:Stream,full:boolean,args?:{player:PlayerConn}){
             const player=args?.player
             const pings=player?this.pings.filter((p)=>this.ping_visible(p,player)):[]
             const players=player?this.get_visible_players(player):[]
-            stream.write_boolean_group(pings.length>0,players.length>0)
+            const group=player?.human&&this.scene.mode.get_group(player.human)
+            const has_group=group!==undefined&&(full||group.dirty)
+            stream.write_boolean_group(pings.length>0,players.length>0,has_group)
             if(pings.length>0){
                 stream.write_array(pings,(p)=>{
                     stream.write_uint16(p.def.id_number!)
@@ -74,6 +73,14 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
                     if(v.icon!==undefined)stream.write_uint8(v.icon)
                     if(v.icon_scale!==undefined)stream.write_float32(v.icon_scale)
                 },2)
+            }
+            if(has_group){
+                stream.write_array(group.humans,(h:Human)=>{
+                    stream.write_id(h.id)
+                    .write_float(Numeric.clamp(h.health.value/h.health.max,0,1),0,1,1)
+                    .write_float(Numeric.clamp(h.boost.value/h.boost.max,0,1),0,1,1)
+                    .write_uint8(h.boost.def.id_number!)
+                })
             }
         },
     },

@@ -632,9 +632,8 @@ export class Human extends MovingBody implements InventoryOwner{
                     }
                 }
                 break
-            default:
-                this.emit_event(human_events.side_effect,effect,owner)
         }
+        this.emit_event(human_events.side_effect,effect,owner)
     }
     consuming_condition(conditions:ConsumibleCondition[],side_effects:SideEffect[]):boolean{
         for(const c of conditions){

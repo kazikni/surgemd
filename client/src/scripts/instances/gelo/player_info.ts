@@ -31,8 +31,16 @@ export interface VisiblePlayerInstance{
     knocked:boolean
 }
 
+export interface GroupMember{
+    id:number
+    health:number
+    boost:number
+    boost_def:number
+}
+
 export type CC_PlayerInfo=GameGELO&{
     players:Map<number,VisiblePlayerInstance>
+    group:GroupMember[]
 
     minimap_layer:MinimapLayer
 
@@ -57,6 +65,7 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
             this.pings=[]
             this.pings_id=new Map()
             this.players=new Map()
+            this.group=[]
         },
         [gel_events.registry](){
             this.scene.ui?.additional_info?.add_layer(this.minimap_layer)
@@ -88,7 +97,7 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
             }
         },
         [gel_events.net_decode](stream:Stream){
-            const [has_pings,has_players]=stream.read_boolean_group()
+            const [has_pings,has_players,has_group]=stream.read_boolean_group()
             if(has_pings){
                 stream.read_array(()=>{
                     const def=this.app.definitions.pings.getFromNumber(stream.read_uint16())
@@ -154,6 +163,15 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                 },2)
             }
             for(const id of this.players.keys())if(!alive.has(id))this.players.delete(id)
+            if(has_group){
+                this.group=stream.read_array(()=>({
+                    id:stream.read_id(),
+                    health:stream.read_float(0,1,1),
+                    boost:stream.read_float(0,1,1),
+                    boost_def:stream.read_uint8(),
+                }))
+                this.scene.ui?.signal("update_group_members",this.group)
+            }
         },
     },
     methods:{

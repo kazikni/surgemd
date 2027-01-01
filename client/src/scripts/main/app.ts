@@ -72,6 +72,8 @@ export class Application extends ClientApplication{
     }
 
     async initialize(){
+        await this.cutscene_scene.init(this)
+
         document.body.classList.toggle("game-mobile-version",is_mobile)
         if(is_mobile){
             document.body.style.setProperty("--ui-panel-backdrop-filter","none")
@@ -149,6 +151,7 @@ export class Application extends ClientApplication{
     }
     override on_update(dt: number): void {
         super.on_update(dt)
+        if(this.play_scene&&this.scene!==this.play_scene&&this.play_scene.join_state!=="none")this.play_scene.receive_packets(dt)
     }
 
     get_loadout():LoadoutPreset{

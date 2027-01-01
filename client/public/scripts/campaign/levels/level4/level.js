@@ -52,6 +52,18 @@ return {
                 }
             })
         },
+        async [level_events.before](){
+            const cutscene=[]
+            if(this.config.start_question){
+                cutscene.push(
+                    {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/paper.png"},
+                    {type:CutsceneCommandType.WaitInput},
+                    {type:CutsceneCommandType.SetFrame}
+                )
+            }
+            cutscene.push(...this.make_level_intro())
+            await this.show_cutscene(cutscene)
+        },
         [level_events.start](){
             this.mode.deadzone.jump_stages(5)
             for(const human of this.mode.get_living_humans()){
@@ -400,23 +412,12 @@ return {
         ])
             */
         },
-        async [level_events.spawn_player](human,first){
+        [level_events.spawn_player](human,first){
             if(this.character)this.apply_character(human,this.character)
             if(!first)return
             human.add_status("kills",6)
             human.add_status("damage",865)
             human.add_status("damage_taken",453)
-
-            const cutscene=[]
-            if(this.config.start_question){
-                cutscene.push(
-                    {type:CutsceneCommandType.SetFrame,frame:"/assets/img/menu/loading_screens/paper.png"},
-                    {type:CutsceneCommandType.WaitInput},
-                    {type:CutsceneCommandType.SetFrame}
-                )
-            }
-            cutscene.push(...this.make_level_intro())
-            await this.show_cutscene(cutscene)
         }
     }
 }

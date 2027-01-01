@@ -3,7 +3,8 @@ import { type SimulatedScene } from "../main/base.ts";
 import { BattleRoyale } from "./battle_royale.ts";
 import { DebugMode } from "./debug.ts";
 import { ModeManager } from "./mode_manager.ts";
-import { type SI_Level } from "../instances/gelo/mode/level.ts";
+import { level_events, type SI_Level } from "../instances/gelo/mode/level.ts";
+import { BaseGEL } from "common/engine/core.ts";
 
 export type ModeFactory=new(settings:any)=>ModeManager<any>
 
@@ -29,6 +30,6 @@ export async function setup_game_scene(scene:SimulatedScene,config:GameConfig):P
     const mode=new Mode(config.settings??{})
     level?.init(mode)
     await mode.init(scene)
-    await level?.begin()
+    if(level)await BaseGEL.emit_event_await(level,level_events.begin)
     return mode
 }

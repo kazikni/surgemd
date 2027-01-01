@@ -249,6 +249,10 @@
             }
         },
         "menu":{
+            "character-selector": {
+                "title": "Escolha Seu Personagem",
+                "select": "Selecionar"
+            },
             "options":{
                 "play":"Jogar",
                 "settings":"Configurações",

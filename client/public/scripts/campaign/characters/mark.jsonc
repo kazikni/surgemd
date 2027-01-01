@@ -1,18 +1,10 @@
 {
     "name": "Mark",
-    "group_color": 14554741,
+    "group_color": 4013154,
     "icon": "/assets/img/menu/gui/character/mark_character_selector.png",
     "description": "Shy And Without Much Combat Experience - Recomended",
     "ai": {
-        "kind": "advanced",
-        "params": {
-            "aim_skills": 20,
-            "quick_switch_skills": 30,
-            "game_notion": 100,
-            "bravery": 10,
-            "team_work": 100,
-            "team_dominance": 0
-        }
+        "skill_level":5
     },
     "loadout": {
         "hair": "hair_1",
@@ -21,11 +13,11 @@
         "body_tint": 15771967,
         "eyes": "eyes_1",
         "shirt": "black_shirt",
-        "legs": "green_grey_jeans_pants",
+        "legs": "grey_jeans_pants",
         "foot": "grey_shoes",
         "accessorys": [],
         "colors": {
-            "primary": "#3d3c62",
+            "primary": "#4f5681",
             "secondary": "#3d3c62",
             "tertiary": "#eeeeee",
             "positive": "#00ccff",

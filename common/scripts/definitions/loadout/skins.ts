@@ -134,6 +134,21 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
                 }
             }
         },
+        {
+            item:LoadoutItemKind.Hair,
+            id_string:"hair_5",
+            rank:ItemRank.E,
+            light:true,
+            frame:{
+                top:{
+                    position:v2(-0.04,-0.02),
+                    paint:"human_hair_5_1_paint"
+                },
+                front:{
+                    position:v2(-0.1,0),
+                },
+            }
+        },
         /*{
             item:LoadoutItemKind.Hair,
             id_string:"hair_3",
@@ -382,7 +397,7 @@ export function Loadout_Default_Init():LoadoutItemDef[]{
             rank:ItemRank.E,
             frame:{
                 image:"human_leg_1_1",
-                tint:0x2f2f2f
+                tint:0x151717
             }
         },
         {

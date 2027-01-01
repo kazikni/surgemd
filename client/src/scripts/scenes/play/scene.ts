@@ -67,6 +67,7 @@ export class PlayScene extends GameScene {
     gelo_decoder!:GELODecoder<GameGELO>
 
     packets_queue:Packet[]=[]
+    join_state:"none"|"joining"|"joined"="none"
     timeout:number=10000
 
     constructor(){
@@ -144,19 +145,6 @@ export class PlayScene extends GameScene {
         return this.defs.gelo[type]?.(...args)
     }
 
-    /*async local_initialize(options:WorkerGameOptions={}){
-        await this.close()
-        this.kind="local"
-        const clients=new ClientsManager(make_packet_manager())
-        const game=new Game({tps:options.tps??100,ntps:options.ntps??32},clients)
-        this.game=game
-        await game.init({mode:options.mode??"normal",settings:options.settings??{}})
-        const [server_socket,client_socket]=clients.create_conn()
-        await this.attach_client(client_socket,()=>{
-            game.mainloop()
-            clients.fake_connect_other_s(server_socket)
-        })
-    }*/
     async worker_initialize(options:WorkerGameOptions={}){
         await this.close()
         this.kind="worker"
@@ -164,15 +152,15 @@ export class PlayScene extends GameScene {
         const worker=new Worker(new URL("./worker.ts",import.meta.url),{type:"module"})
         this.worker=worker
         worker.addEventListener("error",(e)=>console.error("[PLAY-WORKER]",e))
+
+        worker.postMessage({type:"init",options})
+
         const socket=new WorkerSocket(worker)
-        // Without It A Game That Fails To Init Would Load Forever
         worker.addEventListener("message",(e)=>{
             if(e.data?.type==="init_error")socket.close?.()
         })
-        await this.attach_client(socket,()=>{
-            const msg:WorkerMessage={type:"init",options}
-            worker.postMessage(msg)
-        })
+
+        await this.attach_client(socket)
     }
     host_p2p(signal:P2PSignaling,ice:RTCIceServer[]){
         const worker=this.worker
@@ -288,6 +276,7 @@ export class PlayScene extends GameScene {
             on_disconnect=()=>reject(new Error("Join Failed"))
             client.on(DefaultSignals.DISCONNECT,on_disconnect)
         })
+        this.join_state="joining"
         client.emit_packet(new JoinPacket(data))
 
         try{
@@ -296,6 +285,7 @@ export class PlayScene extends GameScene {
             client.signals.off(DefaultSignals.DISCONNECT,on_disconnect)
             client.signals.off("update",on_update)
         }
+        this.join_state="joined"
         this.events.emit(play_events.joined)
     }
     free_cam(){
@@ -316,6 +306,7 @@ export class PlayScene extends GameScene {
         if(this.kind==="none")return
         const client=this.client
         this.client=undefined
+        this.join_state="none"
         client?.disconnect()
         this.p2p_host?.close()
         this.p2p_host=undefined
@@ -380,10 +371,13 @@ export class PlayScene extends GameScene {
             if(stream)stream.index=0
         }
     }
-    override update(dt: number): void {
+    receive_packets(dt:number){
         this.process_packets()
         this.app.events.emit("packet_processing",this.packets_queue,dt)
         this.packets_queue.length=0
+    }
+    override update(dt: number): void {
+        this.receive_packets(dt)
         if(this.app.save.settings.get_var("game_interpolation")){
             this.global_interpolation=Numeric.get_interpolation_t(this.ntps,dt)
         }else{

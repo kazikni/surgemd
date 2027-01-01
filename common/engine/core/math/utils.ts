@@ -166,6 +166,12 @@ export class SignalManager {
         }
         return arg!
     }
+    async emit_await(signal: string, ...args:any[]): Promise<void> {
+        const signalListeners=this.listeners.get(signal)
+        if(signalListeners){
+            await Promise.all(signalListeners.map((e)=>e(...args)))
+        }
+    }
     wait(signal: string): Promise<any[]> {
         return new Promise(resolve => {
             const callback = (...args: any[]) => {

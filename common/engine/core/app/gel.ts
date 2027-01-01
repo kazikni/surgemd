@@ -185,6 +185,34 @@ export class BaseGEL{
     __owner:any=this
     __components:Map<string,GELComponent<any>>=new Map()
 
+    
+    static async emit_event_await(obj:BaseGEL,signal: string|number, ...args:any[]): Promise<void> {
+        const e=obj.__events.get(signal)
+        if(!e)return
+        switch(args.length){
+            case 0:
+                await Promise.all(e.map((e)=>e()))
+                return
+            case 1:{
+                const a=args[0]
+                await Promise.all(e.map((e)=>e(a)))
+                return
+            }
+            case 2:{
+                const a=args[0],b=args[1]
+                await Promise.all(e.map((e)=>e(a,b)))
+                return
+            }
+            case 3:{
+                const a=args[0],b=args[1],c=args[2]
+                await Promise.all(e.map((e)=>e(a,b,c)))
+                return
+            }
+            default:
+                await Promise.all(e.map((e)=>e(...args)))
+        }
+    }
+
     add_component(component: GELComponent<any>,overwrite_methods:boolean=true){
         if(component.id_string!==undefined){
             if(this.__components.has(component.id_string))return

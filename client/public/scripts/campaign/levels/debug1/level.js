@@ -8,8 +8,7 @@ return {
         }
     },
     events:{
-        async [level_events.spawn_player](human,first){
-            if(!first)return
+        async [level_events.before](){
             await this.show_cutscene(this.make_level_intro())
         }
     }

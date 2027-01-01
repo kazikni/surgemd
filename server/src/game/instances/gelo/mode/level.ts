@@ -1,14 +1,16 @@
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { GELONet, type SimulatedGELO } from "../../../main/base.ts";
-import { create_script, type CutsceneCommand, CutsceneCommandType, type FileManager, gel_events, mergeDeep, parseJSONC, Path, type Stream } from "common/engine/core.ts";
+import { BaseGEL, create_script, type CutsceneCommand, CutsceneCommandType, type FileManager, gel_events, mergeDeep, parseJSONC, Path, type Stream } from "common/engine/core.ts";
 import { GameLevelConfig, type GameConfig } from "common/scripts/config/config.ts";
 import { type LevelCharacter, type LevelDefinition } from "../../../maps/level_definition.ts";
 import { mode_events, type ModeManager } from "../../../modes/mode_manager.ts";
 import { GameOverType, type GameOver } from "common/scripts/net/gameover_packet.ts";
+import { type CharacterOption } from "common/scripts/net/level.ts";
 import { type Human } from "../../objects/human/human.ts";
 
 export const level_events={
     begin:"level_begin",
+    before:"level_before",
     init:"level_init",
     start:"level_start",
     spawn_player:"level_spawn_player",
@@ -34,16 +36,22 @@ export type SI_Level=SimulatedGELO&{
         solve:()=>void
         cutscene:CutsceneCommand[]
     }
+    _selection?:{
+        dirty:boolean
+        solve:(index:number)=>void
+        characters:CharacterOption[]
+    }
 
     initialize_mode?:(config:GameConfig)=>GameConfig|undefined|Promise<GameConfig|undefined>
 
     load(fs:FileManager,config:GameLevelConfig):Promise<void>
     get_config(config:GameConfig):Promise<GameConfig>
     init(mode:ModeManager<any>):void
-    begin():Promise<void>
 
     show_cutscene(cutscene:CutsceneCommand[]):Promise<void>
     end_cutscene():void
+    character_selection(characters:LevelCharacter[]):Promise<number>
+    end_character_selection(index:number):void
     make_level_intro(title_color?:string):CutsceneCommand[]
 
     resolve_path(path:string):string
@@ -62,12 +70,16 @@ export const si_level:ComponentDef<SI_Level>={
         },
         [gel_events.net_encode](stream:Stream,full:boolean){
             const c=this._cutscene
-            const send=c!==undefined&&(c.dirty||full)
-            stream.write_boolean_group(send)
-            if(send)stream.write_any(c!.cutscene,3,3)
+            const s=this._selection
+            const send_cutscene=c!==undefined&&(c.dirty||full)
+            const send_selection=s!==undefined&&(s.dirty||full)
+            stream.write_boolean_group(send_cutscene,send_selection)
+            if(send_cutscene)stream.write_any(c!.cutscene,3,3)
+            if(send_selection)stream.write_any(s!.characters,3,3)
         },
         [gel_events.net_update](){
             if(this._cutscene)this._cutscene.dirty=false
+            if(this._selection)this._selection.dirty=false
         },
     },
     methods:{
@@ -97,16 +109,20 @@ export const si_level:ComponentDef<SI_Level>={
                 e.type=GameOverType.Restart
                 return e
             })
-            this.app.players.signals.on("join",()=>{
-                if(!mode.started)mode.start(true)
-            })
+            const is_bot=(h:Human)=>this.app.players.humans_conn.get(h.id)?.is_bot??false
+            let before:Promise<void>|undefined
+            this.app.players.signals.on("join",()=>before??=BaseGEL.emit_event_await(this,level_events.before))
             mode.signals.on(mode_events.human_spawn,(h:Human)=>{
+                if(is_bot(h))return
                 const first=!this.spawned.has(h.id)
                 this.spawned.add(h.id)
                 this.emit_event(level_events.spawn_player,h,first)
             })
+            mode.signals.on(mode_events.human_join,(h:Human)=>{
+                if(!is_bot(h)&&!mode.started)mode.start(true)
+            })
             mode.signals.on(mode_events.human_respawn,(h:Human)=>{
-                this.emit_event(level_events.spawn_player,h,false)
+                if(!is_bot(h))this.emit_event(level_events.spawn_player,h,false)
             })
             mode.signals.on(mode_events.start,()=>{
                 this.emit_event(level_events.start)
@@ -118,12 +134,8 @@ export const si_level:ComponentDef<SI_Level>={
                 })
                 this.emit_event(level_events.game_finish,{winners,win} satisfies LevelFinishEvent)
             })
-            
+
             this.emit_event(level_events.init,this.config)
-        },
-        async begin(){
-            const events=this.__events.get(level_events.begin)??[]
-            await Promise.all(events.map((e)=>e(this.mode,this.config)))
         },
         show_cutscene(cutscene:CutsceneCommand[]):Promise<void>{
             this._cutscene?.solve()
@@ -142,6 +154,29 @@ export const si_level:ComponentDef<SI_Level>={
             this._cutscene=undefined
             this.net_dirty=true
             c.solve()
+        },
+        character_selection(characters:LevelCharacter[]):Promise<number>{
+            this._selection?.solve(0)
+            return new Promise<number>((resolve)=>{
+                this._selection={
+                    dirty:true,
+                    solve:resolve,
+                    characters:characters.map((c)=>({
+                        name:c.name??"",
+                        description:c.description??"",
+                        icon:c.icon??"",
+                        color:c.group_color??0xffffff,
+                    })),
+                }
+                this.net_dirty=true
+            })
+        },
+        end_character_selection(index:number){
+            const s=this._selection
+            if(!s||!s.characters[index])return
+            this._selection=undefined
+            this.net_dirty=true
+            s.solve(index)
         },
         make_level_intro(title_color:string="blue"):CutsceneCommand[]{
             const meta=this.def.meta

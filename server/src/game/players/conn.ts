@@ -9,7 +9,7 @@ import { type ServerGELO, type ServerObject } from "../main/scene.ts";
 import { type HumanAI } from "../instances/objects/human/ai/human_ai.ts";
 import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
 import { type SI_Level } from "../instances/gelo/mode/level.ts";
-import { cutscene_end_signal } from "common/scripts/net/level.ts";
+import { character_selected_signal, cutscene_end_signal } from "common/scripts/net/level.ts";
 import { human_events } from "../instances/objects/human/events.ts";
 import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
 
@@ -218,18 +218,21 @@ export class NetPlayerConn extends PlayerConn{
                 break
             }
             case cutscene_end_signal:{
-                if(!this.human)break
-                (this.human.scene.gelo.name_id["level"] as SI_Level|undefined)?.end_cutscene?.()
+                (this.manager.scene.gelo.name_id["level"] as SI_Level|undefined)?.end_cutscene?.()
+                break
+            }
+            case character_selected_signal:{
+                (this.manager.scene.gelo.name_id["level"] as SI_Level|undefined)?.end_character_selection?.(message)
                 break
             }
         }
     }
 
     net_update(geloc:GELOEncoder<ServerGELO>,general_stream?:Stream){
+        if(!this.client.opened)return
         const scene=this.human?.scene
-        if(!this.client.opened||!scene)return
-        this.update.clear()
 
+        this.update.clear()
         let id=this.manager.game.clients.start_emit_stream("state",this.update)
         if(this.full){
             geloc.encode(this.update,[
@@ -243,23 +246,26 @@ export class NetPlayerConn extends PlayerConn{
         }
         this.manager.game.clients.finish_emit_stream(id,this.update)
 
-        id=this.manager.game.clients.start_emit_stream("update",this.update)
-        this.update.write_boolean_group(this.full)
-        if(this.full)this.update.write_uint8(this.manager.game.ntps)
+        if(scene){
+            id=this.manager.game.clients.start_emit_stream("update",this.update)
+            this.update.write_boolean_group(this.full)
+            if(this.full)this.update.write_uint8(this.manager.game.ntps)
 
-        const center=this.human&&!this.human.destroyed?this.human.position:this.last_position
-        this.last_position=v2.clone(center)
-        const layer=this.human?.layer??scene.map.default_layer
-        const size=v2.dscale(PlayerViewSize,this.human?.zoom??1)
-        const objs:SimObject[]=[...Object.values(scene.global_objects),...scene.cells.collider_get_objects_layers(new RectCollider2D(v2.sub(center,size),v2.add(center,size)),[layer-1,layer,layer+1])]
-        this.view_objects=scene.objects.encode_list_net(objs,this.view_objects,this.full,this.full,undefined,this.update).last
-        this.update.write_id(this.human?.id??0)
-        if(this.human){
-            this.on_encode_self(this.update,this.full)
+            const center=this.human&&!this.human.destroyed?this.human.position:this.last_position
+            this.last_position=v2.clone(center)
+            const layer=this.human?.layer??scene.map.default_layer
+            const size=v2.dscale(PlayerViewSize,this.human?.zoom??1)
+            const objs:SimObject[]=[...Object.values(scene.global_objects),...scene.cells.collider_get_objects_layers(new RectCollider2D(v2.sub(center,size),v2.add(center,size)),[layer-1,layer,layer+1])]
+            this.view_objects=scene.objects.encode_list_net(objs,this.view_objects,this.full,this.full,undefined,this.update).last
+            this.update.write_id(this.human?.id??0)
+            if(this.human){
+                this.on_encode_self(this.update,this.full)
+            }
+            this.manager.game.clients.finish_emit_stream(id,this.update)
         }
-        this.manager.game.clients.finish_emit_stream(id,this.update)
 
         this.full=false
+
         if(general_stream)this.update.write_stream(general_stream)
         this.client.send_stream(this.update)
 
@@ -349,18 +355,19 @@ export class PlayerManager{
         const conn=new NetPlayerConn(this,client)
         conn.username=username
 
-        client.on("join",(p:JoinPacket)=>{
+        client.on("join",async(p:JoinPacket)=>{
             this.conns.set(client.ID,conn)
             try{
                 if(conn.human&&!conn.human.dead)return
+                conn.full=true
+                await this.signals.emit_await("join",conn)
+                if(!conn.connected)return
                 const h=this.join(conn,p.data)
                 if(!h){
                     client.disconnect()
                     return
                 }
                 console.log(`[GAME-${game.id}] ${h.name} Joined`)
-                conn.full=true
-                this.signals.emit("join",conn)
             }catch{
                 client.disconnect()
                 return

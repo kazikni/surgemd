@@ -12,16 +12,7 @@ return {
             this.cutscene=await this.load_json("cutscenes/begin.jsonc")
             this.character=await this.load_character({path:"../../characters/nick.jsonc"})
         },
-        [level_events.start](){
-            for(let i=0;i<99;i++){
-                const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(9,10)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
-                this.app.players.join(bot,{name:"Bot-1"})
-            }
-        },
-        async [level_events.spawn_player](human,first){
-            if(this.character)this.apply_character(human,this.character)
-            if(!first)return
-
+        async [level_events.before](){
             const cutscene=[]
             if(this.config.start_question){
                 cutscene.push(
@@ -32,6 +23,15 @@ return {
             }
             cutscene.push(...this.make_level_intro())
             await this.show_cutscene(cutscene)
+        },
+        [level_events.start](){
+            for(let i=0;i<99;i++){
+                const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(9,10)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
+                this.app.players.join(bot,{name:"Bot-1"})
+            }
+        },
+        [level_events.spawn_player](human,first){
+            if(this.character)this.apply_character(human,this.character)
         }
     }
 }

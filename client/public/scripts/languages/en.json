@@ -365,6 +365,10 @@
             }
         },
         "menu": {
+            "character-selector": {
+                "title": "Choose Your Character",
+                "select": "Select"
+            },
             "options": {
                 "play": "Play",
                 "settings": "Settings",

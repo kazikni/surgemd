@@ -1,11 +1,13 @@
 import { Vec2 } from "common/engine/core.ts";
 import { GameObjectDef } from "common/scripts/definitions/game_defs.ts";
+import { type DamageReason } from "common/scripts/definitions/utils.ts";
 import { SimObject } from "../../../main/base.ts";
 
 export type DamageParams={
     amount:number
     owner?:ProjectileOwner
     source?:GameObjectDef
+    reason?:DamageReason
     position?:Vec2
     direction?:number
     critical?:boolean

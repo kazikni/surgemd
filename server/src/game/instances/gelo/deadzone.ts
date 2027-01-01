@@ -1,5 +1,6 @@
 import { CircleCollider2D, gel_events, NullCollider2D, Numeric, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { DeadzoneState, Spawn } from "common/scripts/others/constants.ts";
+import { DamageReason } from "common/scripts/definitions/utils.ts";
 import { GELONet, SimulatedGELO } from "../../main/base.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { type DamageParams, type ProjectileOwner } from "../objects/projectile/projectile.ts";
@@ -217,7 +218,7 @@ export const si_deadzone: ComponentDef<SI_Deadzone> = {
                 this.do_damage=true
                 for(const h of this.scene.mode.get_living_humans()){
                     const dmg=this.damage_at(h.position)
-                    if(dmg>0)h.piercing_damage({amount:dmg,on_die:this.damage_on_die.bind(this)})
+                    if(dmg>0)h.piercing_damage({amount:dmg,reason:DamageReason.DeadZone,on_die:this.damage_on_die.bind(this)})
                 }
             }
         }

@@ -1,7 +1,7 @@
 import { CircleCollider2D, ColorM, gel_events, GELComponent, Numeric, Stream, v2 } from "common/engine/core.ts";
 import { InputActionEvent, InputEventType } from "common/engine/web.ts";
 import { InputAction, InputActionType, InputPacket, type InputData } from "common/scripts/net/input_packet.ts";
-import { type Human } from "./human.ts";
+import { type CC_Human_Name, type Human } from "./human.ts";
 import { type PlayScene } from "../../../scenes/play/scene.ts";
 import { ClientInventory } from "./inventory.ts";
 import { apply_ui_theme } from "../../../ui/theme.ts";
@@ -151,6 +151,10 @@ export const active_human:GELComponent<ActiveHuman>={
             this.scene.camera.position=v2.clone(this.position)
             for(const m of this.scene.ui.human_ui)m.activate(this)
             apply_ui_theme(this.app,this.scene.ui.parent)
+
+            if((this as unknown as CC_Human_Name).sprites.name_container){
+                (this as unknown as CC_Human_Name).sprites.name_container!.visible=false
+            }
         },
         decode_active(stream:Stream){
             const self_state:SelfStateUpdate={

@@ -5,6 +5,7 @@ import { get_map_def } from "../maps/maps.ts";
 import { type SI_GameMap } from "../instances/gelo/map.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { ModeManager } from "./mode_manager.ts";
+import { human_events } from "../instances/objects/human/events.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
 
@@ -21,6 +22,7 @@ export interface DebugModeSettings{
 export class DebugMode extends ModeManager<DebugModeSettings>{
     override on_init(){
         this.rules.humans.knock_enabled=this.settings.knock_enabled??false
+        this.make_info("general_info","player_info")
     }
     override on_start(){
     }
@@ -30,6 +32,10 @@ export class DebugMode extends ModeManager<DebugModeSettings>{
     override on_human_spawn(_h:Human){
         //h.play_momentary(HumanAnimations.getFromString("sit"),{force:true,duration:2})
         //h.app.clock.add_timeout(()=>h.play_momentary(HumanAnimations.getFromString("suicide"),{force:true}),5)
+    }
+    override on_human_join(h:Human){
+        this.update_name(h)
+        h.on(human_events.preset,()=>this.update_name(h))
     }
     override on_finish_action(h:Human,_g:GameOver){
         this.respawn_human(h)

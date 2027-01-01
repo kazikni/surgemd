@@ -1,5 +1,6 @@
 import { Definition } from "../../../engine/core.ts";
 import { SideEffect, SideEffectType } from "./effects.ts";
+import { DamageReason } from "../utils.ts";
 
 export interface BoostDef extends Definition{
     color:string
@@ -82,6 +83,7 @@ export function Boosts_Default_Init():BoostDef[]{
                             critical:false,
                             direction:0,
                             penetration:1,
+                            reason:DamageReason.Abstinence,
                         })
                     }else{
                         h.boost.time-=dt
@@ -144,6 +146,7 @@ export function Boosts_Default_Init():BoostDef[]{
                             position:h.position,
                             direction:0,
                             penetration:1,
+                            reason:DamageReason.SideEffect,
                         })
                     }
                     return 1.25

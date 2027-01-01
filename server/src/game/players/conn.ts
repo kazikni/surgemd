@@ -76,7 +76,6 @@ export abstract class PlayerConn{
     }
     protected on_preset(preset:HumanDefinition){
         if(preset.group_color!==undefined)this.group_color=preset.group_color
-        
     }
     protected on_gameover(_g:GameOver){}
     finish_action(){

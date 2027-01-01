@@ -1,4 +1,5 @@
 import { Numeric, random } from "common/engine/core.ts";
+import { DamageReason } from "common/scripts/definitions/utils.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 
 export class Team{
@@ -49,7 +50,7 @@ export class Team{
     clear_knocked(){
         if(this.get_not_knocked_humans().length>0)return
         for(const h of this.get_knocked_humans()){
-            h.die({amount:h.health.value,position:h.position})
+            h.die({amount:h.health.value,position:h.position,reason:DamageReason.Bleend})
         }
     }
     choose_human(self?:Human):Human|undefined{

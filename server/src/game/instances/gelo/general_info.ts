@@ -10,7 +10,7 @@ export interface GeneralInfoZone{
 }
 
 export type SI_GeneralInfo=SimulatedGELO&{
-    names:Record<number,{name:string,badge:number}>
+    names:Record<number,{name:string,badge?:number}>
     names_dirty:number[]
 
     zones:GeneralInfoZone[]
@@ -18,6 +18,8 @@ export type SI_GeneralInfo=SimulatedGELO&{
 
     add_zone(zone:MapZone,filter?:(player:PlayerConn)=>boolean):MapZone
     remove_zone(id:number):void
+
+    add_name(id:number,name:string,badge?:number):void
 }
 
 export const si_general_info:ComponentDef<SI_GeneralInfo>={
@@ -40,6 +42,13 @@ export const si_general_info:ComponentDef<SI_GeneralInfo>={
             const names=this.names_dirty.length>0||full
             const zones=full||this.zones_dirty
             stream.write_boolean_group(names,zones)
+            if(names){
+                const list=full?this.names:Object.fromEntries(this.names_dirty.map((id)=>[id,this.names[id]]))
+                stream.write_number_dict(list,(n)=>{
+                    stream.write_string(n.name,1)
+                    stream.write_uint16(n.badge??0)
+                },2)
+            }
             if(zones)stream.write_array(this.zones,(e:GeneralInfoZone)=>{
                 const z=e.zone
                 stream.write_boolean_group(z.icon!==undefined)
@@ -66,5 +75,10 @@ export const si_general_info:ComponentDef<SI_GeneralInfo>={
             this.zones_dirty=true
             this.net_dirty=true
         },
+        add_name(id:number,name:string,badge?:number){
+            this.names[id]={name,badge}
+            this.names_dirty.push(id)
+            this.net_dirty=true
+        }
     }
 }

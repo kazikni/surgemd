@@ -20,6 +20,7 @@ import { ClientDecal } from "../client_decal.ts";
 import { active_human } from "./active_human.ts";
 import { type CC_PlayerInfo } from "../../gelo/player_info.ts";
 import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
+import { CC_GeneralInfo } from "../../gelo/general_info.ts";
 
 export interface HumanWalk{
     cycle:number
@@ -80,9 +81,10 @@ export const cc_human_name:GELComponent<CC_Human_Name>={
         },
         [gel_events.tick](){
             if(this.sprites.name_container){
-                this.sprites.name_container.position.x=this.position.x
-                this.sprites.name_container.position.y=this.position.y-(0.7*this.scale)
+                this.sprites.name_container.position.x=this.container.position.x
+                this.sprites.name_container.position.y=this.container.position.y-(0.7*this.scale)
                 this.sprites.name_badge!.position.x=(this.sprites.name_text!.text_rect.min.x)-0.05
+                if(this.sprites.name_container.visible)this.sprites.name_container.visible=!this.dead
             }
         }
     },
@@ -1085,7 +1087,7 @@ export class Human extends GameObject{
     }
 
     override can_interact(user:Human):boolean{
-        if(this.dead||!this.knocked||!(this.scene.gelo.name_id["player_info"] as CC_PlayerInfo|undefined)?.players.has(this.id))return false
+        if(this.dead||!this.knocked||!(this.scene.gelo.name_id["player_info"] as CC_PlayerInfo|undefined)?.is_ally(this.id))return false
         return new CircleCollider2D(user.position,user.interaction_radius).colliding_with(this.collider)
     }
     override interaction_message():string{
@@ -1191,7 +1193,14 @@ export class Human extends GameObject{
         this.shield=shield
         this.position=stream.read_pos2()
         this.rotation=stream.read_rad()
-        if(full)this.scale=stream.read_float32()
+        if(full){
+            this.scale=stream.read_float32()
+            const name=(this.scene.gelo.name_id["general_info"] as CC_GeneralInfo|undefined)?.names.get?.(this.id)
+            if(name&&(this.scene.gelo.name_id["player_info"] as CC_PlayerInfo|undefined)?.is_ally(this.id)){
+                if(!this.__components.has("cc_human_name"))this.add_component(cc_human_name)
+                ;(this as unknown as Human&CC_Human_Name).set_name(name.name,name.badge)
+            }
+        }
         if(visual){
             const wrapping=this.visual.wrapping
             decode_visual(stream,this.app.definitions,this.visual)

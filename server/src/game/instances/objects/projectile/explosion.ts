@@ -1,6 +1,7 @@
 import { CircleCollider2D, random, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type ExplosionDef } from "common/scripts/definitions/objects/explosions.ts";
 import { object_instance_type, ObjectType } from "common/scripts/others/constants.ts";
+import { DamageReason } from "common/scripts/definitions/utils.ts";
 import { FloorKind, Floors, FloorType } from "common/scripts/others/terrain.ts";
 import { type SimObject } from "../../../main/base.ts";
 import { type Human } from "../human/human.ts";
@@ -98,6 +99,7 @@ export class Explosion extends Projectile{
             const params:DamageParams={
                 amount:damage,
                 source:this.source,
+                reason:DamageReason.Explosion,
                 owner:this.owner,
                 position:v2.clone(obj.position),
                 critical:false,

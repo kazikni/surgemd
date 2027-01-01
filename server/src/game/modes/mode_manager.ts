@@ -10,6 +10,7 @@ import { ObstacleDef } from "common/scripts/definitions/objects/obstacles.ts";
 import { GrenadeDef } from "common/scripts/definitions/items/grenades.ts";
 import { DefaultHumanLoadout } from "../players/players.ts";
 import { type VisiblePlayer } from "../instances/gelo/player_info.ts";
+import { type SI_GeneralInfo } from "../instances/gelo/general_info.ts";
 import { GameOver, GameOverType } from "common/scripts/net/gameover_packet.ts";
 
 export const mode_events={
@@ -109,7 +110,6 @@ export abstract class ModeManager<Settings={}>{
         this.app=scene.app
         scene.mode=this
         this.on_init()
-        this.create_info()
         await this.generate_map()
         this.signals.emit(mode_events.map_generated,this.scene.map)
 
@@ -120,11 +120,14 @@ export abstract class ModeManager<Settings={}>{
     }
     on_init(){}
     on_initialized(){}
-    create_info(){
-        for(const id of ["general_info","player_info"]){
+    make_info(...ids:string[]){
+        for(const id of ids){
             const gelo=this.scene.make_gelo(id)
             if(gelo)this.scene.gelo.registry(gelo)
         }
+    }
+    update_name(h:Human){
+        ;(this.scene.gelo.name_id["general_info"] as SI_GeneralInfo|undefined)?.add_name(h.id,h.name,h.visual.badge?.id_number)
     }
 
     abstract generate_map():Promise<void>

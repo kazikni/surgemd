@@ -1,6 +1,6 @@
 import { ColorM, gel_events, Stream, v2, v2m, Vec2 } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
-import { PingDef, type MapZone } from "common/scripts/definitions/loadout/pings.ts";
+import { PingDef } from "common/scripts/definitions/loadout/pings.ts";
 import { GameGELO } from "../gel.ts";
 import { type AdditionalInfoUI, type MinimapLayer } from "../../ui/additional_info.ts";
 import { Sprite2D } from "common/engine/web.ts";
@@ -40,6 +40,8 @@ export type CC_PlayerInfo=GameGELO&{
     pings_id:Map<number,PingInstance>
 
     draw_minimap(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI):void
+
+    is_ally(id:number):boolean
 }
 
 export const cc_player_info:ComponentDef<CC_PlayerInfo>={
@@ -181,5 +183,8 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                 ctx.drawImage(img,p.visual_position.x-w/2,p.visual_position.y-h/2,w,h)
             }
         },
+        is_ally(id:number):boolean{
+            return this.players.get(id)?.ally===true
+        }
     }
 }

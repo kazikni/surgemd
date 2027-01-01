@@ -5,17 +5,19 @@ import { get_map_def } from "../maps/maps.ts";
 import { type DeadzoneConfig, DefaultDeadzone, type SI_Deadzone } from "../instances/gelo/deadzone.ts";
 import { SI_GameMap } from "../instances/gelo/map.ts";
 import { type Human } from "../instances/objects/human/human.ts";
-import { Group, GroupsManager, Team, TeamsManager } from "./teams.ts";
 import { type SI_Ambient } from "../instances/gelo/ambient/ambient.ts";
 import { ModeManager } from "./mode_manager.ts";
 import { LivingPlayersManager } from "../players/living_players.ts";
 import { DefaultHumanStatus, type HumanStatus } from "../instances/objects/human/status.ts";
+import { DamageReason } from "common/scripts/definitions/utils.ts";
+import { human_events } from "../instances/objects/human/events.ts";
 
 export interface BattleRoyaleSettings{
     join_time?:number
     teams?:number
     group_size?:number
     group_spawn?:boolean
+    feed?:boolean
     deadzone?:DeadzoneConfig|false
     players?:{
         limit?:number
@@ -38,6 +40,9 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
         this.settings.players.limit??=100
         this.living=new LivingPlayersManager(this,()=>({...DefaultHumanStatus(),rank:0}))
         this.living.init(this.settings.group_size,this.settings.teams)
+
+        this.make_info("general_info","player_info")
+        if(this.settings.feed??true)this.make_info("feed")
     }
     override on_initialized(){
         const config=this.settings.deadzone
@@ -61,7 +66,7 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
     }
     override on_human_leave(h:Human){
         if(this.started){
-            h.die({amount:h.health.value,position:h.position})
+            h.die({amount:h.health.value,position:h.position,reason:DamageReason.Disconnect})
             return
         }
         this.living.remove(h)
@@ -70,6 +75,10 @@ export class BattleRoyale extends ModeManager<BattleRoyaleSettings>{
     override on_human_spawn(h:Human){
         this.living.add(h)
         if(!this.can_join())this.close()
+    }
+    override on_human_join(h:Human){
+        this.update_name(h)
+        h.on(human_events.preset,()=>this.update_name(h))
     }
     override on_start(){
         this.deadzone?.start()

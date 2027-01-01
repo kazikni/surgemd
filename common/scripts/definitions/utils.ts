@@ -1,6 +1,15 @@
 import { Definition, Stream, Vec2, WeightDefinition, TDObjectProperty, tdm, DefinitionTD, Random1, MinMax1, EaseFunction } from "../../engine/core.ts"
 import { type LootData } from "../others/constants.ts";
 import { FireMode, ItemRank } from "../others/item.ts"
+export enum DamageReason{
+    Player,
+    Explosion,
+    DeadZone,
+    SideEffect,
+    Abstinence,
+    Disconnect,
+    Bleend
+}
 export enum BulletReflection{
     All=0,
     Only_Reflective=1,

@@ -54,6 +54,19 @@ export function Instances_Default_Init():InstanceDef[]{
             }
         },
         {
+            id_string:"feed",
+            client:{
+                components:[
+                    "cc_feed",
+                ]
+            },
+            server:{
+                components:[
+                    "si_feed",
+                ]
+            }
+        },
+        {
             id_string:"deadzone",
             client:{
                 components:[

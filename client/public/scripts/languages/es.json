@@ -60,18 +60,31 @@
             "blue_flare":"Llamarada azul",
             "red_flare":"Llamarada roja"
         },
+        "infobox":{
+            "kill":"Mataste a ${victim}",
+            "kills":"${kills} Kills",
+            "knock":"Derribaste a ${victim}"
+        },
         "feed":{
             "unirse":"${player} Entro",
             "kill":{
-                "abstinence":"${player} murio de abstinencia",
                 "player":"${player1} mato ${player2} con ${source}",
                 "explosion":"${player1} mato a ${player2} con ${source}",
+                "by":"${player1} mato ${player2}"
+            },
+            "death":{
+                "generic":"${player} murio",
+                "abstinence":"${player} murio de abstinencia",
                 "deadzone":"${player} murio por la zona",
                 "side-effect":"${player} murio por efectos secundarios",
                 "disconnect":"${player} Salio De La Partida",
-                "bleend":"${player} El jugador se desangro"
+                "bleend":"${player} El jugador se desangro",
+                "explosion":"${player} exploto por ${source}"
             },
             "down":{
+                "by":"${player1} derribo ${player2}",
+                "generic":"${player} cayó",
+                "explosion":"${player} fue derribado por ${source}",
                 "abstinence":"${player} cayó en la abstinecia",
                 "player":"${player1} derribo ${player2} con ${source}",
                 "deadzone":" La zona ha derribado a ${player}",

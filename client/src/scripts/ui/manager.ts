@@ -1,6 +1,7 @@
 import { UIRoot } from "common/engine/web.ts";
 import { type Application } from "../main/app.ts";
 import { AdditionalInfoUI } from "../ui/additional_info.ts"
+import { FeedUI } from "./feed.ts";
 import { GameOverUI } from "./game_over.ts";
 import { type GameScene } from "../instances/gel.ts";
 import { type PlayScene } from "../scenes/play/scene.ts";
@@ -14,6 +15,7 @@ import { InventoryUI } from "./player/inventory.ts";
 export class GameSceneUI extends UIRoot<Application>{
     scene:GameScene
     additional_info:AdditionalInfoUI
+    feed:FeedUI
     
     constructor(scene:GameScene){
         super(scene.app,document.querySelector("#game-ui") as HTMLDivElement)
@@ -21,6 +23,8 @@ export class GameSceneUI extends UIRoot<Application>{
 
         this.additional_info=new AdditionalInfoUI(scene)
         this.add(this.additional_info)
+        this.feed=new FeedUI(scene)
+        this.add(this.feed)
     }
 }
 export class PlaySceneUI extends GameSceneUI{

@@ -1,4 +1,4 @@
-import { ColorM, gel_events, Stream, v2, v2m } from "common/engine/core.ts";
+import { ColorM, gel_events, Stream } from "common/engine/core.ts";
 import { type ComponentDef } from "common/scripts/definitions/main/instances.ts";
 import { type MapZone } from "common/scripts/definitions/loadout/pings.ts";
 import { GameGELO } from "../gel.ts";
@@ -6,12 +6,18 @@ import { type AdditionalInfoUI, type MinimapLayer } from "../../ui/additional_in
 import { BadgeDef } from "common/scripts/definitions/loadout/badges.ts";
 
 export type CC_GeneralInfo=GameGELO&{
-    names:Map<number,{name:string,badge:BadgeDef}>
+    names:Map<number,{name:string,badge?:BadgeDef,name_html:string}>
 
     zones:MapZone[]
     minimap_layer:MinimapLayer
 
     draw_minimap(ctx:CanvasRenderingContext2D,ui:AdditionalInfoUI):void
+
+    make_name_html(name:string,badge?:BadgeDef):string
+}
+
+function esc(text:string):string{
+    return text.replace(/[&<>"']/g,(c)=>`&#${c.charCodeAt(0)};`)
 }
 
 export const cc_general_info:ComponentDef<CC_GeneralInfo>={
@@ -32,8 +38,21 @@ export const cc_general_info:ComponentDef<CC_GeneralInfo>={
         [gel_events.unregistry](){
             this.scene.ui?.additional_info?.remove_layer(this.minimap_layer)
         },
-        [gel_events.net_decode](stream:Stream){
+        [gel_events.net_decode](stream:Stream,full){
             const [has_names,has_zones]=stream.read_boolean_group()
+            if(has_names){
+                const names=stream.read_number_dict(()=>{
+                    return {
+                        name:stream.read_string(1),
+                        badge:this.app.definitions.badges.getFromNumberSafe(stream.read_uint16())
+                    }
+                },2)
+                if(full)this.names.clear()
+                for(const n in names)this.names.set(Number(n),{
+                    ...names[n],
+                    name_html:this.make_name_html(names[n].name,names[n].badge)
+                })
+            }
             if(has_zones){
                 this.zones=stream.read_array(()=>{
                     const [has_icon]=stream.read_boolean_group()
@@ -65,6 +84,10 @@ export const cc_general_info:ComponentDef<CC_GeneralInfo>={
                 const size=5*ui.unit
                 ctx.drawImage(img,z.position.x-size/2,z.position.y-size/2,size,size)
             }
+        },
+        make_name_html(name:string,badge?:BadgeDef):string{
+            const url=badge?this.app.resources.get_frame(badge.id_string)?.url:undefined
+            return `${url?`<img class="badge-icon" src="${esc(url)}">`:""}${esc(name)}`
         },
     }
 }

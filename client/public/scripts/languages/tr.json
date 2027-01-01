@@ -51,18 +51,31 @@
             "yellow_laser_pistol_dual":"Çift Sarı Lazer Tabancası",
             "pfeifer_zeliska_dual":"Çift Pfeifer Zeliska"
         },
+        "infobox":{
+            "kill":"${victim} öldürüldü",
+            "kills":"${kills} Kills",
+            "knock":"${victim} bayıltıldı"
+        },
         "feed":{
             "join":"${player} Katıldı",
             "kill":{
-                "abstinence":"${player} Yoksunluktan öldü.",
                 "player":"${player1} Killed ${player2} With ${source}",
                 "explosion":"${player1} Bir patlayıcı kullanarak ${player2} With ${source}",
+                "by":"${player1}, ${player2} adlı oyuncuyu öldürdü"
+            },
+            "death":{
+                "generic":"${player} öldü",
+                "abstinence":"${player} Yoksunluktan öldü.",
                 "deadzone":"${player} Ölü bölgeye yakalandı.",
                 "side-effect":"${player} Yan etkiler nedeniyle hayatını kaybetti.",
                 "disconnect":"${player} Pes etti.",
-                "bleend":"${player} Kan kaybından öldü."
+                "bleend":"${player} Kan kaybından öldü.",
+                "explosion":"${player} havaya uçtu: ${source}"
             },
             "down":{
+                "by":"${player1}, ${player2} adlı oyuncuyu bayılttı",
+                "generic":"${player} bayıldı",
+                "explosion":"${player} bayıldı: ${source}",
                 "abstinence":"${player} Yoksunluk Nedeniyle Düştü.",
                 "player":"${player1} Bilinicini kaybettirdi: ${player2} Kullanarak: ${source}",
                 "deadzone":"Ölü bölge, ${player} nakavt etti.",

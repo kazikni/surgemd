@@ -9,7 +9,7 @@ import { type LoadoutAccessoryDef, type LoadoutBodyDef, type LoadoutEyesDef, typ
 import { HumanAnimations, type HumanoidMomentaryDef, type MomentaryPlayOptions } from "common/scripts/definitions/player/human_animations.ts";
 import { type BoostDef } from "common/scripts/definitions/player/boosts.ts";
 import { type EffectInstance, type SideEffect, SideEffectType } from "common/scripts/definitions/player/effects.ts";
-import { GameItemType, GameObjectDefinitionType, ScopeChange, type HumanDefinition, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
+import { DamageReason, GameItemType, GameObjectDefinitionType, ScopeChange, type HumanDefinition, type LoadoutPreset } from "common/scripts/definitions/utils.ts";
 import { InputActionType, type InputData } from "common/scripts/net/input_packet.ts";
 import { GameConstants, type HumanAnimation, HumanAnimationType, object_instance_type, ObjectType } from "common/scripts/others/constants.ts";
 import { apply_modifiers } from "common/scripts/others/functions.ts";
@@ -60,7 +60,7 @@ export class Human extends MovingBody implements InventoryOwner{
     secondary_acceleration:number=1
     current_floor:FloorType=FloorType.Void
 
-    visual!:HumanVisual&{dirty:boolean,dead_emote?:EmoteDef,win_emote?:EmoteDef}
+    visual!:HumanVisual&{dirty:boolean,dead_emote?:EmoteDef,win_emote?:EmoteDef,badge?:BadgeDef}
 
     momentary?:{
         def:HumanoidMomentaryDef
@@ -211,7 +211,7 @@ export class Human extends MovingBody implements InventoryOwner{
             this.bleed_timer+=dt
             if(this.bleed_timer>=1){
                 this.bleed_timer=0
-                this.piercing_damage({amount:1,position:this.position})
+                this.piercing_damage({amount:1,position:this.position,reason:DamageReason.Bleend})
                 if(this.dead)return
             }
         }else{
@@ -603,7 +603,7 @@ export class Human extends MovingBody implements InventoryOwner{
                 break
             }
             case SideEffectType.Damage:{
-                const params:DamageParams={amount:effect.amount,critical:false,position:this.position,direction:0,penetration:1,owner}
+                const params:DamageParams={amount:effect.amount,critical:false,position:this.position,direction:0,penetration:1,owner,reason:DamageReason.SideEffect}
                 if(effect.piercing)this.piercing_damage(params)
                 else this.damage(params)
                 break
@@ -739,6 +739,7 @@ export class Human extends MovingBody implements InventoryOwner{
         if(preset.body)v.body={def:loadout.getFromString(preset.body) as LoadoutBodyDef,tint:0}
         if(preset.body_tint!==undefined)v.body.tint=preset.body_tint
         if(preset.accessorys)v.accessorys=preset.accessorys.map((a)=>loadout.getFromString(a) as LoadoutAccessoryDef)
+        if(preset.badge!==undefined)v.badge=this.app.definitions.badges.getFromStringSafe(preset.badge)
         if(preset.wrapping!==undefined){
             const id=typeof preset.wrapping==="string"?preset.wrapping:random.choose(preset.wrapping)
             v.wrapping=id?this.app.definitions.wrapping.getFromStringSafe(id):undefined

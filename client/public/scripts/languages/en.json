@@ -207,24 +207,30 @@
             "girl": "Girl"
         },
         "infobox":{
-            "kill": "You killed ${victim}<br><p id='infobox-kills'>${kills} Kills</p>",
+            "kill": "You killed ${victim}",
+            "kills": "${kills} Kills",
             "knock": "You knocked out ${victim}"
         },
         "feed": {
             "join": "${player} joined",
             "kill": {
                 "player": "${player1} killed ${player2} with ${source}",
-                "explosion": "${player1} exploded ${player2} with ${source}"
+                "explosion": "${player1} exploded ${player2} with ${source}",
+                "by": "${player1} killed ${player2}"
             },
             "death": {
+                "generic": "${player} died",
                 "abstinence": "${player} died from abstinence",
-                "explosion": "${player1} exploded ${player2} with ${source}",
+                "explosion": "${player} was blown up by ${source}",
                 "deadzone": "${player} was caught by the Deadzone",
                 "side-effect": "${player} died from a side effect",
                 "disconnect": "${player} gave up",
                 "bleend": "${player} bled to death"
             },
             "down": {
+                "by": "${player1} knocked out ${player2}",
+                "generic": "${player} was knocked out",
+                "explosion": "${player} was knocked out by ${source}",
                 "abstinence": "${player} fell due to abstinence",
                 "player": "${player1} knocked out ${player2} with ${source}",
                 "deadzone": "Deadzone took ${player} out",

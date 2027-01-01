@@ -6,6 +6,8 @@ import { is_mobile } from "../main/config.ts";
 import { type Human } from "../instances/objects/human/human.ts";
 import { GameItemType } from "common/scripts/definitions/utils.ts";
 import { type BottomLeftModule } from "./player/bottom_left_container.ts";
+import { type CC_GeneralInfo } from "../instances/gelo/general_info.ts";
+import { type FeedMessage, FeedMessageType } from "common/scripts/net/feed.ts";
 
 export interface InformationMessage{
     msg:string
@@ -102,7 +104,23 @@ export class InformationBoxUI extends UIModule<Application>{
         ShowElement(this.interaction)
     }
 
+    push_kill(m:FeedMessage){
+        if(m.killer===undefined||m.killer!==this.scene.active_id||m.victim===m.killer)return
+        const victim=(this.scene.gelo.name_id["general_info"] as CC_GeneralInfo|undefined)?.names.get(m.victim)?.name_html
+        if(victim===undefined)return
+        const tr=this.app.translation
+        if(m.type===FeedMessageType.Knock){
+            this.push_message({msg:tr.get("infobox.knock",{victim})})
+            return
+        }
+        const kills=m.kills===undefined?"":`<p id="infobox-kills">${tr.get("infobox.kills",{kills:m.kills.toString()})}</p>`
+        this.push_message({msg:tr.get("infobox.kill",{victim})+kills})
+    }
     on_signal(signal:string,content:unknown){
+        if(signal==="feed_message"){
+            this.push_kill(content as FeedMessage)
+            return
+        }
         if(signal!=="interaction")return
         this.target=content as GameObject|undefined
         this.render_interaction()

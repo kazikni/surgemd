@@ -121,6 +121,7 @@ export const cc_player_info:ComponentDef<CC_PlayerInfo>={
                             scale:1.6,
                             hotspot:v2.half_one,
                             position:instance.position,
+                            layer:999,
                             zIndex:zIndexes.PingWorld,
                         },this.app.resources)
                         instance.sprite.propertys={"all_layers":true}

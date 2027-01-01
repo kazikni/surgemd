@@ -707,6 +707,7 @@ export class Human extends MovingBody implements InventoryOwner{
             this.update_modifiers()
             this.boost.value=this.boost.max*boost.value
         }
+        this.emit_event(human_events.preset,preset)
         this.health.value=this.health.max
         this.set_dirty_full()
     }

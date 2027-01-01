@@ -100,15 +100,15 @@ export const DefaultDeadzone: DeadzoneConfig = {
         },
 
         wait_time: {
-            initial: 70,
-            decay: 0.88,
-            min: 30,
+            initial: 65,
+            decay: 0.75,
+            min: 10,
         },
 
         advancing_time: {
             initial: 70,
-            decay: 0.88,
-            min: 30,
+            decay: 0.8,
+            min: 20,
         },
     }),
     timeSpeed: 1,

@@ -12,15 +12,6 @@
             "icon":"/assets/img/menu/loading_screens/tundra.png"
         }
     },
-    "mode": {
-        "group_size": 2,
-        "mode":"normal",
-        "settings":{
-            "map": {
-                "def": "tundra"
-            }
-        }
-    },
     "next_level":{
         "complete":"../level4"
     }

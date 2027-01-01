@@ -87,7 +87,7 @@ export const si_player_info:ComponentDef<SI_PlayerInfo>={
                 list.push({
                     id:player.human.id,
                     position:player.human.position,
-                    color:0xffff00,
+                    color:player.group_color??0xffff00,
                     dead:player.human.dead,
                     knocked:player.human.knocked,
                 })

@@ -11,13 +11,15 @@ import { type SI_PlayerInfo } from "../instances/gelo/player_info.ts";
 import { type SI_Level } from "../instances/gelo/mode/level.ts";
 import { character_selected_signal, cutscene_end_signal } from "common/scripts/net/level.ts";
 import { human_events } from "../instances/objects/human/events.ts";
-import { LoadoutPreset } from "common/scripts/definitions/utils.ts";
+import { HumanDefinition, LoadoutPreset } from "common/scripts/definitions/utils.ts";
 
 export const PlayerViewSize=v2(12,7)
 
 export abstract class PlayerConn{
     human?:Human
     join?:JoinData
+
+    group_color?:number
 
     gameover?:GameOver
 
@@ -55,6 +57,7 @@ export abstract class PlayerConn{
             })
         }
         on(human_events.loadout_preset,(preset:LoadoutPreset)=>this.on_loadout_preset(preset))
+        on(human_events.preset,(preset:HumanDefinition)=>this.on_preset(preset))
         on(human_events.gameover,(g:GameOver)=>{
             this.gameover=g
             this.on_gameover(g)
@@ -66,6 +69,10 @@ export abstract class PlayerConn{
         this.ui_colors={}
         for(const [k,c] of Object.entries(preset.colors))this.ui_colors[k]=ColorM.hex2number(c)
         this.ui_colors_dirty=true
+    }
+    protected on_preset(preset:HumanDefinition){
+        if(preset.group_color!==undefined)this.group_color=preset.group_color
+        
     }
     protected on_gameover(_g:GameOver){}
     finish_action(){
@@ -94,7 +101,7 @@ export abstract class PlayerConn{
             if(a.type===InputActionType.ping){
                 const def=this.human.app.definitions.pings.getFromNumberSafe(a.ping)
                 if(def&&def.allow_player&&this.ping_delay<=0){
-                    info?.add_ping(def,0xffff00,a.position,this)
+                    info?.add_ping(def,this.group_color??0xffff00,a.position,this)
                     this.ping_delay=0.5
                 }
                 p.data.actions.splice(i,1)

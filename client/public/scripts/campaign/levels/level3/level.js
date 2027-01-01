@@ -1,4 +1,17 @@
 return {
+    methods:{
+        initialize_mode(){
+            return {
+                //group_size: 2,
+                mode:"normal",
+                settings:{
+                    map: {
+                        def: "tundra"
+                    }
+                }
+            }
+        }
+    },
     events:{
         async [level_events.begin](){
             this.characters=[
@@ -24,6 +37,10 @@ return {
             this.allies=this.characters
         },
         [level_events.start](){
+            for(let i=0;i<98;i++){
+                const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(1,7)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
+                this.app.players.join(bot,{name:"Bot-1"})
+            }
         },
         [level_events.spawn_player](human){
             if(this.character)this.apply_character(human,this.character)

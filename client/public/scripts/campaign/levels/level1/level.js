@@ -26,7 +26,7 @@ return {
         },
         [level_events.start](){
             for(let i=0;i<99;i++){
-                const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(9,10)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
+                const bot=this.app.players.add_bot(new BasicHumanAI({...BasicHumanAI.skill_level[random.int(1,6)],bravery:random.float(0.1,1),aggression:random.float(0.1,1),greed:random.float(0.1,1),teamwork:random.float(0.1,1),curiosity:random.float(0.1,1)}))
                 this.app.players.join(bot,{name:"Bot-1"})
             }
         },
